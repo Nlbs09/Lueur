@@ -1,0 +1,115 @@
+<!doctype html><html lang="fr"><meta charset=utf-8><title>Lueur</title><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+body{margin:0;background:radial-gradient(ellipse at 50% 40%,#202338,#090a12 58%,#040507);color:#eaf2ff;font:14px system-ui;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas,header,footer{position:fixed;left:0;width:100%}canvas{top:0;z-index:-1}header{top:7%;font:26px Georgia;letter-spacing:.42em}small{display:block;color:#aab1cc;font:11px system-ui;letter-spacing:.25em;margin-top:12px}footer{bottom:6%}p{line-height:1.75;color:#c5cce0;font-size:13px;margin:0 0 18px}button{border:1px solid #ffffff25;border-radius:50%;background:#ffffff07;color:white;font:22px system-ui;width:46px;height:46px;margin:0 7px;cursor:pointer}button:active{background:#ffffff22}button:disabled{opacity:.3}
+@media(max-height:540px){header{width:24%;font-size:14px}footer{left:auto;right:1%;width:20%}button{display:block;margin:6px auto}p{font-size:11px}}
+</style>
+<body><header>LUEUR<small id="num"></small></header><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler">↶</button><button id="restart" aria-label="Recommencer">⟳</button><button id="help" aria-label="Indice">?</button></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="msg.textContent='Connexion requise · recharge la page'"></script>
+<script>
+const maps=['RRDL','RRDLLD','RRDLLDRR','DRURRDDLLL','RRRDDLLULDDRRR','DDDRRUULURRDDDR','RRRDLDDLLUR','DDDRRRULUURRDD','RRRRDDDLUULLDDLU','DDDDRRUULURURRDDDD','RRRRDLLLDDRURDRDLLLL','DDDDRRRRUUUULDDDLUULDD']
+const near=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)==1
+let cells,end,path,n=0,win=0,done=false,tip,move=-1000,from
+function build(m){
+ let x=0,z=0;cells=[{x,z}]
+ for(let k of m){x+=(k=='R')-(k=='L');z+=(k=='D')-(k=='U');cells.push({x,z})}
+ path=[cells[0]];end=cells.at(-1)
+}
+function choices(p){return cells.filter(i=>near(i,p.at(-1))&&!p.includes(i)&&(i!=end||p.length==cells.length-1))}
+function solve(p){return p.at(-1)==end||choices(p).some(i=>solve([...p,i]))}
+const T=THREE,R=new T.WebGLRenderer({alpha:true,antialias:true}),s=new T.Scene,C=new T.OrthographicCamera(-4,4,4,-4,.1,100),board=new T.Group(),hero=new T.Group(),ray=new T.Raycaster()
+document.body.append(R.domElement);s.add(board,hero,new T.HemisphereLight(0xe4efff,0x59628a,1.65))
+let sun=new T.DirectionalLight(0xfffaff,2);sun.position.set(-4,8,4);s.add(sun)
+function mesh(parent,g,color,x=0,y=0,z=0,lit=false){
+ let o=new T.Mesh(g,lit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.65}))
+ parent.add(o);o.position.set(x,y,z);return o
+}
+const ball=new T.SphereGeometry(1,32,20),box=new T.BoxGeometry(),ring=new T.TorusGeometry(.23,.012,8,48)
+function orb(p,x,y,z,w,h,d,color=0xeaf6ff,lit=false){let o=mesh(p,ball,color,x,y,z,lit);o.scale.set(w,h,d);return o}
+let tex=document.createElement('canvas');tex.width=tex.height=128
+let ctx=tex.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'white');g.addColorStop(.28,'#ffffff60');g.addColorStop(1,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
+let map=new T.CanvasTexture(tex)
+function glow(p,col,size){let o=new T.Sprite(new T.SpriteMaterial({map,color:col,transparent:true,opacity:.65,depthWrite:false,blending:T.AdditiveBlending}));p.add(o);o.scale.setScalar(size);return o}
+orb(hero,0,.32,0,.205,.26,.18)
+orb(hero,0,.7,0,.34,.34,.32)
+orb(hero,0,.69,.19,.276,.23,.157,0x0b1020)
+let arms=[]
+for(let k of [-1,1]){
+ orb(hero,.095*k,.7,.34,.022,.053,.019,0xcdfaff,true)
+ arms.push(orb(hero,k*.218,.34,0,.065,.132,.075))
+ orb(hero,.1*k,.09,0,.083,.097,.105)
+}
+let halo=mesh(hero,ring,0xffdb94,0,1.18,0,true);halo.rotation.x=Math.PI/2
+glow(hero,0xb3deff,1.75).position.y=.7
+let gem=mesh(s,new T.OctahedronGeometry(.2),0xffbf55);gem.scale.y=1.6;gem.material.emissive.setHex(0xad6016);glow(gem,0xffbd63,1.55)
+let shadow=orb(s,0,.01,0,.26,.009,.24,0x182338,true);shadow.material.transparent=true;shadow.material.opacity=.35
+let mark=mesh(s,ring,0xffd48a,0,0,0,true);mark.rotation.x=Math.PI/2
+let stars=new T.BufferGeometry(),pts=[]
+for(let j=0;j<800;j++)pts.push(Math.random()*28-14,Math.random()*22-11,Math.random()*28-14)
+stars.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+let dust=new T.Points(stars,new T.PointsMaterial({color:0xc9dfff,size:1.7,transparent:true,opacity:.46}));s.add(dust)
+const $=id=>document.getElementById(id)
+try{n=Number(localStorage.lueur)||0;if(!maps[n])n=0}catch{}
+function fit(){
+ let w=innerWidth,h=innerHeight,ratio=w/h
+ R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(w,h)
+ let bounds=new T.Box3()
+ C.position.set(10,10,10);C.lookAt(0,0,0);C.updateMatrixWorld()
+ for(let i of cells)for(let k of [-1,1])for(let l of [-1,1])for(let y of [-1.4,1.45])bounds.expandByPoint(new T.Vector3(i.x+k*.49,y,i.z+l*.49).applyMatrix4(C.matrixWorldInverse))
+ let size=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3()),d=Math.max(size.x/ratio/(h<=540?.55:.91),size.y/(h<=540?.94:.57))/2
+ C.left=mid.x-d*ratio;C.right=mid.x+d*ratio;C.top=mid.y+d;C.bottom=mid.y-d;C.updateProjectionMatrix()
+}
+function start(){
+ board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
+ build(maps[n]);win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
+ for(let i of cells){
+ let h=1+.44*Math.sin(i.x*31+i.z*18)
+ mesh(board,box,0x20243a,i.x,-h/2-.09,i.z).scale.set(.93,h,.93)
+ i.top=mesh(board,box,0x484f69,i.x,-.05,i.z);i.top.scale.set(.945,.1,.945)
+ i.dot=orb(board,i.x,.01,i.z,.055,.012,.055,0xe3edff,true)
+ }
+ gem.position.set(end.x,.5,end.z);gem.visible=true
+ $('num').textContent=String(n+1).padStart(2,'0')+' / '+maps.length
+ try{localStorage.lueur=n}catch{}
+ fit();update()
+}
+function update(){
+ mark.visible=false
+ let opts=choices(path)
+ for(let i of cells){
+ i.top.material.color.setHex(path.includes(i)?0x9ebee8:0x414761)
+ i.top.material.emissive.setHex(path.includes(i)?0x435475:0)
+ i.dot.visible=opts.includes(i)&&i!=end
+ }
+ $('back').disabled=path.length<2||!!win
+ $('msg').innerHTML=win?'Toutes les dalles brillent.':!opts.length?'Impasse · reviens d’un pas':n==0?'Touche une dalle voisine.<br>Illumine tout et finis sur le cristal.':''
+}
+function step(i){
+ if(!i||win)return
+ if(i==path.at(-2))return undo()
+ if(!choices(path).includes(i)){if(i==end)$('msg').textContent='Garde le cristal pour la fin.';return}
+ from=path.at(-1);path.push(i);move=performance.now();if(i==end){win=move;gem.visible=false}update()
+}
+function undo(){if(win||path.length<2)return;from=path.pop();move=performance.now();update()}
+$('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start()}
+$('help').onclick=()=>{if(win)return;let i=choices(path).find(j=>solve([...path,j]));if(i){mark.visible=true;mark.position.set(i.x,.03,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
+R.domElement.onpointerdown=e=>{
+ if(done){n=0;start();return}
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
+ let hit=ray.intersectObjects([...cells.map(i=>i.top),...(gem.visible?[gem]:[])],false)[0]
+ if(hit)step(hit.object==gem?end:cells.find(i=>i.top==hit.object))
+}
+onkeydown=e=>{let i=path.at(-1),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d)step(cells.find(j=>j.x==i.x+d[0]&&j.z==i.z+d[1]));if(e.key=='Backspace')undo()}
+function frame(now){
+ let t=now/1000,p=path.at(-1),q=from||p,r=Math.max(0,Math.min(1,(now-move)/320)),f=r*r*(3-2*r)
+ hero.position.set(q.x+(p.x-q.x)*f,.04+.025*Math.sin(t*3)+.36*Math.sin(r*Math.PI),q.z+(p.z-q.z)*f)
+ shadow.position.set(hero.position.x,.01,hero.position.z)
+ hero.rotation.y=.6+.13*Math.sin(t*1.6)+(p.x-q.x-p.z+q.z)*.65*Math.sin(r*Math.PI)
+ arms.forEach((o,j)=>o.rotation.z=(j?1:-1)*(.28+.14*Math.sin(t*3)+.8*Math.sin(r*Math.PI)))
+ gem.rotation.y=t;gem.position.y=.54+.085*Math.sin(t*2);halo.position.y=1.18+.04*Math.sin(t*2)
+ dust.rotation.y=t*.012;mark.scale.setScalar(1+.12*Math.sin(t*4))
+ if(win&&!done&&now-win>1200){if(n==maps.length-1){done=true;$('msg').innerHTML='Les douze îlots brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
+ R.render(s,C);requestAnimationFrame(frame)
+}
+onresize=fit;start();requestAnimationFrame(frame)
+</script></body></html>
