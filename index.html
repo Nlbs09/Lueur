@@ -48,14 +48,20 @@ dialog>button{padding:0 24px;background:#ffffff0a}
 #journal #closeBook{width:100%;margin-top:16px}
 #journal #manual{text-align:left;line-height:1.75}
 @media(max-height:540px){footer button{height:36px}}
+#powers{width:min(88vw,340px);background:linear-gradient(155deg,#1c2a3c,#0b101a)}
+#powers button{display:block;width:100%;margin:7px auto;color:#c7ecff}
+#powers p{margin:6px 0 14px}
+#look #wings .active{background:#ace8e0}
+footer button{margin:0 3px}
+@media(max-height:540px){footer button{margin:auto}}
 </style><body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v1a7 6 0 0 1-14 0z M10 10v2 M14 10v2 M7 16l-2 4h14l-2-4"/></svg></button></nav></header>
 <dialog id="menu"><h2>Chapitres</h2><p id="count"></p><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
-<dialog id="look"><h2>Voyageur</h2><label>CAPUCHE</label><div id="colors"></div><label>CAPE</label><div id="cape"></div><div id="hats"></div><label>DÉCOR</label><div id="skies"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></button></footer>
-<dialog id="journal"><h2>Carnet céleste</h2><canvas id="chart" width="640" height="124" style="position:static;background:none"></canvas><div id="stats"></div>
+<dialog id="look"><h2>Voyageur</h2><label>CAPUCHE</label><div id="colors"></div><label>CAPE</label><div id="cape"></div><div id="hats"></div><label>AILES</label><div id="wings"></div><label>DÉCOR</label><div id="skies"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button><button id="ability" aria-label="Pouvoirs" title="Pouvoirs"><svg viewBox="0 0 24 24"><path d="M12 19Q2 17 2 5Q10 6 12 14Q14 6 22 5Q22 17 12 19ZM6 12L12 19L18 12"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></button></footer>
+<dialog id="powers"><h2>Pouvoirs du Voyageur</h2><p>Enregistre un embranchement ou observe les prochains pas.</p><button id="anchor">Poser une balise</button><button id="recall">Revenir à la balise</button><button id="sense">Vision · deux pas</button><p>Le retour et la vision annulent l’étoile parfaite. La balise disparaît en quittant le niveau.</p><button id="leave">Retour</button></dialog><dialog id="journal"><h2>Carnet céleste</h2><canvas id="chart" width="640" height="124" style="position:static;background:none"></canvas><div id="stats"></div>
 <div><button id="today"></button><button id="surprise">Au hasard</button></div>
 <p id="record"></p><h3>Compagnon</h3><div id="pets"></div><p id="reward"></p>
 <h3>Préférences</h3><div><button id="sounds"></button><button id="speed"></button><button id="auto"></button></div>
-<h3>Guide des dalles</h3><p id="manual">Touche une dalle ou trace ton chemin. Allume tout avant de rejoindre le cristal.<br>Clé → cadenas de même forme. Suis les flèches et les chiffres dans l’ordre.<br>Anneaux → portail. Plaque turquoise → traversée une fois l’île éclairée.<br>Double trait bleu → avance tout droit.<br>Angle rose → tourne à 90°.<br>Losange + → alterne soleil et lune. Seul l’astre allumé est accessible.</p><button id="closeBook">Retour</button></dialog>
+<h3>Guide des dalles</h3><p id="manual">Touche une dalle ou trace ton chemin. Allume tout avant de rejoindre le cristal.<br>Clé → cadenas de même forme. Suis les flèches et les chiffres dans l’ordre.<br>Anneaux → portail. Plaque turquoise → traversée une fois l’île éclairée.<br>Double trait bleu → avance tout droit.<br>Angle rose → tourne à 90°.<br>Losange + → alterne soleil et lune. Seul l’astre allumé est accessible.<br>Chevrons turquoise → touche la dalle en face pour déployer les ailes.</p><button id="closeBook">Retour</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="msg.textContent='Connexion requise · recharge la page'"></script>
 <script>
 const badge=new Image()
@@ -67,17 +73,19 @@ badge.onload=()=>{
 badge.src=document.querySelector('link[rel=icon]').href
 const maps=['RRDL','RRDLLD','RRDLLDRR','DRURRDDLLL','RRRDDLLULDDRRR','DDDRRUULURRDDDR','RRRDLDDLLUR','DDDRRRULUURRDD','RRRRDDDLUULLDDLU','DDDDRRUULURURRDDDD','RRRRDLLLDDRURDRDLLLL','DDDDRRRRUUUULDDDLUULDD']
 maps.push(...["RURDDDRUUUULULDLDLDLLDD","DRUULULULDLDRDDDRDRURRDR","RDDLULULUUURRRRRDLLLLDRRR","LLUULURRDRRRDDDLDDLLLULURR","LLDDLUUUUURDDRUURRDRURDDLDR","RRUUULLDLULLDRDDRDRDLDRRRRUU","RDRUUULDLLULURRRRRDDDDDLLLULD","RDLDLDLLURULURRUULDLUURRRRDLDR","RRDDLLULDLLDRRRRRRUUUUUULLDLDRR","URDDRDLDLULLLURRULLURRURURDRDDRD","UULULLDRDRDLDLDDRURURDRUUUUURDRDD","UULLULDDDRURDDLLDDRRRURRDRUUULUURU"])
-const chapters=['Éveil','Marée','Écho','Aurore','Faille','Orbite','Dérive','Archipel','Mirage','Zénith','Givre','Virage','Éclipse','Infini']
-const themes=['Premiers pas','Clés et portes','Sens unique','Doubles clés','Portails','Runes ordonnées','Plaques mobiles','Trois îles','Îles jumelles','Constellations','Lignes droites','Angles droits','Soleil et lune','Fusion']
+const chapters=['Éveil','Marée','Écho','Aurore','Faille','Orbite','Dérive','Archipel','Mirage','Zénith','Givre','Virage','Éclipse','Infini','Envol','Solstice','Odysée']
+const themes=['Premiers pas','Clés et portes','Sens unique','Doubles clés','Portails','Runes ordonnées','Plaques mobiles','Trois îles','Îles jumelles','Constellations','Lignes droites','Angles droits','Soleil et lune','Fusion','Sauts ailés','Astres et sauts','Les deux failles']
 maps.push('RRRDDDLLLUURRD','DDDDRRRUUULLDR','RRRRDDDDLLLURRULLL','DDDRRRRUUULLLDDRR','RRRRRDDDLLLLURRRULL','DDDDRRRRUUUULLLDDRRUL','RRRDDDLLLUURD','DDDDRRRRUUULLLDDRR','RRRRDDDDLLLLUURRRDL','DDDDDRRRRUUUULLLDDDRRU','RRRRRDDDDDLLLLLUUUURRRRDD','DDDDDRRRRRUUUUULLLLDDDDRRRUUULLDDR')
 const islands=['RD','DR','RRD','DRR','RRDLLDRR','DDRUURDD','RRRDLLLDRRR','DDDRUUURDDD','RRRRDLLLLDRRRR','DDDDRUUUURDDDD']
 for(let combo of [[0,1],[2,3],[4,2],[5,4],[6,5],[6,7],[0,2,4],[2,4,3],[4,3,5],[4,5,4],[6,4,7],[7,6,6]])maps.push(combo.map(i=>islands[i]).join('|'))
 for(let ids of [[8,4],[5,9],[8,7],[6,9],[9,8],[8,8],[4,7,5],[6,5,7],[8,4,9],[7,9,8],[8,8,7],[9,8,9]])maps.push(ids.map(i=>islands[i]).join('|'))
 maps.push(...["ULLLDDDRUURDRDL","DDDRUUURRDLDDRU","RRRRUUULLLLDDRURDRU","DDLDRDLLUULDDLUUURRRULLL","DLUUULDLULDDRRDLLDRRRRRUUULUR","UURDDDRRRUULDLUURRRDDDDLLLLLU","UUULLLDDRURDDLL","RRDLLLUURRRULLL","RRDLLDDRURDRRUUULDD","RRRULLLLDDRRRDLLLDRRRRUU","LDRRUUUULLLLLDRRRRDLLDDLUULDD","LULDLULDDRDLDRRUURDDRRULURUUL","UURRRDLLDRRDLLL","UUULLLDRRDDLULD","RUURRDLDRDLLLLUUURD","DDRRULUULURRDRURDDDDLUUL","LDRDLLLLLUUUURRRRRDLLLLDDRRUL","LURUUULDDLLDRDLLLURULUURRRDLL","ULDLUUURDRURDDD","LLLDRDLDRRRUULD","DRRRRULLLURRRULLLLD","LLURRRDRUULLURRULLLLDDRU","UUUURRRRRDLLLLDRRRRDLLLLDRRRR","DLUUUURRRRRDDDLLURULLLDRDDRRR"])
+maps.push(...["ULLLDDRURDR","URDRRULULLURRRD","ULDLULDLUURRRR","LLLLURULURRRRDLLDRR","LLURRULLLDDLLUURD","RULLDDRRRURDRUUULDLULLL","LLURRULLURRRDDD","ULDDDDRRRULLURRUULD","URDRRRUUULLLLDRRDRU","DDLUULDDLDRRRDLLLLUUUURD","UULDDDRRRRRULURULLLDDRU","LURRRURDDLLDRRDLLLULDLUUUURRR","DLULDDDDRRRULLURRUU","RDLLLURULUUURRRDDDLUULD","LLLLURRRRULURULLDDLUULDD","LDDDDLUUUUURRRRDLDLDRDLDRRUUU","RRRULLLURRRRRDDDDLLLLLURRRRUU","LLDLULDDRRRURDRUUULLLLLURRRRRULLLLL"])
 const original=[...maps]
 const order=maps.map((_,i)=>i).sort((a,b)=>Math.floor(a/6)-Math.floor(b/6)||maps[a].length-maps[b].length)
 maps.splice(0,maps.length,...order.map(i=>original[i]))
-const near=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)==1
+const leap=(a,b)=>a.across?.includes(b)
+const near=(a,b)=>leap(a,b)||Math.abs(a.x-b.x)+Math.abs(a.z-b.z)==1
 let cells,end,path,n=0,win=0,done=false,tip,move=-1000,from
 function build(m){
  let x=0,z=0;cells=[{x,z}]
@@ -92,6 +100,20 @@ function build(m){
 }
 function special(){
  let chapter=Math.floor(n/6),stage=n%6
+ if(chapter>=14){
+  for(let axis of chapter===16?['x','z']:[chapter===15?'z':'x']){
+   let vals=cells.map(i=>i[axis]),mid=Math.floor((Math.min(...vals)+Math.max(...vals))/2)
+   for(let i of cells)if(i[axis]>mid)i[axis]++
+   for(let i of cells)if(i[axis]===mid)for(let j of cells)if(j[axis]===mid+2&&i[axis==='x'?'z':'x']===j[axis==='x'?'z':'x']){
+    ;(i.across??=[]).push(j);(j.across??=[]).push(i)
+   }
+  }
+  if(chapter===14){
+   if(stage>=2){cells[3].key=1;cells.at(-4).gate=1}
+   if(stage>=4){cells[6].rune=1;cells.at(-7).rune=2}
+   return
+  }
+ }
  if(chapter>=10){
   let middle=cells.slice(1,-1)
   function pick(list,num,fn){for(let j=0;j<Math.min(num,list.length);j++)fn(list[Math.floor((j+.5)*list.length/Math.min(num,list.length))],j)}
@@ -100,9 +122,9 @@ function special(){
    times.forEach((v,j)=>{let k=Math.floor(v*middle.length);middle[k].flip=true;middle[k+2].phase=j%2?1:2})
   }
   for(let straight of [true,false]){
-   if(chapter===12||chapter===10&&!straight||chapter===11&&straight)continue
+   if(chapter===15||chapter===12||chapter===10&&!straight||chapter===11&&straight)continue
    let pool=middle.filter((i,j)=>!i.flip&&!i.phase&&((cells[j].x===cells[j+2].x||cells[j].z===cells[j+2].z)===straight))
-   pick(pool,chapter===13?2+Math.floor(stage/3):2+stage,i=>i.bend=straight?1:2)
+   pick(pool,chapter>=13?2+Math.floor(stage/3):2+stage,i=>i.bend=straight?1:2)
   }
   if(stage>=2||chapter===13)pick(middle.filter(i=>!i.flip&&!i.phase&&!i.bend),stage>=4?4:2,(i,j)=>i.rune=j+1)
   return
@@ -176,9 +198,19 @@ function soft(parent,w,h,d,x,y,z,color,round=.39){
  return o
 }
 const hood=soft(head,.565,.49,.5,0,0,0,porcelain,.47)
-hood.material.roughness=.34
+const studio=document.createElement('canvas');studio.width=512;studio.height=256
+const brush=studio.getContext('2d')
+let horizon=brush.createLinearGradient(0,0,0,256)
+for(let [pos,c] of [[0,'#83a2c2'],[.46,'#202a49'],[.56,'#080e20'],[1,'#253552']])horizon.addColorStop(pos,c)
+brush.fillStyle=horizon;brush.fillRect(0,0,512,256)
+for(let [x,y,w,h,tint] of [[35,48,100,51,'#f1ffff'],[154,78,9,71,'#91ceff'],[265,23,110,48,'#fff4d9'],[411,68,30,85,'#d7eaff']]){
+ brush.fillStyle=tint;brush.fillRect(x,y,w,h)
+}
+const reflections=new T.CanvasTexture(studio);reflections.colorSpace=T.SRGBColorSpace;reflections.mapping=T.EquirectangularReflectionMapping
+s.environment=reflections
+hood.material.roughness=.21;hood.material.metalness=.13
 const visor=soft(head,.421,.215,.126,0,-.016,.205,0x0b111a,.47)
-visor.material.roughness=.28;visor.material.metalness=.48
+visor.material.roughness=.14;visor.material.metalness=.67;visor.material.envMapIntensity=.49
 const eyes=[],feet=[]
 for(let k of [-1,1]){
  eyes.push(orb(head,k*.074,-.012,.269,.014,.032,.009,0xf1fbff,true))
@@ -190,7 +222,7 @@ cloak.scale.z=.88;cloak.material.roughness=.55
 let halo=mesh(head,ring,0xf5dfb9,0,.393,-.025,true);halo.rotation.x=Math.PI/2;halo.scale.setScalar(.78)
 hero.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)o.castShadow=true})
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
-sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+sun.castShadow=true;sun.shadow.mapSize.set(1536,1536)
 Object.assign(sun.shadow.camera,{left:-1.45,right:1.45,top:1.45,bottom:-1.45,near:.1,far:22})
 sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.012;sun.shadow.bias=-.00035;s.add(sun.target)
 let stride=1
@@ -200,14 +232,15 @@ function launch(origin,portal=false){
  const now=performance.now()/1000
  stride*=-1;const prev=flight
  const rapid=prev&&now<prev.end+.045
- const duration=portal?.19:rapid?.102:.153
+ const jump=!portal&&!!leap(origin,path.at(-1))
+ const duration=jump?.39:portal?.19:rapid?.102:.153
  const pos=hero.position, dest=path.at(-1)
  let x=prev?pos.x:origin.x,z=prev?pos.z:origin.z,y=prev?Math.max(0,pos.y-.005-supportY):0
  let vy=gravity*duration/2-y/duration
- flight={floor:supportY,x,z,y,vy,start:now,end:now+duration,duration,portal,dx:dest.x-x,dz:dest.z-z}
+ flight={jump,floor:supportY,x,z,y,vy,start:now,end:now+duration,duration,portal,dx:dest.x-x,dz:dest.z-z}
  afloat(dest).landed=flight.end;move=now*1000;compression=0
 }
-function riding(){return flight?.raft&&performance.now()/1000<flight.end}
+function riding(){return (flight?.raft||flight?.jump)&&performance.now()/1000<flight.end}
 function cross(raft,reverse){
  flight.raft=raft;flight.reverse=reverse;flight.duration=.93;flight.end=flight.start+.93;afloat(path.at(-1)).landed=reverse?flight.end:flight.start+.1674
  touch=null
@@ -240,6 +273,14 @@ function simulate(t,p){
 function animateTraveler(t,air,dressing){
  let a=dressing?null:flight
  let phase=a?Math.min(1,Math.max(0,(t-a.start)/a.duration)):1
+ let spread=dressing?.9:a?.jump?Math.sin(phase*Math.PI):0
+ for(let wing of feathers){
+  let d=wing.userData.side
+  wing.visible=prefs.wings!==3||(!dressing&&spread>.01)
+  wing.rotation.z=d*(.26+spread*.91+.034*Math.sin(t*2.7))
+  wing.rotation.x=.18+.16*spread
+  wing.scale.setScalar(.78+spread*.51)
+ }
  let moving=a&&!a.portal&&!a.raft?Math.sin(phase*Math.PI):0
  let land=dressing?0:compression/.065
  let turn=a&&!a.portal?(a.dx-a.dz)/Math.max(1,Math.hypot(a.dx,a.dz)):0
@@ -261,6 +302,11 @@ function animateTraveler(t,air,dressing){
 const keyOffset=new T.Vector3(-4,8,2.4)
 const facet=new T.OctahedronGeometry(.2),arc=new T.TorusGeometry(.23,.021,8,36,Math.PI*1.52),shank=new T.CylinderGeometry(.035,.035,.28,10)
 let gem=mesh(s,facet,0xffce84);gem.scale.y=1.6;gem.material.emissive.setHex(0x96511b);gem.material.roughness=.12;gem.material.metalness=.35
+const shards=new T.Group();gem.add(shards)
+for(let j=0;j<6;j++){
+ let a=j*Math.PI/3,q=mesh(shards,facet,j%2?0xffdda3:0xfff1d6,.31*Math.cos(a),0,.31*Math.sin(a),true)
+ q.scale.setScalar(j%2?.052:.077)
+}
 const goldGlow=glow(gem,0xfec686,1.42)
 let rim=new T.LineSegments(new T.EdgesGeometry(facet),new T.LineBasicMaterial({color:0xffedb5,transparent:true,opacity:.74}));gem.add(rim)
 const shrine=new T.Group();s.add(shrine)
@@ -274,6 +320,8 @@ function sparkle(t,dressing){
  gem.scale.set(size,size*1.5,size)
  gem.position.y=end.lift+.43+.027*Math.sin(t*1.7)+u*.14
  gem.rotation.y=.38*t
+ shards.rotation.y=-.83*t
+ shards.children.forEach((q,j)=>q.position.y=.095*Math.sin(t*1.6+j*2))
  goldGlow.material.opacity=ready?.58:.41
  wave.scale.setScalar(win?1+u*1.6:1.02);wave.material.opacity=win?.6*(1-u):ready?.7:.24
  light.position.copy(gem.position);light.visible=!dressing;light.intensity=win?1.35*(1-u):ready?1.2:.88
@@ -339,6 +387,7 @@ function floatTiles(t,p){
  i.float.position.y=i.lift
  if(i.line)i.line.material.opacity=(i.active?.56:.25)+Math.max(0,press)*.48
  if(i.chev)i.chev.visible=!i.active
+ if(i.across&&i.line){i.line.material.color.setHex(i.across.includes(p)?0x72ffe6:palette.ice);if(i.across.includes(p))i.line.material.opacity=.8}
  if(i.secret&&!i.active){i.secret.rotation.y=t*1.6;i.secret.position.y=.19+.04*Math.sin(2*t)}
  if(i.spin)i.spin.rotation.y=(i.exit?-1:1)*t*.38
  if(i.key)i.token.position.y=.26+.018*Math.sin(t*1.8)
@@ -356,7 +405,7 @@ function floatTiles(t,p){
  shadow.position.set(hero.position.x,.009+floor+(a?.raft?a.raft.deck.position.y:0),hero.position.z)
  if(mark.visible&&mark.tile)mark.position.y=.028+mark.tile.lift
 }
-function start(){route=[];mistakes=0;hints=0;
+function start(){checkpoint=null;beacon.visible=false;clearVision();route=[];mistakes=0;hints=0;
  touch=null;
  board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
@@ -367,13 +416,13 @@ function start(){route=[];mistakes=0;hints=0;
  if(i===relic&&!prefs.found){i.secret=mesh(board,starShape,0xffdb9c,i.x,.19,i.z,true);glow(i.secret,0xffc763,.55).material.opacity=.48}
  i.landed=-10;i.lift=0
  let h=.83+.19*Math.sin(i.x*1.37+i.z*1.7)
- let base=mesh(board,column,0x151f2e,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9)
+ let base=mesh(board,column,0x151f2e,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9);base.material.metalness=.42;base.material.envMapIntensity=.31;base.material.roughness=.34
  base.material.onBeforeCompile=shader=>{
  shader.vertexShader='varying float vHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHeight=position.y+.5;')
  shader.fragmentShader='varying float vHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=.12+.88*smoothstep(.02,1.,vHeight);\n#include <opaque_fragment>')
  }
  i.trim=mesh(board,slab,0x33465a,i.x,-.119,i.z,true);i.trim.scale.set(.914,.18,.914)
- i.top=mesh(board,slab,0x484f69,i.x,-.05,i.z);i.top.scale.set(.954,1,.954);i.top.position.y=-.06;i.top.receiveShadow=true;i.top.material.roughness=.53;i.top.material.metalness=.19
+ i.top=mesh(board,slab,0x484f69,i.x,-.05,i.z);i.top.scale.set(.954,1,.954);i.top.position.y=-.06;i.top.receiveShadow=true;i.top.material.roughness=.31;i.top.material.metalness=.32;i.top.material.envMapIntensity=.44
  if(!i.dock&&!i.raft){
  i.line=mesh(board,engraving,palette.ice,i.x,.004,i.z,true)
  i.line.material.transparent=true;i.line.material.depthWrite=false
@@ -431,6 +480,11 @@ if(i.raft){
  d.material.transparent=true;i.trail.push(d)
  }
 }
+if(i.across)for(let j of i.across){
+ let dx=(j.x-i.x)/2,dz=(j.z-i.z)/2
+ let wing=mesh(board,arrowGeo,0x83f9ec,i.x+.344*dx,.026,i.z+.344*dz,true)
+ wing.rotation.y=Math.atan2(dx,dz);wing.scale.setScalar(.43)
+}
 if(i.flip||i.phase||i.bend){
  let badge=i.badge=new T.Group();board.add(badge);badge.position.set(i.x,.031,i.z)
  let hue=i.flip?0x8bf6d9:i.phase===1?0xffcc88:i.phase===2?0xb7baff:i.bend===1?0x91e5ff:0xfab6df
@@ -451,13 +505,13 @@ board.add(i.float)
  try{localStorage.lueur=order[n]}catch{}
  fit();update()
 }
-function update(){
+function update(){clearVision();
  mark.visible=false;$('bar').style.width=100*path.length/cells.length+'%'
  let opts=choices(path)
  for(let i of cells){
  i.active=path.includes(i);if(i.secret)i.secret.visible=!i.active
  if(i.badge){i.badge.visible=!i.active;for(let part of i.badge.children){part.material.transparent=true;part.material.opacity=i.phase&&phaseOf(path)!==i.phase?.28:1}}
- i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf,0x679aac,0x967ea7,0x9d876f,0x729f95][Math.floor(n/6)]:palette.night)
+ i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf,0x679aac,0x967ea7,0x9d876f,0x729f95,0x6799ab,0xab858a,0x8292bf][Math.floor(n/6)]:palette.night)
  i.top.material.emissive.setHex(path.includes(i)?0x0d1828:0);i.trim.material.color.setHex(path.includes(i)?palette.ice:0x33465a)
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.48}
  if(i.phase&&!i.active)i.trim.material.color.setHex(phaseOf(path)===i.phase?(i.phase===1?0xffcc88:0xb7baff):0x1b2435)
@@ -465,7 +519,7 @@ function update(){
  if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.secret&&!i.badge&&!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end
  }
  $('back').disabled=path.length<2||!!win
- $('msg').innerHTML=win?(mistakes+hints===0?'✦ Étoile parfaite · sans aide':n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):!opts.length?'Impasse · reviens d’un pas':path.at(-1).bend===1?'Continue tout droit.':path.at(-1).bend===2?'Tourne à angle droit.':n>=72?(phaseOf(path)===1?'Soleil actif':'Lune active')+' · le losange inverse les astres':n>=66?'Angle rose · tourne à 90°':n>=60?'Double trait bleu · continue tout droit':n==0?'Touche une dalle éloignée. Finis sur le cristal.':path.at(-1).arrow?'Suis la flèche rose.':opts.some(i=>i.raft)?'Monte sur la plaque turquoise.':cells.some(i=>i.rune&&!path.includes(i))?'Runes dans l’ordre · vise le '+(1+path.filter(i=>i.rune).length):n>=36&&path.length===1?'Traverse le vide sur les plaques turquoise.':n>=24&&n<36&&!path.some(i=>i.portal)?'Les anneaux bleus te téléportent.':cells.some(i=>i.key&&!path.includes(i))?'Chaque clé ouvre la porte de sa couleur.':''
+ $('msg').innerHTML=win?(mistakes+hints===0?'✦ Étoile parfaite · sans aide':n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):!opts.length?'Impasse · reviens d’un pas':path.at(-1).bend===1?'Continue tout droit.':path.at(-1).bend===2?'Tourne à angle droit.':n>=84&&opts.some(i=>leap(path.at(-1),i))?'Touche la rive en face pour sauter.':n>=84&&n<90?'Les chevrons turquoise relient les îles.':n>=72?(phaseOf(path)===1?'Soleil actif':'Lune active')+' · le losange inverse les astres':n>=66?'Angle rose · tourne à 90°':n>=60?'Double trait bleu · continue tout droit':n==0?'Touche une dalle éloignée. Finis sur le cristal.':path.at(-1).arrow?'Suis la flèche rose.':opts.some(i=>i.raft)?'Monte sur la plaque turquoise.':cells.some(i=>i.rune&&!path.includes(i))?'Runes dans l’ordre · vise le '+(1+path.filter(i=>i.rune).length):n>=36&&path.length===1?'Traverse le vide sur les plaques turquoise.':n>=24&&n<36&&!path.some(i=>i.portal)?'Les anneaux bleus te téléportent.':cells.some(i=>i.key&&!path.includes(i))?'Chaque clé ouvre la porte de sa couleur.':''
 }
 let route=[],nextHop=0
 function travel(target){
@@ -552,7 +606,7 @@ function frame(now){
  shadow.material.opacity=.91-.64*air
  sparkle(t,dressing)
  mark.scale.setScalar(1+.045*Math.sin(t*2))
- if(win&&!done&&!document.querySelector('dialog[open]')&&now-win>1900){if(n==maps.length-1){done=true;$('msg').innerHTML='Les quatorze chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
+ if(win&&!done&&!document.querySelector('dialog[open]')&&now-win>1900){if(n==maps.length-1){done=true;$('msg').innerHTML='Les dix-sept chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
  if(dressing){
  let pos=new T.Vector3(innerHeight<=540?.38:0,innerHeight<=540?.15:.55,0).unproject(C),scale=(C.top-C.bottom)*.21
  hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.y-=scale*.46;hero.rotation.y=.78+.14*Math.sin(t*.65)
@@ -560,6 +614,11 @@ function frame(now){
  companion.visible=prefs.pet>0
  companion.position.set(.475+.05*Math.sin(t*1.4),.55+.065*Math.sin(t*2),.08*Math.sin(t))
  companion.rotation.y=t*.85
+ lantern.visible=!dressing;lantern.position.copy(hero.position);lantern.position.y+=.57
+ lantern.intensity=.23+.17*air+.02*Math.sin(t*2.15)
+ beacon.visible=!!checkpoint&&!dressing&&p!==checkpoint.at(-1)
+ if(beacon.visible){let b=checkpoint.at(-1);beacon.position.set(b.x,afloat(b).lift+.05,b.z);beacon.scale.setScalar(1.34+.1*Math.sin(t*3))}
+ for(let o of vision){o.position.y=o.userData.tile.lift+.065;o.material.opacity=.7+.2*Math.sin(t*4)}
  R.render(s,C);requestAnimationFrame(frame)
 }
 
@@ -606,11 +665,11 @@ styleHero()
 $('edit').onclick=()=>{route=[];if(!win||done)$('look').showModal()}
 $('select').onclick=()=>{
  route=[];$('levels').replaceChildren()
- $('count').textContent=completed.length+' / 84 niveaux terminés'
+ $('count').textContent=completed.length+' / 102 niveaux terminés'
  maps.forEach((m,k)=>{
  if(k%6===0){
  let j=k/6,h=document.createElement('b')
- h.innerHTML='<span>'+themes[j]+'</span>'+['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV'][j]+' · '+chapters[j]
+ h.innerHTML='<span>'+themes[j]+'</span>'+['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII'][j]+' · '+chapters[j]
  $('levels').append(h)
  }
  let b=button('levels',String(k%6+1).padStart(2,'0'),()=>{n=k;$('menu').close();start()});b.ariaLabel=chapters[Math.floor(k/6)]+' '+(k%6+1);b.className=n==k?'active':completed.includes(order[k])?'solved':'';b.classList.toggle('perfect',prefs.stars.includes(k))})
@@ -651,7 +710,7 @@ function chime(i){
 }
 function journal(){
  let d=daily(),stars=prefs.stars.length
- $('stats').textContent=completed.length+' / 84 niveaux   ·   ✦ '+stars+'   ·   '+prefs.streak+' j de série'
+ $('stats').textContent=completed.length+' / 102 niveaux   ·   ✦ '+stars+'   ·   '+prefs.streak+' j de série'
  $('today').textContent=(prefs.day===dateKey()?'✓ ':'')+'Du jour · '+chapters[Math.floor(d/6)]+' '+(d%6+1)
  $('record').textContent='Gagne une étoile en terminant sans indice ni retour. Partie en cours · '+hints+' indice(s), '+mistakes+' retour(s).'
  $('reward').textContent=stars<1?'Une étoile débloque la luciole.':stars<5?'Planète à 5 étoiles':stars<12?'Nova à 12 étoiles':'Tous les compagnons sont disponibles.'
@@ -662,9 +721,9 @@ function journal(){
  $('pets').replaceChildren()
  ;['Solo','Luciole','Planète','Nova'].forEach((name,j)=>{let b=button('pets',name,()=>{prefs.pet=j;saveBook();petStyle();journal()});b.disabled=stars<[0,1,5,12][j];b.classList.toggle('selected',prefs.pet===j)})
  let c=$('chart').getContext('2d');c.clearRect(0,0,640,124);c.beginPath()
- for(let j=0;j<14;j++){let x=21+46*j,y=60+32*Math.sin(j*1.26);c.lineTo(x,y)}
+ for(let j=0;j<17;j++){let x=24+37*j,y=60+32*Math.sin(j*1.26);c.lineTo(x,y)}
  c.strokeStyle='#6489a055';c.lineWidth=2;c.stroke()
- for(let j=0;j<14;j++){let x=21+46*j,y=60+32*Math.sin(j*1.26);for(let k=0;k<6;k++){let a=k*Math.PI/3,i=j*6+k;c.fillStyle=prefs.stars.includes(i)?'#ffdc96':completed.includes(order[i])?'#83efdf':'#60758c';c.beginPath();c.arc(x+14*Math.cos(a),y+14*Math.sin(a),completed.includes(order[i])?5:3,0,7);c.fill()}}
+ for(let j=0;j<17;j++){let x=24+37*j,y=60+32*Math.sin(j*1.26);for(let k=0;k<6;k++){let a=k*Math.PI/3,i=j*6+k;c.fillStyle=prefs.stars.includes(i)?'#ffdc96':completed.includes(order[i])?'#83efdf':'#60758c';c.beginPath();c.arc(x+14*Math.cos(a),y+14*Math.sin(a),completed.includes(order[i])?5:3,0,7);c.fill()}}
 }
 $('book').onclick=()=>{route=[];journal();$('journal').showModal()}
 $('closeBook').onclick=()=>$('journal').close()
@@ -673,5 +732,51 @@ $('surprise').onclick=()=>{let pool=maps.map((_,k)=>k).filter(k=>k!==n&&!complet
 $('sounds').onclick=()=>{prefs.sound=!prefs.sound;unlockAudio();chime(end);saveBook();journal()}
 $('speed').onclick=()=>{prefs.speed=(prefs.speed+1)%3;saveBook();journal()}
 $('auto').onclick=()=>{prefs.auto=!prefs.auto;saveBook();journal()}
+const lantern=new T.PointLight(0x9be8ff,.32,1.76);s.add(lantern)
+let checkpoint=null
+const beacon=mesh(s,ring,0xffcb76,0,0,0,true);beacon.rotation.x=-Math.PI/2
+const vision=[]
+function clearVision(){for(let o of vision){board.remove(o);o.material.dispose()}vision.length=0}
+$('ability').onclick=()=>{
+ if(win||riding())return
+ route=[];touch=null
+ $('anchor').textContent=checkpoint?'Déplacer la balise':'Poser une balise'
+ $('recall').disabled=!checkpoint
+ $('powers').showModal()
+}
+$('leave').onclick=()=>$('powers').close()
+$('anchor').onclick=()=>{checkpoint=path.slice();$('powers').close();$('msg').textContent='Balise posée · tu peux revenir ici.'}
+$('recall').onclick=()=>{
+ if(!checkpoint)return
+ $('powers').close();mistakes++;let old=path.at(-1);path=checkpoint.slice()
+ for(let i of cells)if(i.raft){let d=path.includes(i)?2:0;i.deck.position.set(i.x+d,0,i.z+d)}
+ flight=null;launch(old,true);update()
+}
+$('sense').onclick=()=>{
+ $('powers').close();clearVision();mark.visible=false
+ let opts=choices(path),second=new Set()
+ for(let i of opts)for(let j of choices(advance(path,i)))second.add(j)
+ for(let i of new Set([...opts,...second])){
+  let first=opts.includes(i),o=mesh(board,ring,first?0x73ffe5:0xb69bff,i.x,.065,i.z,true)
+  o.rotation.x=-Math.PI/2;o.scale.setScalar(first?1.32:1.04);o.material.transparent=true;o.userData.tile=i;vision.push(o)
+ }
+ if(opts.length)hints++
+ $('msg').textContent=opts.length?'Menthe · premier pas   /   Lilas · deuxième pas':'Impasse · reviens en arrière.'
+}
+prefs.wings??=0
+const feathers=[-1,1].map(d=>{
+ let joint=new T.Group();joint.position.set(d*.116,.385,-.082);rig.add(joint);joint.userData.side=d
+ for(let j=0;j<3;j++){
+  let feather=orb(joint,d*(.04+j*.046),-.13+j*.036,-.018*j,.049,.172-j*.021,.035,0xbcecff)
+  feather.rotation.z=d*(.16+.26*j);feather.material.roughness=.24;feather.material.metalness=.22
+ }
+ return joint
+})
+function wingColor(){
+ for(let group of feathers)for(let part of group.children){let color=[0xadf2ff,0xffca87,0xcfacff,0xeaffff][prefs.wings];part.material.color.setHex(color);part.material.emissive.setHex(color).multiplyScalar(.16)}
+ Array.from($('wings').children).forEach((el,k)=>el.classList.toggle('active',k===prefs.wings))
+}
+;['Givre','Ambre','Iris','Repliées'].forEach((label,k)=>button('wings',label,()=>{prefs.wings=k;wingColor();saveBook()}))
+wingColor()
 onresize=fit;start();scenery();requestAnimationFrame(frame)
 </script></body></html>
