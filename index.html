@@ -12,9 +12,9 @@ h2{font:23px Georgia;margin:0 0 16px}#levels{display:grid;grid-template-columns:
 @media(max-height:540px){nav{flex-direction:column;align-items:center}#look{left:0;right:auto;max-width:38vw}#colors,#hats{flex-wrap:wrap}}
 #menu{touch-action:pan-y;max-height:76dvh;padding:20px;width:min(84vw,390px)}#levels{gap:7px;touch-action:pan-y}#levels button{height:36px;margin:0;touch-action:pan-y}#levels b{grid-column:1/-1;text-align:left;font:16px Georgia;letter-spacing:1px;color:#dfeaff;margin:6px 0 0}#levels span{float:right;font:11px system-ui;letter-spacing:1px;color:#acb9d1}#levels button.active{background:#dcecff;box-shadow:0 0 18px #98baff33}#msg{padding:0 14px}#menu p{margin-bottom:8px}#menu h2{margin-bottom:6px}body:has(dialog[open]) footer{visibility:hidden}
 </style>
-<body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select">Chapitres</button><button id="edit">Mon esprit</button></nav></header>
+<body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select">Chapitres</button><button id="edit">Mon slime</button></nav></header>
 <dialog id="menu"><h2>Chapitres</h2><p id="count"></p><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
-<dialog id="look"><h2>Mon esprit</h2><div id="colors"></div><div id="hats"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler">↶</button><button id="restart" aria-label="Recommencer">⟳</button><button id="help" aria-label="Indice">?</button></footer>
+<dialog id="look"><h2>Mon slime</h2><div id="colors"></div><div id="hats"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler">↶</button><button id="restart" aria-label="Recommencer">⟳</button><button id="help" aria-label="Indice">?</button></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="msg.textContent='Connexion requise · recharge la page'"></script>
 <script>
 const maps=['RRDL','RRDLLD','RRDLLDRR','DRURRDDLLL','RRRDDLLULDDRRR','DDDRRUULURRDDDR','RRRDLDDLLUR','DDDRRRULUURRDD','RRRRDDDLUULLDDLU','DDDDRRUULURURRDDDD','RRRRDLLLDDRURDRDLLLL','DDDDRRRRUUUULDDDLUULDD']
@@ -63,17 +63,73 @@ let tex=document.createElement('canvas');tex.width=tex.height=128
 let ctx=tex.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'white');g.addColorStop(.28,'#ffffff60');g.addColorStop(1,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
 let map=new T.CanvasTexture(tex)
 function glow(p,col,size){let o=new T.Sprite(new T.SpriteMaterial({map,color:col,transparent:true,opacity:.65,depthWrite:false,blending:T.AdditiveBlending}));p.add(o);o.scale.setScalar(size);return o}
-orb(hero,0,.32,0,.205,.26,.18)
-orb(hero,0,.7,0,.34,.34,.32)
-orb(hero,0,.69,.19,.276,.23,.157,0x0b1020)
-let arms=[]
-for(let k of [-1,1]){
- orb(hero,.095*k,.7,.34,.022,.053,.019,0xcdfaff,true)
- arms.push(orb(hero,k*.218,.34,0,.065,.132,.075))
- orb(hero,.1*k,.09,0,.083,.097,.105)
+const jelly=new T.Group(),face=new T.Group(),splash=new T.Group()
+hero.add(jelly);jelly.add(face);s.add(splash)
+const skinMat=new T.MeshPhysicalMaterial({color:0xeaf6ff,roughness:.27,clearcoat:1,clearcoatRoughness:.16})
+skinMat.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+ float rim=pow(1.0-max(0.0,dot(normal,normalize(vViewPosition))),2.1);
+ outgoingLight=outgoingLight*(.72+.22*normal.y)+rim*vec3(.39,.58,.68)+diffuseColor.rgb*.14;
+ #include <opaque_fragment>`)
 }
-let halo=mesh(hero,ring,0xffdb94,0,1.18,0,true);halo.rotation.x=Math.PI/2
-glow(hero,0xb3deff,1.75).position.y=.7
+const bodyGeo=new T.SphereGeometry(1,56,36),attr=bodyGeo.attributes.position,rest=attr.array.slice()
+const blob=new T.Mesh(bodyGeo,skinMat);jelly.add(blob)
+blob.frustumCulled=false
+function goo(parent){let o=new T.Mesh(ball,skinMat);parent.add(o);return o}
+let eyes=[],spills=[],drops=[]
+for(let k of [-1,1]){
+ let eye=new T.Group();face.add(eye);eyes.push(eye)
+ eye.position.set(.128*k,.412,.322);eye.rotation.y=.35*k;eye.rotation.x=-.48
+ orb(eye,0,0,0,.043,.063,.029,0x101329,true)
+ orb(eye,-.009,.023,.027,.012,.014,.006,0xffffff,true)
+ let cheek=orb(face,.207*k,.35,.309,.044,.019,.016,0xff94ad,true);cheek.rotation.y=.58*k
+}
+let smile=new T.CatmullRomCurve3([new T.Vector3(-.043,.373,.373),new T.Vector3(0,.35,.385),new T.Vector3(.043,.373,.373)])
+mesh(face,new T.TubeGeometry(smile,14,.009,7,false),0x241933,0,0,0,true)
+let shine=orb(jelly,-.165,.594,.13,.076,.022,.035,0xffffff,true);shine.rotation.z=.47
+orb(jelly,-.246,.536,.145,.022,.02,.02,0xffffff,true)
+let halo=mesh(hero,ring,0xffdb94,0,.845,0,true);halo.rotation.x=Math.PI/2
+glow(jelly,0x7be6ff,1.35).position.y=.3
+for(let j=0;j<5;j++){
+ let group=new T.Group();splash.add(group)
+ group.rotation.y=[0,Math.PI/2,0,Math.PI,-Math.PI/2][j]
+ spills.push({pool:goo(group),lip:goo(group),bead:goo(group),side:[-.12,.06,.145,.06,-.09][j]})
+ drops.push(goo(splash))
+}
+function wobble(t,age,air,dressing){
+ let u=Math.max(0,age),land=age>=0&&u<1
+ let hit=land?Math.exp(-6*u)*Math.sin(22*u):0
+ let stretch=1+.032*Math.sin(t*3.1)+air*.24-.43*hit
+ let width=1/Math.sqrt(stretch)
+ jelly.scale.set(width,stretch,width)
+ for(let j=0;j<attr.count;j++){
+ let x=rest[3*j],y=rest[3*j+1],z=rest[3*j+2],ang=Math.atan2(z,x)
+ let ripple=Math.max(0,-y)*(.08+.17*Math.max(hit,0))*Math.cos(5*ang+t*2)
+ let rad=.396*(1-.18*y+ripple)
+ attr.setXYZ(j,x*rad,Math.max(.003,.277+.38*y)+air*.101*(1-y)*.5,z*rad)
+ }
+ attr.needsUpdate=true;bodyGeo.computeVertexNormals()
+ let blink=1-.94*Math.pow(Math.max(0,Math.cos(t*1.85)),170)
+ eyes.forEach(o=>o.scale.y=blink*(1-.52*Math.max(0,hit)))
+ halo.position.y=.84+.037*Math.sin(t*2)+.32*(stretch-1)
+ crown.position.y=.81+.56*(stretch-1)
+ ears.forEach((o,j)=>{o.position.y=.625*stretch;o.rotation.z=(j?1:-1)*(-.22-.38*hit)})
+ splash.visible=land&&!dressing
+ if(!splash.visible)return
+ splash.position.set(hero.position.x,0,hero.position.z)
+ spills.forEach(({pool,lip,bead,side},j)=>{
+ let v=Math.max(0,Math.min(1,(u-j*.014)/(.74+.045*j)))
+ let flow=Math.pow(Math.sin(Math.PI*Math.pow(v,.65)),1.35)
+ let reach=.32+.195*flow
+ pool.position.set(side,.022,reach-.152);pool.scale.set(.144*flow,.08*flow,.18*flow)
+ let drip=Math.max(0,(flow-.64)/.36),len=drip*[.25,.17,.105,.14,.12][j]
+ lip.position.set(side,.026-len*.45,.468);lip.scale.set(.079*drip,.056*drip+len*.5,.062*drip)
+ bead.position.set(side,.021-len,.475);bead.scale.setScalar(.055*drip)
+ let drop=drops[j],a=j*2.4,h=Math.min(1,u/.38),r=.29+.26*Math.sin(Math.PI*h)
+ drop.position.set(Math.sin(a)*r,.08+(.13+.04*j)*Math.sin(Math.PI*h),Math.cos(a)*r)
+ drop.scale.setScalar(.038*Math.sin(Math.PI*h))
+ })
+}
 let gem=mesh(s,new T.OctahedronGeometry(.2),0xffbf55);gem.scale.y=1.6;gem.material.emissive.setHex(0xad6016);glow(gem,0xffbd63,1.55)
 let shadow=orb(s,0,.01,0,.26,.009,.24,0x182338,true);shadow.material.transparent=true;shadow.material.opacity=.35
 let mark=mesh(s,ring,0xffd48a,0,0,0,true);mark.rotation.x=Math.PI/2
@@ -197,30 +253,33 @@ onkeydown=e=>{if(document.querySelector("dialog[open]"))return;let i=path.at(-1)
 function frame(now){
  let dressing=$('look').open
  board.visible=shadow.visible=!dressing;gem.visible=!dressing&&!win
- let t=now/1000,p=path.at(-1),q=from||p,r=Math.max(0,Math.min(1,(now-move)/(p.exit||q.exit?360:190))),f=r*r*(3-2*r)
- hero.position.set(q.x+(p.x-q.x)*f,.04+.025*Math.sin(t*3)+.36*Math.sin(r*Math.PI),q.z+(p.z-q.z)*f)
+ let t=now/1000,p=path.at(-1),q=from||p,r=Math.max(0,Math.min(1,(now-move)/(p.exit||q.exit?360:255))),f=r*r*(3-2*r)
+ hero.position.set(q.x+(p.x-q.x)*f,.005+.39*4*r*(1-r),q.z+(p.z-q.z)*f)
  if((p.exit||q.exit)&&r<1){
  let a=r<.5?q:p;hero.position.set(a.x,.1,a.z);hero.scale.setScalar(Math.abs(2*r-1))
  }else hero.scale.setScalar(1)
  for(let i of cells)if(i.hoop)i.hoop.scale.setScalar(1+.12*Math.sin(t*4))
  shadow.position.set(hero.position.x,.01,hero.position.z)
- hero.rotation.y=.6+.13*Math.sin(t*1.6)+(p.x-q.x-p.z+q.z)*.65*Math.sin(r*Math.PI)
- arms.forEach((o,j)=>o.rotation.z=(j?1:-1)*(.28+.14*Math.sin(t*3)+.8*Math.sin(r*Math.PI)))
- light.position.copy(gem.position);light.visible=gem.visible;gem.rotation.y=t;gem.position.y=.54+.085*Math.sin(t*2);halo.position.y=1.18+.04*Math.sin(t*2)
+ hero.rotation.y=.78+.10*Math.sin(t*1.6)+(p.x-q.x-p.z+q.z)*.4*Math.sin(r*Math.PI)
+ let age=dressing?(t%2.6):((now-move)-(p.exit||q.exit?360:255))/1000
+ wobble(t,age,dressing?0:Math.sin(r*Math.PI),dressing)
+ shadow.scale.x=shadow.scale.z=.35-.16*Math.sin(r*Math.PI)
+ shadow.material.opacity=.32-.20*Math.sin(r*Math.PI)
+ light.position.copy(gem.position);light.visible=gem.visible;gem.rotation.y=t;gem.position.y=.54+.085*Math.sin(t*2)
  dust.rotation.y=t*.012;mark.scale.setScalar(1+.12*Math.sin(t*4))
  if(win&&!done&&!$('menu').open&&now-win>1300){if(n==maps.length-1){done=true;$('msg').innerHTML='Les trente-six îlots brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
  if(dressing){
- let pos=new T.Vector3(innerHeight<=540?.38:0,.15,0).unproject(C),scale=(C.top-C.bottom)*.24
- hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.y-=scale*.55;hero.rotation.y=.78+.38*Math.sin(t)
+ let pos=new T.Vector3(innerHeight<=540?.38:0,.15,0).unproject(C),scale=(C.top-C.bottom)*.29
+ hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.y-=scale*.34;hero.rotation.y=.78+.38*Math.sin(t)
  }
  R.render(s,C);requestAnimationFrame(frame)
 }
 
-let completed=[],skin=0,hat=0
-try{completed=JSON.parse(localStorage.lueurWins||'[]');skin=+localStorage.lueurColor||0;hat=+localStorage.lueurHat||0}catch{}
-const coat=hero.children.filter(o=>o.material.color.getHex()==0xeaf6ff)
-let ears=[-1,1].map(k=>orb(hero,k*.205,1.02,0,.088,.203,.09))
-let crown=mesh(hero,new T.OctahedronGeometry(.102),0xffcf81,0,1.17,0,true)
+let completed=[],skin=1,hat=0
+try{completed=JSON.parse(localStorage.lueurWins||'[]');skin=Number(localStorage.lueurColor??1);hat=+localStorage.lueurHat||0}catch{}
+const coat=[blob]
+let ears=[-1,1].map(k=>orb(hero,k*.16,.625,0,.088,.203,.09))
+let crown=mesh(hero,new T.OctahedronGeometry(.102),0xffcf81,0,.81,0,true)
 const colors=['#eaf6ff','#90e8dc','#b798fa','#ffabbc','#ffc37c','#6481af']
 function styleHero(){
  for(let part of [...coat,...ears])part.material.color.set(colors[skin])
