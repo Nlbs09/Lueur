@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:#e9ebef;background:#08090d;text-align:center;font:14px system-ui;user-select:none;-webkit-user-select:none}
-canvas{position:fixed;inset:0;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#151921,#090b10 54%,#050609)}
+canvas{position:fixed;inset:0;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#192238,#080d19 47%,#020307)}
 header,footer{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);pointer-events:none;z-index:1}
 header{top:max(7%,env(safe-area-inset-top));font:400 18px system-ui;letter-spacing:.38em;text-indent:.38em}
 small{display:block;color:#a6aeb9;font:500 10px system-ui;letter-spacing:.16em;margin-top:8px}
@@ -93,7 +93,7 @@ function advance(p,i){return i.portal?[...p,i,i.portal]:[...p,i]}
 function solve(p){if(p.every((i,k)=>i===cells[k]))return true;let left=cells.filter(i=>!p.includes(i));if(left.some(i=>i!=end&&left.filter(j=>near(i,j)||i.portal===j||j.portal===i).length+Number(near(i,p.at(-1)))<2))return false;return p.at(-1)==end||choices(p).some(i=>solve(advance(p,i)))}
 const T=THREE,R=new T.WebGLRenderer({alpha:true,antialias:true}),s=new T.Scene,C=new T.OrthographicCamera(-4,4,4,-4,.1,100),board=new T.Group(),hero=new T.Group(),ray=new T.Raycaster()
 document.body.append(R.domElement);s.add(board,hero,new T.HemisphereLight(0xe4efff,0x6379a0,1.23))
-let sun=new T.DirectionalLight(0xfffaf1,1.5);sun.position.set(-4,8,4);s.add(sun);let edgeLight=new T.DirectionalLight(0xc4dcf0,1.05);edgeLight.position.set(1,2,-5);s.add(edgeLight)
+let sun=new T.DirectionalLight(0xfff7ee,1.85);sun.position.set(-4,8,4);s.add(sun);let edgeLight=new T.DirectionalLight(0xa2d5ff,1.52);edgeLight.position.set(1,2,-5);s.add(edgeLight)
 function mesh(parent,g,color,x=0,y=0,z=0,lit=false){
  let o=new T.Mesh(g,lit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.65}))
  parent.add(o);o.position.set(x,y,z);return o
@@ -133,9 +133,9 @@ function soft(parent,w,h,d,x,y,z,color,round=.39){
  return o
 }
 const hood=soft(head,.565,.49,.5,0,0,0,porcelain,.47)
-hood.material.roughness=.72
+hood.material.roughness=.34
 const visor=soft(head,.421,.215,.126,0,-.016,.205,0x0b111a,.47)
-visor.material.roughness=.64
+visor.material.roughness=.28;visor.material.metalness=.48
 const eyes=[],feet=[]
 for(let k of [-1,1]){
  eyes.push(orb(head,k*.074,-.012,.269,.014,.032,.009,0xf1fbff,true))
@@ -143,11 +143,11 @@ for(let k of [-1,1]){
 }
 const profile=[[0,.10],[.192,.10],[.206,.115],[.204,.143],[.162,.321],[.132,.453],[0,.46]]
 const cloak=mesh(mantle,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),48),porcelain)
-cloak.scale.z=.88;cloak.material.roughness=.85
+cloak.scale.z=.88;cloak.material.roughness=.55
 let halo=mesh(head,ring,0xf5dfb9,0,.393,-.025,true);halo.rotation.x=Math.PI/2;halo.scale.setScalar(.78)
 hero.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)o.castShadow=true})
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
-sun.castShadow=true;sun.shadow.mapSize.set(512,512)
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
 Object.assign(sun.shadow.camera,{left:-1.45,right:1.45,top:1.45,bottom:-1.45,near:.1,far:22})
 sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.012;sun.shadow.bias=-.00035;s.add(sun.target)
 let stride=1
@@ -217,9 +217,9 @@ function animateTraveler(t,air,dressing){
 }
 const keyOffset=new T.Vector3(-4,8,2.4)
 const facet=new T.OctahedronGeometry(.2),arc=new T.TorusGeometry(.23,.021,8,36,Math.PI*1.52),shank=new T.CylinderGeometry(.035,.035,.28,10)
-let gem=mesh(s,facet,0xf1d6a2);gem.scale.y=1.6;gem.material.emissive.setHex(0x653d12);gem.material.roughness=.12;gem.material.metalness=.35
+let gem=mesh(s,facet,0xffc157);gem.scale.y=1.6;gem.material.emissive.setHex(0xa65206);gem.material.roughness=.12;gem.material.metalness=.35
 const goldGlow=glow(gem,0xffb853,1.42)
-let rim=new T.LineSegments(new T.EdgesGeometry(facet),new T.LineBasicMaterial({color:0xffedb5,transparent:true,opacity:.32}));gem.add(rim)
+let rim=new T.LineSegments(new T.EdgesGeometry(facet),new T.LineBasicMaterial({color:0xffedb5,transparent:true,opacity:.74}));gem.add(rim)
 const shrine=new T.Group();s.add(shrine)
 const wave=mesh(shrine,ring,0xffdb95,0,.046,0,true);wave.rotation.x=Math.PI/2;wave.material.transparent=true
 function sparkle(t,dressing){
@@ -231,9 +231,9 @@ function sparkle(t,dressing){
  gem.scale.set(size,size*1.5,size)
  gem.position.y=.43+.027*Math.sin(t*1.7)+u*.14
  gem.rotation.y=.38*t
- goldGlow.material.opacity=ready?.39:.18
+ goldGlow.material.opacity=ready?.58:.41
  wave.scale.setScalar(win?1+u*1.6:1.02);wave.material.opacity=win?.6*(1-u):ready?.7:.24
- light.position.copy(gem.position);light.visible=!dressing;light.intensity=win?.75*(1-u):ready?.66:.34
+ light.position.copy(gem.position);light.visible=!dressing;light.intensity=win?1.35*(1-u):ready?1.2:.88
 }
 let shadow=mesh(s,new T.PlaneGeometry(2,2),0x020817,0,.006,0,true)
 shadow.rotation.x=-Math.PI/2;shadow.material.map=map;shadow.material.transparent=true;shadow.material.depthWrite=false
@@ -242,12 +242,12 @@ let light=new T.PointLight(0xffbf78,1.05,2.15);s.add(light)
 let stars=new T.BufferGeometry(),pts=[]
 for(let j=0;j<230;j++)pts.push(Math.random()*28-14,Math.random()*22-11,Math.random()*28-14)
 stars.setAttribute('position',new T.Float32BufferAttribute(pts,3))
-let dust=new T.Points(stars,new T.PointsMaterial({color:0xc9dfff,size:1.35,transparent:true,opacity:.21}));s.add(dust)
+let dust=new T.Points(stars,new T.PointsMaterial({color:0xc9dfff,size:1.55,transparent:true,opacity:.33}));s.add(dust)
 const $=id=>document.getElementById(id)
 try{n=order.indexOf(Number(localStorage.lueur)||0);if(!maps[n])n=0}catch{}
 function fit(){
  let w=innerWidth,h=innerHeight,ratio=w/h
- R.setPixelRatio(Math.min(2.5,devicePixelRatio,Math.sqrt(2100000/(w*h))));R.setSize(w,h)
+ R.setPixelRatio(Math.min(3,devicePixelRatio,Math.sqrt(3000000/(w*h))));R.setSize(w,h)
  let bounds=new T.Box3()
  C.position.set(10,10,10);C.lookAt(0,0,0);C.updateMatrixWorld()
  for(let i of cells)for(let k of [-1,1])for(let l of [-1,1])for(let y of [-1.4,1.45])bounds.expandByPoint(new T.Vector3(i.x+k*.49,y,i.z+l*.49).applyMatrix4(C.matrixWorldInverse))
@@ -268,8 +268,8 @@ function start(){
  board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
  flight=null;compression=0;build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  for(let i of cells){
- let h=.73
- let base=mesh(board,column,0x161a21,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9)
+ let h=1+.44*Math.sin(i.x*31+i.z*18)
+ let base=mesh(board,column,0x151b29,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9)
  base.material.onBeforeCompile=shader=>{
  shader.vertexShader='varying float vHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHeight=position.y+.5;')
  shader.fragmentShader='varying float vHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=.12+.88*smoothstep(.02,1.,vHeight);\n#include <opaque_fragment>')
@@ -279,7 +279,7 @@ function start(){
  if((i.portal||i.exit)&&!i.raft&&!i.dock){
  i.hoop=mesh(board,ring,0x6aeaff,i.x,.045,i.z,true);i.hoop.rotation.x=Math.PI/2
  }
- if(i.hoop){i.spin=mesh(board,arc,i.exit?0x5c99ff:0x84faff,i.x,.064,i.z,true);i.spin.rotation.x=Math.PI/2;i.spin.scale.setScalar(1.38)
+ if(i.hoop){i.spin=mesh(board,arc,i.exit?0x5c99ff:0x84faff,i.x,.064,i.z,true);i.spin.rotation.x=Math.PI/2;i.spin.scale.setScalar(1.38);glow(i.spin,0x458aff,.79)
  
  }
  if(i.rune){
@@ -288,13 +288,13 @@ function start(){
  }
  if(i.label){i.seal=mesh(board,ring,0xf5c776,i.x,.02,i.z,true);i.seal.rotation.x=Math.PI/2;i.seal.scale.setScalar(1.25)}
  if(i.key||i.gate){
- let hue=(i.key||i.gate)==1?0x8de2cc:0xc5aff2
+ let hue=(i.key||i.gate)==1?0x5bffd0:0xc593ff
  i.token=new T.Group();board.add(i.token);i.token.position.set(i.x,.25,i.z)
  if(i.key){
  let loop=mesh(i.token,ring,hue,0,.125,0,true);loop.scale.set(.49,.49,1.95)
  mesh(i.token,shank,hue,0,-.106,0,true)
  for(let y of [-.21,-.135])mesh(i.token,box,hue,.055,y,0,true).scale.set(.11,.04,.05)
- i.token.rotation.order='YXZ';i.token.rotation.set(-.37,.785,-.62)
+ i.token.rotation.order='YXZ';i.token.rotation.set(-.37,.785,-.62);glow(i.token,hue,.65)
  
  }else{
  i.token.rotation.y=.785
@@ -334,8 +334,8 @@ function update(){
  mark.visible=false;$('bar').style.width=100*path.length/cells.length+'%'
  let opts=choices(path)
  for(let i of cells){
- i.top.material.color.setHex(path.includes(i)?[0x75889a,0x638d87,0x85829e,0x9b8272,0x678e9d,0x998e73,0x737f9d,0x8e7c94][Math.floor(n/6)]:0x343b46)
- i.top.material.emissive.setHex(path.includes(i)?0x0d1828:0);i.trim.material.color.setHex(path.includes(i)?0xb6d1d9:0x202a40)
+ i.top.material.color.setHex(path.includes(i)?[0x7094bf,0x64b5aa,0x9078c7,0xd19378,0x479ec4,0xc89961,0x7487db,0xa16bb6][Math.floor(n/6)]:0x303b50)
+ i.top.material.emissive.setHex(path.includes(i)?0x0d1828:0);i.trim.material.color.setHex(path.includes(i)?0x9aeaff:0x202a40)
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.48}
  if(i.raft)i.trim.material.color.setHex(0x74f4ff)
  if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end
