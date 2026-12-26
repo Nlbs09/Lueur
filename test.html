@@ -630,7 +630,7 @@ function fit(){
  C.position.set(10,(!training&&prefs.high)?22:10,10);C.lookAt(0,0,0);C.updateMatrixWorld()
  for(let i of cells)for(let k of [-1,1])for(let l of [-1,1])for(let y of [-1.4,1.45])bounds.expandByPoint(new T.Vector3(i.x+k*.49,y,i.z+l*.49).applyMatrix4(C.matrixWorldInverse))
  let size=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3()),d=Math.max(size.x/ratio/(h<=540?.59:.955),size.y/(h<=540?.94:.59))/2
- C.left=mid.x-d*ratio;C.right=mid.x+d*ratio;C.top=mid.y+d;C.bottom=mid.y-d;C.updateProjectionMatrix()
+ C.left=mid.x-d*ratio;C.right=mid.x+d*ratio;C.top=mid.y+d;C.bottom=mid.y-d;C.updateProjectionMatrix();zoneFrames();activeFrame(performance.now()/1000,false)
 }
 const glyphs=new Map()
 function glyph(v){
@@ -1197,17 +1197,41 @@ function bloom(t,p,dressing){
  }
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)')
-function followDeck(t,dressing){
- const a=flight
- if(!a?.raft||dressing||calm.matches||t>=a.end)return
- const f=Math.max(0,Math.min(1,(t-a.start)/a.duration)),weight=Math.sin(Math.PI*f)**2
- const point=hero.position.clone().applyMatrix4(C.matrixWorldInverse)
- const x=(C.left+C.right)/2,y=(C.top+C.bottom)/2
- const zoom=1+weight*Math.min(.85,(C.right-C.left)*.105)
- const dx=(point.x-x)*weight,dy=(point.y+.22-y)*weight
- C.left+=dx;C.right+=dx;C.top+=dy;C.bottom+=dy;C.zoom=zoom;C.updateProjectionMatrix()
- return ()=>{C.left-=dx;C.right-=dx;C.top-=dy;C.bottom-=dy;C.zoom=1;C.updateProjectionMatrix()}
+let overview,areas
+function zoneFrames(){
+ const aspect=innerWidth/innerHeight
+ overview={x:(C.left+C.right)/2,y:(C.top+C.bottom)/2,d:(C.top-C.bottom)/2}
+ areas=[]
+ let zone=[]
+ for(const i of cells){
+  if(i.dock)zone=[]
+  if(!zone.length)areas.push(zone)
+  i.area=areas.length-1;zone.push(i)
+ }
+ areas=areas.map(group=>{
+  const bounds=new T.Box3()
+  for(const i of group)for(const y of [-.85,1.05])for(const x of [-.51,.51])for(const z of [-.51,.51])
+   bounds.expandByPoint(new T.Vector3(i.x+x,y,i.z+z).applyMatrix4(C.matrixWorldInverse))
+  const size=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3())
+  const d=Math.max(size.x/aspect/(innerHeight<=540?1.52:1.88),size.y/(innerHeight<=540?1.62:1.12),1.85/aspect,2.4)
+  return {x:mid.x,y:mid.y+.028*d,d}
+ })
 }
+function activeFrame(t,dressing){
+ let frame=dressing||training?overview:areas[path.at(-1).area]
+ const a=flight
+ if(!dressing&&a?.raft&&t<a.end){
+  let r=Math.max(0,Math.min(1,((t-a.start)/a.duration-.10)/.90))
+  r=calm.matches?+(r>.5):r*r*(3-2*r)
+  if(a.reverse)r=1-r
+  const p=areas[a.raft.area],q=areas[a.raft.portal.area],mix=k=>p[k]+(q[k]-p[k])*r
+  frame={x:mix('x'),y:mix('y'),d:mix('d')}
+ }
+ const {x,y,d}=frame,w=d*innerWidth/innerHeight
+ if(C.left===x-w&&C.right===x+w&&C.top===y+d&&C.bottom===y-d)return
+ C.left=x-w;C.right=x+w;C.top=y+d;C.bottom=y-d;C.updateProjectionMatrix()
+}
+
 function backFee(){
  if(training||review(n)||n<12||path.length<2||win||mistakes<(n<42?3:n<84?2:1))return 0
  return Math.min(n<72?1:2,Math.max(0,10-riskState.paid))
@@ -1234,7 +1258,7 @@ function frame(now){
  let dressing=$('look').open
  board.visible=shadow.visible=!dressing;gem.visible=!dressing&&!win
  let t=performance.now()/1000,p=path.at(-1),air=simulate(t,p);if(flight?.raft&&t>=flight.end&&!flight.notified){flight.notified=true;if(!win&&prefs.guided!==false)$('msg').textContent=shortHint()}
- floatTiles(t,p);bloom(t,p,dressing)
+ activeFrame(t,dressing);floatTiles(t,p);bloom(t,p,dressing)
  animateTraveler(t,dressing?0:air,dressing)
  shadow.scale.x=shadow.scale.y=.39-.1*air+.17*compression
  shadow.material.opacity=.91-.64*air
@@ -1258,7 +1282,7 @@ function frame(now){
   o.position.set(x,y,.16).unproject(C);o.scale.setScalar((C.top-C.bottom)*(.009+.005*(j%3)))
   o.material.opacity=.13+.63*(.5+.5*Math.sin(t*(.67+j*.029)+j))**3
  })
- renderPixel(t,air,dressing);const restoreCamera=followDeck(t,dressing);R.render(s,C);restoreCamera?.();requestAnimationFrame(frame)
+ renderPixel(t,air,dressing);R.render(s,C);requestAnimationFrame(frame)
 }
 
 let completed=[],skin=6,hat=4
@@ -1766,7 +1790,7 @@ start();scenery();requestAnimationFrame(frame)
 const labOpen=()=>{route=[];touch=null;$('credit').textContent=$('edit').dataset.score;$('trial').showModal()}
 $('lab').onclick=labOpen
 $('playTest').onclick=()=>$('trial').close()
-for(let [id,name,hint] of [[126,'Traversée · zoom','Touche la plaque turquoise pour changer d’île.'],[114,'Révision · Clairière','Clés et flèches, sans perte de points.'],[12,'Retours limités','Après trois retours, surveille le prix sur la flèche.'],[18,'Braise et bouclier','Le bleu protège. Attends le vert pour passer.'],[42,'Givre','Atteins la dalle avant la fin du décompte.'],[113,'Défi final','Combine les anneaux et le compte à rebours.'],[-1,'Essayage · +500 pts','Ajoute des points de test et ouvre la collection.']]){
+for(let [id,name,hint] of [[126,'Zoom sur l’île active','Joue en gros plan. La plaque te mène à l’île suivante.'],[114,'Révision · Clairière','Clés et flèches, sans perte de points.'],[12,'Retours limités','Après trois retours, surveille le prix sur la flèche.'],[18,'Braise et bouclier','Le bleu protège. Attends le vert pour passer.'],[42,'Givre','Atteins la dalle avant la fin du décompte.'],[113,'Défi final','Combine les anneaux et le compte à rebours.'],[-1,'Essayage · +500 pts','Ajoute des points de test et ouvre la collection.']]){
  let b=button('demos',name,()=>{$('trial').close();if(id<0){changePts(500,'Test');openStudio();$('look').showModal();return}n=id;start(true)})
  let sub=document.createElement('small');sub.textContent=hint;b.append(sub)
 }
