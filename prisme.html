@@ -134,6 +134,16 @@ dialog h2{color:#ffedc9;font:normal 24px Georgia,serif;letter-spacing:.015em}
 #edit{position:relative}
 #edit:after{content:attr(data-score);position:absolute;top:104%;left:50%;transform:translateX(-50%);color:#ffe3a2;white-space:nowrap;font:11px system-ui}
 @media(max-height:540px){#look{width:51vw;max-height:94dvh}#rack{max-height:36dvh}}
+#atelier #tabs{position:static;margin:5px auto}
+#atelier #rack button{height:60px}
+#rack{max-height:min(190px,23dvh);gap:4px}
+#rack img{width:35px;height:42px}
+#cost{letter-spacing:0;margin:3px 0}
+#atelier #tools{margin:5px auto}
+#atelier #tools button{padding:0 7px}
+#look{max-height:64dvh}
+@media(max-height:540px){#look{max-height:94dvh}}
+@media(max-height:780px) and (orientation:portrait){#rack{max-height:16dvh}}
 </style><body><header><span id="brand">LUEUR</span><small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9C12 3 6 2 4 3C5 8 8 9 12 9C12 3 18 2 20 3C19 8 16 9 12 9ZM12 9v3M5 17a7 5 0 1 0 14 0a7 5 0 1 0-14 0M10 17v1M14 17v1"/></svg></button></nav><button id="skipLesson">Passer</button><button id="rulesBtn">Règles</button><button id="elevation" aria-label="Changer de vue"><svg viewBox="0 0 24 24"><path d="M2 9l10-6 10 6-10 6zM2 14l10 6 10-6"/></svg></button></header><dialog id="rules"><h2 id="lesson"></h2><p>Éclaire chaque dalle une seule fois. Termine sur le cristal doré.</p><div id="examples"></div><button id="guideMode"></button><button id="resume">Jouer</button></dialog>
 <dialog id="menu"><h2>Chapitres</h2><a class="old" href="./?v=afc84f6">Revenir à Sylve ↗</a><p id="count"></p><button id="again">Rejouer le didacticiel</button><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
 <dialog id="look"><section id="atelier"><strong id="portrait"></strong><nav id="tabs"></nav><section id="rack"></section><section id="tools"></section><small id="cost"></small><button id="wear"></button></section><section hidden><label>CAPUCHE</label><div id="colors"></div><label>CAPE</label><div id="cape"></div><div id="hats"></div><label>AILES</label><div id="wings"></div></section><label>DÉCOR</label><div id="skies"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><output id="gain"></output><footer><p id="msg">Chargement…</p><div id="dockBar"><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="redo" aria-label="Rétablir"><svg viewBox="0 0 24 24"><path d="M15 5l6 6-6 6 M21 11H11Q4 11 4 19"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></button></div></footer>
@@ -1360,7 +1370,7 @@ function show(){
  $('portrait').textContent=names[current%15]+' · '+tribes[Math.floor(current/15)]+'   ✦ '+acc.pts
  $('wear').textContent=own?'Équiper':acc.pts>=price?'Débloquer et équiper · '+price+' pts':'Encore '+(price-acc.pts)+' pts'
  $('wear').disabled=!own&&acc.pts<price
- $('cost').textContent='Victoire +15 pts · Rejouer +3 · Impasse −3 (minimum 0)'
+ $('cost').textContent='1ʳᵉ victoire +15 · Niveau refait +3 · Impasse −3'
  refresh()
 }
 function ui(){
@@ -1406,6 +1416,7 @@ function renderPixel(...args){pr.render(...args)}
 function scoreWin(){pr.change(completed.includes(order[n])?3:15,'Victoire')}
 function scoreLoss(){pr.change(-3,'Impasse')}
 function changePts(...args){pr.change(...args)}
+
 
 if(prefs.introDone)start();else beginLesson(false);scenery();requestAnimationFrame(frame)
 </script></body></html>
