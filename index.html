@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:#e9ebef;background:#08090d;text-align:center;font:14px system-ui;user-select:none;-webkit-user-select:none}
-canvas{position:fixed;inset:0;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#192238,#080d19 47%,#020307)}
+canvas{position:fixed;inset:0;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#152232,#080d19 47%,#020307)}
 header,footer{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);pointer-events:none;z-index:1}
 header{top:max(7%,env(safe-area-inset-top));font:400 18px system-ui;letter-spacing:.38em;text-indent:.38em}
 small{display:block;color:#a6aeb9;font:500 10px system-ui;letter-spacing:.16em;margin-top:8px}
@@ -10,7 +10,7 @@ nav{display:flex;justify-content:space-between;position:absolute;inset:0 6% auto
 button{color:inherit;pointer-events:auto;background:none;border:0;border-radius:12px;min-width:44px;height:44px;cursor:pointer;font:13px system-ui}
 button:active,button:hover{background:#ffffff0b}button:disabled{opacity:.23}
 svg{display:block;width:21px;height:21px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-#progress{width:76px;height:2px;background:#ffffff12;margin:14px auto}#bar{height:100%;background:#c9d6db;transition:width .15s}
+#progress{width:76px;height:2px;background:#ffffff12;margin:14px auto}#bar{height:100%;background:#afd2de;transition:width .15s}
 footer{bottom:max(6%,env(safe-area-inset-bottom))}footer button{margin:0 6px}
 p{font-size:13px;color:#b1b8c2;line-height:1.6;margin:0 12px 18px}
 dialog{background:#111419;color:#eef0f3;border:1px solid #ffffff15;border-radius:22px;width:min(92vw,400px);max-height:85dvh;padding:20px;scrollbar-width:none}
@@ -21,7 +21,7 @@ h2{font:500 17px system-ui;letter-spacing:.04em;margin:0 0 10px}
 #levels b{grid-column:1/-1;text-align:left;font:500 13px system-ui;margin:9px 0 3px}
 #levels span{float:right;color:#a7afbc;font:12px system-ui}
 #levels button{background:#ffffff08;height:34px;min-width:0;border-radius:9px;font-size:12px}
-#levels .solved{color:#92d8c6}#levels .active,#hats .active{color:#14181e;background:#dce4e9}
+#levels .solved{color:#80e0d4}#levels .active,#hats .active{color:#14181e;background:#c0dbe2}
 dialog>button{padding:0 24px;background:#ffffff0a}
 #look{top:auto;bottom:4%;margin:auto auto 0}#look::backdrop{background:none;backdrop-filter:none}
 #colors,#hats{display:flex;justify-content:center;gap:10px;margin:17px auto}
@@ -159,14 +159,14 @@ function launch(origin,portal=false){
  const rapid=prev&&now<prev.end+.045
  const duration=portal?.19:rapid?.102:.153
  const pos=hero.position, dest=path.at(-1)
- let x=prev?pos.x:origin.x,z=prev?pos.z:origin.z,y=prev?Math.max(0,pos.y-.005):0
+ let x=prev?pos.x:origin.x,z=prev?pos.z:origin.z,y=prev?Math.max(0,pos.y-.005-supportY):0
  let vy=gravity*duration/2-y/duration
- flight={x,z,y,vy,start:now,end:now+duration,duration,portal,dx:dest.x-x,dz:dest.z-z}
- move=now*1000;compression=0
+ flight={floor:supportY,x,z,y,vy,start:now,end:now+duration,duration,portal,dx:dest.x-x,dz:dest.z-z}
+ afloat(dest).landed=flight.end;move=now*1000;compression=0
 }
 function riding(){return flight?.raft&&performance.now()/1000<flight.end}
 function cross(raft,reverse){
- flight.raft=raft;flight.reverse=reverse;flight.duration=.93;flight.end=flight.start+.93
+ flight.raft=raft;flight.reverse=reverse;flight.duration=.93;flight.end=flight.start+.93;afloat(path.at(-1)).landed=reverse?flight.end:flight.start+.1674
  touch=null
 }
 function simulate(t,p){
@@ -217,19 +217,19 @@ function animateTraveler(t,air,dressing){
 }
 const keyOffset=new T.Vector3(-4,8,2.4)
 const facet=new T.OctahedronGeometry(.2),arc=new T.TorusGeometry(.23,.021,8,36,Math.PI*1.52),shank=new T.CylinderGeometry(.035,.035,.28,10)
-let gem=mesh(s,facet,0xffc157);gem.scale.y=1.6;gem.material.emissive.setHex(0xa65206);gem.material.roughness=.12;gem.material.metalness=.35
-const goldGlow=glow(gem,0xffb853,1.42)
+let gem=mesh(s,facet,0xffce84);gem.scale.y=1.6;gem.material.emissive.setHex(0x96511b);gem.material.roughness=.12;gem.material.metalness=.35
+const goldGlow=glow(gem,0xfec686,1.42)
 let rim=new T.LineSegments(new T.EdgesGeometry(facet),new T.LineBasicMaterial({color:0xffedb5,transparent:true,opacity:.74}));gem.add(rim)
 const shrine=new T.Group();s.add(shrine)
-const wave=mesh(shrine,ring,0xffdb95,0,.046,0,true);wave.rotation.x=Math.PI/2;wave.material.transparent=true
+const wave=mesh(shrine,ring,0xffdaa4,0,.046,0,true);wave.rotation.x=Math.PI/2;wave.material.transparent=true
 function sparkle(t,dressing){
  let u=win?Math.max(0,Math.min(1,(t*1000-win-125)/830)):0
- shrine.position.set(end.x,0,end.z);shrine.visible=!dressing&&!done
+ shrine.position.set(end.x,end.lift,end.z);shrine.visible=!dressing&&!done
  gem.visible=!dressing&&u<.35
  let ready=path.length>=cells.length-1
  let size=(ready?1:.87)*(1-Math.min(1,u/.35))
  gem.scale.set(size,size*1.5,size)
- gem.position.y=.43+.027*Math.sin(t*1.7)+u*.14
+ gem.position.y=end.lift+.43+.027*Math.sin(t*1.7)+u*.14
  gem.rotation.y=.38*t
  goldGlow.material.opacity=ready?.58:.41
  wave.scale.setScalar(win?1+u*1.6:1.02);wave.material.opacity=win?.6*(1-u):ready?.7:.24
@@ -237,8 +237,8 @@ function sparkle(t,dressing){
 }
 let shadow=mesh(s,new T.PlaneGeometry(2,2),0x020817,0,.006,0,true)
 shadow.rotation.x=-Math.PI/2;shadow.material.map=map;shadow.material.transparent=true;shadow.material.depthWrite=false
-let mark=mesh(s,ring,0xffd48a,0,0,0,true);mark.rotation.x=Math.PI/2
-let light=new T.PointLight(0xffbf78,1.05,2.15);s.add(light)
+let mark=mesh(s,ring,0xffd297,0,0,0,true);mark.rotation.x=Math.PI/2
+let light=new T.PointLight(0xffcd93,1.05,2.15);s.add(light)
 let stars=new T.BufferGeometry(),pts=[]
 for(let j=0;j<230;j++)pts.push(Math.random()*28-14,Math.random()*22-11,Math.random()*28-14)
 stars.setAttribute('position',new T.Float32BufferAttribute(pts,3))
@@ -258,72 +258,135 @@ const glyphs=new Map()
 function glyph(v){
  if(!glyphs.has(v)){
  let a=document.createElement('canvas');a.width=a.height=128
- let b=a.getContext('2d');b.fillStyle='#ffe2a1';b.textAlign='center';b.font='bold 104px system-ui';b.fillText(v,64,101)
+ let b=a.getContext('2d');b.fillStyle='#ffdaa4';b.textAlign='center';b.font='bold 104px system-ui';b.fillText(v,64,101)
  glyphs.set(v,new T.CanvasTexture(a))
  }
  return glyphs.get(v)
 }
+const palette={night:0x2e394c,ice:0xadd9e8,aqua:0x80e0d4,lilac:0xc2b6f0,gold:0xffd69a,rose:0xf1adac}
+function borderShape(r,w){
+ const shape=new T.Shape()
+ function edge(path,a,b){
+ path.moveTo(-a+b,-a);path.lineTo(a-b,-a);path.quadraticCurveTo(a,-a,a,-a+b)
+ path.lineTo(a,a-b);path.quadraticCurveTo(a,a,a-b,a)
+ path.lineTo(-a+b,a);path.quadraticCurveTo(-a,a,-a,a-b)
+ path.lineTo(-a,-a+b);path.quadraticCurveTo(-a,-a,-a+b,-a)
+ }
+ edge(shape,r,.09);let hole=new T.Path();edge(hole,r-w,.09-w);shape.holes.push(hole)
+ let geo=new T.ShapeGeometry(shape,6);geo.rotateX(-Math.PI/2);return geo
+}
+const engraving=borderShape(.405,.009),railGeo=borderShape(.394,.025)
+const diamondGeo=new T.RingGeometry(.19,.235,4),hexGeo=new T.RingGeometry(.278,.303,6)
+const lockArc=new T.TorusGeometry(.117,.025,8,32,Math.PI)
+const portalArc=new T.TorusGeometry(.287,.014,8,32,Math.PI*.78)
+const arrowShape=new T.Shape()
+arrowShape.moveTo(-.205,0);for(let [x,z] of [[0,-.235],[.205,0],[.15,.048],[.036,-.074],[.036,.205],[-.036,.205],[-.036,-.074],[-.15,.048]])arrowShape.lineTo(x,z)
+arrowShape.closePath()
+const arrowGeo=new T.ShapeGeometry(arrowShape);arrowGeo.rotateX(-Math.PI/2)
+function afloat(i){return i?.dock?i.raftStart:i}
+let supportY=0
+function floatTiles(t,p){
+ for(let i of cells){
+ if(i.dock)continue
+ let age=t-i.landed
+ let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
+ let phase=t*1.12+i.x*.67+i.z*.81
+ i.lift=.022*Math.sin(phase)+.008*Math.sin(phase*1.42)-.115*press
+ i.float.position.y=i.lift
+ if(i.line)i.line.material.opacity=(i.active?.56:.25)+Math.max(0,press)*.48
+ if(i.chev)i.chev.visible=!i.active
+ if(i.spin)i.spin.rotation.y=(i.exit?-1:1)*t*.38
+ if(i.key)i.token.position.y=.26+.018*Math.sin(t*1.8)
+ if(i.raft)for(let [k,d] of i.trail.entries())d.material.opacity=.26+.6*Math.pow(.5+.5*Math.cos(t*2.7-k*.78),3)
+ }
+ let a=flight,floor=afloat(p).lift
+ if(a&&t<a.end){
+ let r=Math.max(0,(t-a.start)/a.duration)
+ if(a.raft){
+ let v=Math.min(1,(a.reverse?1-r:r)/.18)
+ floor=a.raft.lift*v+(a.reverse?p.lift:a.floor)*(1-v)
+ }else floor=a.floor+(floor-a.floor)*r
+ }
+ supportY=floor;hero.position.y+=floor
+ shadow.position.set(hero.position.x,.009+floor+(a?.raft?a.raft.deck.position.y:0),hero.position.z)
+ if(mark.visible&&mark.tile)mark.position.y=.028+mark.tile.lift
+}
 function start(){
  touch=null;
  board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
- flight=null;compression=0;build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
+ flight=null;supportY=0;compression=0;build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  for(let i of cells){
- let h=1+.44*Math.sin(i.x*31+i.z*18)
- let base=mesh(board,column,0x151b29,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9)
+ const first=board.children.length
+ i.landed=-10;i.lift=0
+ let h=.83+.19*Math.sin(i.x*1.37+i.z*1.7)
+ let base=mesh(board,column,0x151f2e,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9)
  base.material.onBeforeCompile=shader=>{
  shader.vertexShader='varying float vHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHeight=position.y+.5;')
  shader.fragmentShader='varying float vHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=.12+.88*smoothstep(.02,1.,vHeight);\n#include <opaque_fragment>')
  }
- i.trim=mesh(board,slab,0x29354a,i.x,-.119,i.z,true);i.trim.scale.set(.914,.18,.914)
+ i.trim=mesh(board,slab,0x33465a,i.x,-.119,i.z,true);i.trim.scale.set(.914,.18,.914)
  i.top=mesh(board,slab,0x484f69,i.x,-.05,i.z);i.top.scale.set(.954,1,.954);i.top.position.y=-.06;i.top.receiveShadow=true;i.top.material.roughness=.53;i.top.material.metalness=.19
- if((i.portal||i.exit)&&!i.raft&&!i.dock){
- i.hoop=mesh(board,ring,0x6aeaff,i.x,.045,i.z,true);i.hoop.rotation.x=Math.PI/2
+ if(!i.dock&&!i.raft){
+ i.line=mesh(board,engraving,palette.ice,i.x,.004,i.z,true)
+ i.line.material.transparent=true;i.line.material.depthWrite=false
  }
- if(i.hoop){i.spin=mesh(board,arc,i.exit?0x5c99ff:0x84faff,i.x,.064,i.z,true);i.spin.rotation.x=Math.PI/2;i.spin.scale.setScalar(1.38);glow(i.spin,0x458aff,.79)
- 
+ if((i.portal||i.exit)&&!i.raft&&!i.dock){
+ i.spin=new T.Group();board.add(i.spin);i.spin.position.set(i.x,.031,i.z)
+ let hue=i.exit?0x9caee0:0x97e2f6
+ for(let k=0;k<2;k++){
+ let part=mesh(i.spin,portalArc,hue,0,0,0,true)
+ part.rotation.order='YXZ';part.rotation.set(-Math.PI/2,Math.PI*k,0)
+ }
+ let iris=mesh(i.spin,ring,hue,0,.002,0,true);iris.rotation.x=Math.PI/2;iris.scale.setScalar(i.exit?.45:.74)
+ glow(i.spin,hue,.73).material.opacity=.24
  }
  if(i.rune){
  i.label=new T.Sprite(new T.SpriteMaterial({map:glyph(i.rune),transparent:true,depthWrite:false}))
- board.add(i.label);i.label.scale.setScalar(.51);i.label.position.set(i.x,.18,i.z)
+ board.add(i.label);i.label.scale.setScalar(.43);i.label.position.set(i.x,.15,i.z)
+ i.seal=mesh(board,hexGeo,palette.gold,i.x,.015,i.z,true);i.seal.rotation.set(-Math.PI/2,0,Math.PI/4)
  }
- if(i.label){i.seal=mesh(board,ring,0xf5c776,i.x,.02,i.z,true);i.seal.rotation.x=Math.PI/2;i.seal.scale.setScalar(1.25)}
  if(i.key||i.gate){
- let hue=(i.key||i.gate)==1?0x5bffd0:0xc593ff
+ let id=i.key||i.gate,hue=id===1?palette.aqua:palette.lilac
  i.token=new T.Group();board.add(i.token);i.token.position.set(i.x,.25,i.z)
  if(i.key){
- let loop=mesh(i.token,ring,hue,0,.125,0,true);loop.scale.set(.49,.49,1.95)
- mesh(i.token,shank,hue,0,-.106,0,true)
- for(let y of [-.21,-.135])mesh(i.token,box,hue,.055,y,0,true).scale.set(.11,.04,.05)
- i.token.rotation.order='YXZ';i.token.rotation.set(-.37,.785,-.62);glow(i.token,hue,.65)
- 
+ let loop=mesh(i.token,id===1?ring:diamondGeo,hue,0,.119,0,true)
+ loop.scale.set(.5,.5,2.4)
+ mesh(i.token,shank,hue,0,-.115,0,true).scale.set(.68,1,.68)
+ for(let y of [-.225,-.141])mesh(i.token,box,hue,.057,y,0,true).scale.set(.11,.044,.045)
+ i.token.rotation.order='YXZ';i.token.rotation.set(-.56,.785,-.67)
+ glow(i.token,hue,.63).material.opacity=.32
  }else{
- i.token.rotation.y=.785
- for(let x of [-.32,.32])mesh(i.token,column,hue,x,-.06,0,true).scale.set(.056,.41,.068)
- for(let y of [-.18,-.07,.04])mesh(i.token,box,hue,0,y,0,true).scale.set(.65,.025,.02)
- mesh(i.token,column,0x182338,0,-.065,.025).scale.set(.23,.22,.07)
- mesh(i.token,facet,hue,0,-.06,.08,true).scale.setScalar(.29)
+ i.token.rotation.order='YXZ';i.token.rotation.set(-.31,.785,0)
+ mesh(i.token,lockArc,hue,0,.089,0,true)
+ for(let k of [-1,1])mesh(i.token,shank,hue,k*.117,.068,0,true).scale.set(.7,.23,.7)
+ mesh(i.token,column,hue,0,-.073,0,true).scale.set(.408,.258,.141)
+ let stamp=mesh(i.token,id===1?ball:facet,0x172236,0,-.067,.075,true)
+ stamp.scale.setScalar(id===1?.047:.322)
  }
 }
 if(i.arrow){
  let d=i.arrow
- let arrow=new T.Group();board.add(arrow);i.chev=arrow;arrow.position.set(i.x,.04,i.z);arrow.rotation.y=Math.atan2(d.x-i.x,d.z-i.z)
- for(let z of [0])for(let sign of [-1,1]){
- let arm=mesh(arrow,box,0xeca5b6,sign*.096,0,z,true);arm.scale.set(.26,.035,.065);arm.rotation.y=sign*.71
- }
+ i.chev=mesh(board,arrowGeo,palette.rose,i.x,.018,i.z,true)
+ i.chev.rotation.y=Math.atan2(d.x-i.x,d.z-i.z)
 }
 if(i.dock){base.visible=i.top.visible=i.trim.visible=false}
 if(i.raft){
  base.scale.y=.12;base.position.y=-.173
  i.deck=new T.Group();board.add(i.deck);i.deck.position.set(i.x,0,i.z)
  for(let o of [base,i.top,i.trim]){o.position.x=o.position.z=0;i.deck.add(o)}
- for(let sign of [-1,1]){
- let rail=mesh(i.deck,box,0x85ced5,sign*.32,.015,0,true);rail.scale.set(.038,.03,.69)
- let rail2=mesh(i.deck,box,0x85ced5,0,.015,sign*.32,true);rail2.scale.set(.69,.03,.038)
+ mesh(i.deck,railGeo,palette.aqua,0,.007,0,true)
+ let diamond=mesh(i.deck,diamondGeo,palette.aqua,0,.015,0,true)
+ diamond.rotation.set(-Math.PI/2,0,Math.PI/4);diamond.scale.setScalar(.82)
+ i.trail=[]
+ for(let j=1;j<=7;j++){
+ let v=j/8,d=orb(board,i.x+v*2,-.12,i.z+v*2,.031,.023,.031,palette.aqua,true)
+ d.material.transparent=true;i.trail.push(d)
  }
- let diamond=mesh(i.deck,box,0xbefaff,0,.021,0,true);diamond.rotation.y=.785;diamond.scale.set(.215,.028,.215)
- for(let j=1;j<=7;j++){let v=j/8;orb(board,i.x+v*2,-.12,i.z+v*2,.031,.031,.031,0x60bcd8,true)}
 }
-i.dot=orb(board,i.x,.01,i.z,.055,.012,.055,0xe3edff,true)
+i.dot=orb(board,i.x,.012,i.z,.042,.008,.042,0xe3edff,true)
+i.float=new T.Group()
+for(let o of board.children.slice(first))if(!i.trail?.includes(o))i.float.add(o)
+board.add(i.float)
  }
  gem.position.set(end.x,.5,end.z);gem.visible=true
  $('num').textContent=chapters[Math.floor(n/6)].toUpperCase()+' · '+String(n%6+1).padStart(2,'0')+' / 06'
@@ -334,10 +397,11 @@ function update(){
  mark.visible=false;$('bar').style.width=100*path.length/cells.length+'%'
  let opts=choices(path)
  for(let i of cells){
- i.top.material.color.setHex(path.includes(i)?[0x7094bf,0x64b5aa,0x9078c7,0xd19378,0x479ec4,0xc89961,0x7487db,0xa16bb6][Math.floor(n/6)]:0x303b50)
- i.top.material.emissive.setHex(path.includes(i)?0x0d1828:0);i.trim.material.color.setHex(path.includes(i)?0x9aeaff:0x202a40)
+ i.active=path.includes(i)
+ i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa][Math.floor(n/6)]:palette.night)
+ i.top.material.emissive.setHex(path.includes(i)?0x0d1828:0);i.trim.material.color.setHex(path.includes(i)?palette.ice:0x33465a)
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.48}
- if(i.raft)i.trim.material.color.setHex(0x74f4ff)
+ if(i.raft)i.trim.material.color.setHex(palette.aqua)
  if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end
  }
  $('back').disabled=path.length<2||!!win
@@ -351,7 +415,7 @@ function step(i){
 }
 function undo(){if(riding()||win||path.length<2)return;from=path.pop();if(from.exit)path.pop();launch(from,!!from.exit);if(from.dock)cross(from.raftStart,true);update()}
 $('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start()}
-$('help').onclick=()=>{if(win)return;let i=choices(path).find(j=>solve(advance(path,j)));if(i){mark.visible=true;mark.position.set(i.x,.03,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
+$('help').onclick=()=>{if(win)return;let i=choices(path).find(j=>solve(advance(path,j)));if(i){mark.visible=true;mark.tile=i;mark.position.set(i.x,.03,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
 let touch
 function tileAt(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
@@ -398,16 +462,11 @@ function frame(now){
  let dressing=$('look').open
  board.visible=shadow.visible=!dressing;gem.visible=!dressing&&!win
  let t=performance.now()/1000,p=path.at(-1),air=simulate(t,p)
- shadow.position.set(hero.position.x,.009+(flight?.raft?flight.raft.deck.position.y:0),hero.position.z)
+ floatTiles(t,p)
  animateTraveler(t,dressing?0:air,dressing)
  shadow.scale.x=shadow.scale.y=.39-.1*air+.17*compression
  shadow.material.opacity=.91-.64*air
  sparkle(t,dressing)
- for(let i of cells){
- if(i.spin)i.spin.rotation.z=(i.exit?-1:1)*t*.48
- if(i.key)i.token.position.y=.26
- if(i.chev)i.chev.position.y=.04
- }
  mark.scale.setScalar(1+.045*Math.sin(t*2))
  if(win&&!done&&!$('menu').open&&now-win>1300){if(n==maps.length-1){done=true;$('msg').innerHTML='Les huit chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
  if(dressing){
