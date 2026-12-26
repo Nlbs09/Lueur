@@ -108,7 +108,7 @@ function soft(parent,w,h,d,x,y,z,color,round=.39){
  const geom=new T.BoxGeometry(1,1,1,24,24,24),pos=geom.attributes.position,norm=geom.attributes.normal
  for(let i=0;i<pos.count;i++){
  let point=new T.Vector3().fromBufferAttribute(pos,i),center=point.clone().clampScalar(round-.5,.5-round)
- let dir=point.sub(center).normalize()
+ let dir=point.clone().sub(center).normalize()
  norm.setXYZ(i,dir.x,dir.y,dir.z);point.copy(center).addScaledVector(dir,round)
  pos.setXYZ(i,point.x,point.y,point.z)
  }
