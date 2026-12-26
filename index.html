@@ -216,7 +216,19 @@ function polishedBlock(height,radius){
  }
  g.computeVertexNormals();return g
 }
-const slab=polishedBlock(.12,.04),column=polishedBlock(1,.065)
+function cutStone(rows){
+ const v=[],idx=[]
+ for(let j=0;j<rows.length;j++){
+  const [y,r]=rows[j],b=r*.69
+  for(let [x,z] of [[-b,r],[b,r],[r,b],[r,-b],[b,-r],[-b,-r],[-r,-b],[-r,b]])v.push(x,y,z)
+  if(j)for(let k=0;k<8;k++){let a=8*j+k,c=8*j+(k+1)%8;idx.push(a-8,c-8,a,c-8,c,a)}
+ }
+ const last=8*(rows.length-1)
+ for(let k=1;k<7;k++)idx.push(last,last+k,last+k+1,0,k+1,k)
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setIndex(idx)
+ let flat=geo.toNonIndexed();flat.computeVertexNormals();geo.dispose();return flat
+}
+const slab=cutStone([[-.06,.452],[-.043,.5],[.035,.5],[.06,.466]]),column=cutStone([[-.5,.245],[-.39,.31],[.22,.47],[.35,.49],[.46,.49],[.5,.45]])
 const ball=new T.SphereGeometry(1,32,20),box=new T.BoxGeometry(),ring=new T.TorusGeometry(.23,.009,10,64)
 function orb(p,x,y,z,w,h,d,color=0xeaf6ff,lit=false){let o=mesh(p,ball,color,x,y,z,lit);o.scale.set(w,h,d);return o}
 let tex=document.createElement('canvas');tex.width=tex.height=128
@@ -239,7 +251,19 @@ function soft(parent,w,h,d,x,y,z,color,round=.39){
  o.material.roughness=.32;o.material.metalness=.07
  return o
 }
-const hood=soft(head,.565,.49,.5,0,0,0,porcelain,.47)
+function veil(parent,rows){
+ const verts=[],indices=[],N=48
+ rows.forEach(([y,r,z,shift=0,tail=0],j)=>{
+ for(let k=0;k<N;k++){
+ const a=k*Math.PI*2/N,c=Math.cos(a),q=Math.sin(a)
+ verts.push(r*q+shift,y-tail*(1-c)*.5+tail*.12*Math.cos(4*a),z+c*r*.87)
+ if(j){let i=j*N+k,m=j*N+(k+1)%N;indices.push(i-N,m-N,i,m-N,m,i)}
+ }
+ })
+ let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals()
+ let o=mesh(parent,geo,porcelain);o.material.side=T.DoubleSide;return o
+}
+const hood=veil(head,[[-.215,.001,0],[-.195,.172,0],[-.149,.233,0],[-.04,.245,0],[.072,.22,-.006],[.162,.156,-.023],[.238,.08,-.061,.014],[.31,.026,-.14,.043],[.324,.001,-.20,.06]])
 const studio=document.createElement('canvas');studio.width=512;studio.height=256
 const brush=studio.getContext('2d')
 let horizon=brush.createLinearGradient(0,0,0,256)
@@ -251,16 +275,15 @@ for(let [x,y,w,h,tint] of [[35,48,100,51,'#f1ffff'],[154,78,9,71,'#91ceff'],[265
 const reflections=new T.CanvasTexture(studio);reflections.colorSpace=T.SRGBColorSpace;reflections.mapping=T.EquirectangularReflectionMapping
 s.environment=reflections
 hood.material.roughness=.21;hood.material.metalness=.13
-const visor=soft(head,.421,.215,.126,0,-.016,.205,0x0b111a,.47)
-visor.material.roughness=.14;visor.material.metalness=.67;visor.material.envMapIntensity=.49
-const eyes=[],feet=[]
-for(let k of [-1,1]){
- eyes.push(orb(head,k*.074,-.012,.269,.014,.032,.009,0xf1fbff,true))
- feet.push(soft(hero,.115,.125,.166,.083*k,.063,.01,0x202733))
-}
-const profile=[[0,.10],[.192,.10],[.206,.115],[.204,.143],[.162,.321],[.132,.453],[0,.46]]
-const cloak=mesh(mantle,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),48),porcelain)
-cloak.scale.z=.88;cloak.material.roughness=.55
+const visor=orb(head,0,-.045,.159,.178,.158,.085,0x04091b)
+visor.material.roughness=.38;visor.material.metalness=.38;visor.material.envMapIntensity=.18
+const ember=mesh(head,new T.OctahedronGeometry(.042),0xffecba,0,-.04,.25,true)
+ember.scale.y=1.55;glow(ember,0xffcb70,.22).material.opacity=.45
+const cloak=veil(mantle,[[.13,.004,0,0,.115],[.147,.257,-.038,0,.12],[.175,.248,-.032,0,.10],[.282,.18,0,0,.032],[.405,.137,0],[.462,.061,0],[.469,.001,0]])
+cloak.material.roughness=.42
+const collar=mesh(mantle,new T.TorusGeometry(.164,.019,10,48),0xeeb671,0,.38,0)
+collar.rotation.x=Math.PI/2;collar.material.metalness=.68;collar.material.roughness=.23
+const clasp=mesh(mantle,new T.OctahedronGeometry(.031),0xffde9f,0,.362,.166,true);clasp.scale.y=1.5
 let halo=mesh(head,ring,0xf5dfb9,0,.393,-.025,true);halo.rotation.x=Math.PI/2;halo.scale.setScalar(.78)
 hero.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)o.castShadow=true})
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
@@ -329,15 +352,13 @@ function animateTraveler(t,air,dressing){
  hero.rotation.y=.785+.18*turn*moving
  rig.position.y=.004*Math.sin(t*1.65)-.019*land
  rig.rotation.z=-turn*.026*moving
- head.position.set(0,.655,.003)
- head.rotation.set(-.31+.035*land,.09*turn*moving,0)
- let blink=1-.92*Math.pow(Math.max(0,Math.cos(t*1.2)),280)
- for(let j=0;j<2;j++){
- let side=j?1:-1,step=side*stride
- eyes[j].scale.y=.032*blink
- feet[j].position.set(side*.083,.063+.025*moving,.012+.063*step*moving)
- }
- halo.position.y=.336
+ head.position.set(0,.621,.003)
+ head.rotation.set(-.41+.035*land,.09*turn*moving,0)
+ rig.position.y+=.072+.019*Math.sin(t*1.95)
+ mantle.rotation.x=.055*Math.sin(t*1.95)-.21*moving
+ mantle.rotation.z=.038*Math.sin(t*1.95+.7)+turn*.12*moving
+ ember.scale.y=1.52+.13*Math.sin(t*2.35)
+ halo.position.y=.391
  sun.target.position.copy(hero.position);sun.position.copy(hero.position).add(keyOffset)
  sun.castShadow=!dressing
 }
@@ -400,15 +421,13 @@ const palette={night:0x2e394c,ice:0xadd9e8,aqua:0x80e0d4,lilac:0xc2b6f0,gold:0xf
 function borderShape(r,w){
  const shape=new T.Shape()
  function edge(path,a,b){
- path.moveTo(-a+b,-a);path.lineTo(a-b,-a);path.quadraticCurveTo(a,-a,a,-a+b)
- path.lineTo(a,a-b);path.quadraticCurveTo(a,a,a-b,a)
- path.lineTo(-a+b,a);path.quadraticCurveTo(-a,a,-a,a-b)
- path.lineTo(-a,-a+b);path.quadraticCurveTo(-a,-a,-a+b,-a)
+ const d=a*.69
+ path.moveTo(-d,-a);for(let [x,z] of [[d,-a],[a,-d],[a,d],[d,a],[-d,a],[-a,d],[-a,-d],[-d,-a]])path.lineTo(x,z)
  }
  edge(shape,r,.09);let hole=new T.Path();edge(hole,r-w,.09-w);shape.holes.push(hole)
  let geo=new T.ShapeGeometry(shape,6);geo.rotateX(-Math.PI/2);return geo
 }
-const engraving=borderShape(.405,.009),railGeo=borderShape(.394,.025)
+const engraving=borderShape(.396,.012),railGeo=borderShape(.394,.025)
 const diamondGeo=new T.RingGeometry(.19,.235,4),hexGeo=new T.RingGeometry(.278,.303,6)
 const lockArc=new T.TorusGeometry(.117,.025,8,32,Math.PI)
 const moonGeo=new T.TorusGeometry(.166,.031,8,36,Math.PI*1.35)
@@ -461,14 +480,14 @@ function start(){checkpoint=null;beacon.visible=false;clearVision();route=[];mis
  const first=board.children.length
  if(!training&&i===relic&&!prefs.found){i.secret=mesh(board,starShape,0xffdb9c,i.x,.19,i.z,true);glow(i.secret,0xffc763,.55).material.opacity=.48}
  i.landed=-10;i.lift=0
- let h=.83+.19*Math.sin(i.x*1.37+i.z*1.7)
- let base=mesh(board,column,0x151f2e,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9);base.material.metalness=.42;base.material.envMapIntensity=.31;base.material.roughness=.34
+ let h=.32+.042*Math.sin(i.x*1.37+i.z*1.7)
+ let base=mesh(board,column,0x253550,i.x,-h/2-.161,i.z);base.scale.set(.89,h,.89);base.material.metalness=.42;base.material.envMapIntensity=.31;base.material.roughness=.34
  base.material.onBeforeCompile=shader=>{
  shader.vertexShader='varying float vHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHeight=position.y+.5;')
  shader.fragmentShader='varying float vHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=.12+.88*smoothstep(.02,1.,vHeight);\n#include <opaque_fragment>')
  }
- i.trim=mesh(board,slab,0x33465a,i.x,-.119,i.z,true);i.trim.scale.set(.914,.18,.914)
- i.top=mesh(board,slab,0x484f69,i.x,-.05,i.z);i.top.scale.set(.954,1,.954);i.top.position.y=-.06;i.top.receiveShadow=true;i.top.material.roughness=.31;i.top.material.metalness=.32;i.top.material.envMapIntensity=.44
+ i.trim=mesh(board,slab,0x33465a,i.x,-.139,i.z,true);i.trim.scale.set(.816,.34,.816)
+ i.top=mesh(board,slab,0x484f69,i.x,-.05,i.z);i.top.scale.set(.938,1,.938);i.top.position.y=-.06;i.top.receiveShadow=true;i.top.material.roughness=.42;i.top.material.metalness=.23;i.top.material.envMapIntensity=.44
  if(!i.dock&&!i.raft){
  i.line=mesh(board,engraving,palette.ice,i.x,.004,i.z,true)
  i.line.material.transparent=true;i.line.material.depthWrite=false
@@ -608,7 +627,7 @@ function update(){clearVision();
  if(i.timer){i.timer.visible=i.digit.visible=!i.active;if(!i.active){let left=i.beat-path.length+1;i.digit.material.map=glyph(left);i.timer.material.color.setHex(left===1?0x92ffe4:0xffbb75)}}
  if(i.badge){i.badge.visible=!i.active;for(let part of i.badge.children){part.material.transparent=true;part.material.opacity=i.phase&&phaseOf(path)!==i.phase?.28:1}}
  i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf,0x679aac,0x967ea7,0x9d876f,0x729f95,0x6799ab,0xab858a,0x8292bf,0x8679a8,0x987765][Math.floor(n/6)]:palette.night)
- i.top.material.emissive.setHex(path.includes(i)?0x0d1828:0);i.trim.material.color.setHex(path.includes(i)?palette.ice:0x33465a)
+ i.top.material.emissive.setHex(path.includes(i)?0x132339:0);i.trim.material.color.setHex(path.includes(i)?palette.ice:0x45617c)
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.48}
  if(i.phase&&!i.active)i.trim.material.color.setHex(phaseOf(path)===i.phase?(i.phase===1?0xffcc88:0xb7baff):0x1b2435)
  if(i.raft)i.trim.material.color.setHex(palette.aqua)
