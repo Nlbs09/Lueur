@@ -775,7 +775,7 @@ function unsafe(i,p){return i.heat?p.length<i.heat:i.frost?p.length>i.frost:fals
 function riskArt(i){
  if(!i.guard&&!i.heat&&!i.frost)return
  let mat=new T.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false})
- i.sign=new T.Sprite(mat);board.add(i.sign);i.sign.scale.setScalar(.43);i.sign.position.set(i.x,.18,i.z);i.sign.renderOrder=10
+ i.sign=new T.Sprite(mat);board.add(i.sign);i.sign.scale.setScalar(.56);i.sign.position.set(i.x,.18,i.z);i.sign.renderOrder=10
 }
 const signs=new Map()
 function riskUpdate(i){
@@ -783,13 +783,22 @@ function riskUpdate(i){
  i.sign.visible=!i.active;i.dot.visible=false
  if(i.active)return
  let danger=unsafe(i,path),color=i.guard?'#75eaff':danger?'#ff7562':'#91ffbd'
- let label=i.guard?'S':i.heat?danger?'−'+(i.heat-path.length):'✓':danger?'!':String(i.frost-path.length+1)
+ let label=i.guard?'S':i.heat?danger?String(i.heat-path.length):'✓':danger?'!':String(i.frost-path.length+1)
  let key=color+label
  if(!signs.has(key)){
  let cv=document.createElement('canvas');cv.width=cv.height=32
  let c=cv.getContext('2d');c.fillStyle=color;c.fillRect(2,4,28,24);c.fillRect(4,2,24,28);c.fillStyle='#061421';c.fillRect(5,5,22,22)
  if(i.guard){c.fillStyle=color;for(let j=0;j<8;j++){let w=j<4?8:8-(j-3)*1.5;c.fillRect(16-w,8+2*j,w*2,2)}c.fillStyle='#16405a';c.fillRect(15,10,2,9);c.fillRect(12,13,8,2)}
- else{c.fillStyle=color;c.textAlign='center';c.font='bold '+(label.length>2?11:label.length>1?16:21)+'px monospace';c.fillText(label,16,22)}
+ else{
+  const nums=[[7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],[7,4,7,1,7],[7,4,7,5,7],[7,1,2,2,2],[7,5,7,5,7],[7,5,7,1,7]]
+  c.fillStyle=danger?'#ff8b70':'#baffd4'
+  if(label==='✓'){
+   for(let [x,y] of [[7,15],[10,18],[13,21],[16,18],[19,15],[22,12]])c.fillRect(x,y,4,4)
+  }else if(label==='!'){c.fillRect(14,7,5,12);c.fillRect(14,21,5,4)}
+  else [...label].forEach((v,j)=>nums[+v].forEach((line,y)=>{
+   for(let x=0;x<3;x++)if(line&(4>>x))c.fillRect((label.length===1?10:6+j*12)+x*(label.length===1?4:3),6+y*4,label.length===1?4:3,4)
+  }))
+ }
  let tex=new T.CanvasTexture(cv);tex.magFilter=tex.minFilter=T.NearestFilter;tex.colorSpace=T.SRGBColorSpace;signs.set(key,tex)
  }
  i.sign.material.map=signs.get(key);i.trim.material.color.set(color)
