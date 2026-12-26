@@ -63,8 +63,17 @@ footer button{margin:0 3px}
 #rules button{margin:8px 3px;padding:0 14px}
 #msg{padding:0 10px;text-shadow:0 1px 6px #000}
 @media(max-height:540px){#rulesBtn{font-size:10px;padding:0 6px}}
-</style><body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v1a7 6 0 0 1-14 0z M10 10v2 M14 10v2 M7 16l-2 4h14l-2-4"/></svg></button></nav><button id="rulesBtn">Règles</button></header><dialog id="rules"><h2 id="lesson"></h2><p>Éclaire chaque dalle une seule fois. Termine sur le cristal doré.</p><div id="examples"></div><button id="guideMode"></button><button id="resume">Jouer</button></dialog>
-<dialog id="menu"><h2>Chapitres</h2><p id="count"></p><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
+#skipLesson,body.teaching nav,body.teaching #rulesBtn,body.teaching footer button{display:none}
+body.teaching #skipLesson{display:inline-block;letter-spacing:normal;text-indent:0;font-size:12px;color:#c0d0e3;padding:0 15px;height:34px;background:#ffffff0b}
+body.teaching footer{bottom:max(9%,env(safe-area-inset-bottom))}
+body.teaching #msg{max-width:320px;margin:0 auto 12px;color:#c2d2e3;font-size:14px;line-height:1.55}
+body.teaching #msg strong{display:block;color:#f5fbff;font-weight:500;font-size:19px;margin-bottom:6px}
+body.teaching.rewind #back{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#bde8e6;color:#102537;padding:0 20px}
+body.teaching.rewind #back:after{content:'Annuler'}
+#again{color:#bde8e6;margin:0 0 12px}
+@media(max-height:540px){body.teaching #msg{font-size:11px;padding:0 6px}body.teaching #msg strong{font-size:14px}body.teaching.rewind #back{padding:0 6px}}
+</style><body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v1a7 6 0 0 1-14 0z M10 10v2 M14 10v2 M7 16l-2 4h14l-2-4"/></svg></button></nav><button id="skipLesson">Passer</button><button id="rulesBtn">Règles</button></header><dialog id="rules"><h2 id="lesson"></h2><p>Éclaire chaque dalle une seule fois. Termine sur le cristal doré.</p><div id="examples"></div><button id="guideMode"></button><button id="resume">Jouer</button></dialog>
+<dialog id="menu"><h2>Chapitres</h2><p id="count"></p><button id="again">Rejouer le didacticiel</button><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
 <dialog id="look"><h2>Voyageur</h2><label>CAPUCHE</label><div id="colors"></div><label>CAPE</label><div id="cape"></div><div id="hats"></div><label>AILES</label><div id="wings"></div><label>DÉCOR</label><div id="skies"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button><button id="ability" aria-label="Pouvoirs" title="Pouvoirs"><svg viewBox="0 0 24 24"><path d="M12 19Q2 17 2 5Q10 6 12 14Q14 6 22 5Q22 17 12 19ZM6 12L12 19L18 12"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></button></footer>
 <dialog id="powers"><h2>Pouvoirs du Voyageur</h2><p>Enregistre un embranchement ou observe les prochains pas.</p><button id="anchor">Poser une balise</button><button id="recall">Revenir à la balise</button><button id="sense">Vision · deux pas</button><p>Le retour et la vision annulent l’étoile parfaite. La balise disparaît en quittant le niveau.</p><button id="leave">Retour</button></dialog><dialog id="journal"><h2>Carnet céleste</h2><canvas id="chart" width="640" height="124" style="position:static;background:none"></canvas><div id="stats"></div>
 <div><button id="today"></button><button id="surprise">Au hasard</button></div>
@@ -445,12 +454,12 @@ function floatTiles(t,p){
 function start(){checkpoint=null;beacon.visible=false;clearVision();route=[];mistakes=0;hints=0;
  touch=null;
  board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
- flight=null;supportY=0;compression=0;build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
+ flight=null;supportY=0;compression=0;build(training?'RRRD':maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  let secretTile=cells.filter(i=>i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip&&!i.twin&&!i.beat)
  let relic=secretTile[(n*17+3)%secretTile.length]
  for(let i of cells){
  const first=board.children.length
- if(i===relic&&!prefs.found){i.secret=mesh(board,starShape,0xffdb9c,i.x,.19,i.z,true);glow(i.secret,0xffc763,.55).material.opacity=.48}
+ if(!training&&i===relic&&!prefs.found){i.secret=mesh(board,starShape,0xffdb9c,i.x,.19,i.z,true);glow(i.secret,0xffc763,.55).material.opacity=.48}
  i.landed=-10;i.lift=0
  let h=.83+.19*Math.sin(i.x*1.37+i.z*1.7)
  let base=mesh(board,column,0x151f2e,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9);base.material.metalness=.42;base.material.envMapIntensity=.31;base.material.roughness=.34
@@ -550,7 +559,7 @@ board.add(i.float)
  }
  gem.position.set(end.x,.5,end.z);gem.visible=true
  $('num').textContent=chapters[Math.floor(n/6)].toUpperCase()+' · '+String(n%6+1).padStart(2,'0')+' / 06'
- try{localStorage.lueur=order[n]}catch{}
+ if(!training)try{localStorage.lueur=order[n]}catch{}
  fit();update()
 }
 const lessonsUI=[
@@ -608,6 +617,7 @@ function update(){clearVision();
  $('back').disabled=path.length<2||!!win
  $('msg').innerHTML=win?(mistakes+hints===0?'✦ Étoile parfaite · sans aide':n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):prefs.guided===false?'':how()
  $('rulesBtn').textContent='Règles · '+path.length+'/'+cells.length
+ if(training)teach()
 }
 let route=[],nextHop=0
 function travel(target){
@@ -627,11 +637,12 @@ function travel(target){
 }
 function step(i){
  if(!i||win||riding())return
+ if(training){if(training.stage===0)training.stage=1;else if(i===cells[3])training.stage=3;else if(i===end)training.stage=4}
  if(i==path.at(-2))return undo()
  if(!choices(path).includes(i)){if(i.raft)$('msg').textContent='Illumine toute l’île avant de partir.';if(i==end)$('msg').textContent='Garde le cristal pour la fin.';return}
- from=path.at(-1);path=advance(path,i);launch(from,!!i.portal);if(i.raft)cross(i,false);chime(i);if(i==end){if(!completed.includes(order[n]))completed.push(order[n]);try{localStorage.lueurWins=JSON.stringify(completed)}catch{}award();win=move;gem.visible=false}update()
+ from=path.at(-1);path=advance(path,i);launch(from,!!i.portal);if(i.raft)cross(i,false);chime(i);if(i==end&&training){win=move;gem.visible=false}else if(i==end){if(!completed.includes(order[n]))completed.push(order[n]);try{localStorage.lueurWins=JSON.stringify(completed)}catch{}award();win=move;gem.visible=false}update()
 }
-function undo(){route=[];if(riding()||win||path.length<2)return;mistakes++;from=path.pop();if(from.exit)path.pop();launch(from,!!from.exit);if(from.dock)cross(from.raftStart,true);update()}
+function undo(){if(training){if(training.stage!==1)return;training.stage=2}route=[];if(riding()||win||path.length<2)return;mistakes++;from=path.pop();if(from.exit)path.pop();launch(from,!!from.exit);if(from.dock)cross(from.raftStart,true);update()}
 $('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start()}
 $('help').onclick=()=>{route=[];if(win)return;hints++;let i=choices(path).find(j=>solve(advance(path,j)));if(i){mark.visible=true;mark.tile=i;mark.position.set(i.x,.03,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
 let touch
@@ -642,6 +653,7 @@ function tileAt(e){
 }
 R.domElement.onpointerdown=e=>{
  if(!e.isPrimary||riding())return
+ if(training){practice(tileAt(e));return}
  route=[];R.domElement.setPointerCapture(e.pointerId)
  let bonus=cells.find(i=>i.secret?.visible)
  if(bonus&&!prefs.found&&!win){
@@ -680,7 +692,7 @@ R.domElement.onpointerup=e=>{
  let hit=ray.intersectObjects([...cells.filter(i=>!i.dock).map(i=>i.top),...(gem.visible?[gem]:[])],false)[0]
  if(hit&&prefs.auto)travel(hit.object==gem?end:cells.find(i=>i.top==hit.object))
 }
-onkeydown=e=>{if(document.querySelector("dialog[open]"))return;route=[];let i=path.at(-1),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d)step(cells.find(j=>j.x==i.x+d[0]&&j.z==i.z+d[1]));if(e.key=='Backspace')undo()}
+onkeydown=e=>{if(training){if(e.key==='Escape')finishLesson();else if(e.key==='Backspace')undo();else if(e.key==='Enter'||e.key.startsWith('Arrow'))practice(mark.tile);return}if(document.querySelector("dialog[open]"))return;route=[];let i=path.at(-1),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d)step(cells.find(j=>j.x==i.x+d[0]&&j.z==i.z+d[1]));if(e.key=='Backspace')undo()}
 function frame(now){
  if(route.length&&now>=nextHop&&!win&&!riding()&&!document.querySelector('dialog[open]')){
   step(route.shift());nextHop=now+[165,260,116][prefs.speed]
@@ -693,8 +705,8 @@ function frame(now){
  shadow.scale.x=shadow.scale.y=.39-.1*air+.17*compression
  shadow.material.opacity=.91-.64*air
  sparkle(t,dressing)
- mark.scale.setScalar(1+.045*Math.sin(t*2))
- if(win&&!done&&!document.querySelector('dialog[open]')&&now-win>1900){if(n==maps.length-1){done=true;$('msg').innerHTML='Les dix-neuf chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
+ mark.scale.setScalar(training?1.27+.12*Math.sin(t*4):1+.045*Math.sin(t*2))
+ if(win&&!done&&!document.querySelector('dialog[open]')&&now-win>1900){if(training){finishLesson()}else if(n==maps.length-1){done=true;$('msg').innerHTML='Les dix-neuf chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
  if(dressing){
  let pos=new T.Vector3(innerHeight<=540?.38:0,innerHeight<=540?.15:.55,0).unproject(C),scale=(C.top-C.bottom)*.21
  hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.y-=scale*.46;hero.rotation.y=.78+.14*Math.sin(t*.65)
@@ -878,5 +890,49 @@ $('rulesBtn').onclick=()=>{
  $('examples').innerHTML=rows.map(([,title,desc,color,d])=>'<article><svg viewBox="0 0 24 24" style="color:'+color+'"><path d="'+d+'"/></svg><div><strong>'+title+'</strong>'+desc+'</div></article>').join('')
  guideLabel();$('rules').showModal();$('rules').scrollTop=0
 }
-onresize=fit;start();scenery();requestAnimationFrame(frame)
+let training=null
+const instructions=[
+ ['Bienvenue dans LUEUR','Touche la dalle entourée d’or pour avancer.'],
+ ['Un pas en arrière','Essaie le bouton Annuler. Tu pourras toujours revenir sur tes pas.'],
+ ['Plusieurs pas à la fois','Touche la dalle au cercle doré. Le Voyageur rejoint la cible en un seul geste.'],
+ ['Le cristal en dernier','Chaque dalle doit briller une seule fois. Touche maintenant le cristal doré.'],
+ ['Bien joué !','Tu peux consulter les règles de chaque niveau sous le titre.']
+]
+function teach(){
+ let k=training.stage, target=cells[[1,-1,3,4,-1][k]]
+ document.body.classList.toggle('rewind',k===1)
+ $('num').textContent='DIDACTICIEL · '+Math.min(k+1,4)+' / 4'
+ $('bar').style.width=Math.min(100,(k+1)*25)+'%'
+ $('msg').innerHTML='<strong>'+instructions[k][0]+'</strong>'+instructions[k][1]
+ $('skipLesson').textContent=k===4?'Continuer':'Passer'
+ mark.tile=target;mark.visible=!!target
+ if(target)mark.position.set(target.x,.035,target.z)
+ for(let i of cells){i.possible=i===target;i.dot.visible=i===target&&i!==end}
+}
+function practice(i){
+ if(route.length||win)return
+ if(training.stage===1){if(i===cells[0])undo();return}
+ if(!i||i!==mark.tile){teach();if(i===end)$('msg').innerHTML='<strong>Encore un peu de chemin</strong>Éclaire les dalles avant de toucher le cristal.';return}
+ if(training.stage===2){route=cells.slice(1,4);nextHop=0}
+ else step(i)
+}
+function beginLesson(replay){
+ training={stage:0,level:n,steps:replay?path.map(i=>cells.indexOf(i)):[],anchor:replay&&checkpoint?checkpoint.map(i=>cells.indexOf(i)):null,errors:mistakes,help:hints}
+ document.body.classList.add('teaching');n=0;start()
+}
+function finishLesson(){
+ if(!training)return
+ let state=training;training=null;document.body.classList.remove('teaching','rewind')
+ prefs.introDone=true;saveBook();n=state.level;start()
+ if(state.steps.length){
+  path=state.steps.map(k=>cells[k]);checkpoint=state.anchor?.map(k=>cells[k])||null
+  mistakes=state.errors;hints=state.help
+  for(let i of cells)if(i.raft&&path.includes(i))i.deck.position.set(i.x+2,0,i.z+2)
+  update()
+ }
+}
+$('again').onclick=()=>{$('menu').close();beginLesson(!win)}
+$('skipLesson').onclick=finishLesson
+$('msg').setAttribute('aria-live','polite')
+onresize=fit;if(prefs.introDone)start();else beginLesson(false);scenery();requestAnimationFrame(frame)
 </script></body></html>
