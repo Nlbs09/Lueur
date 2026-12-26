@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><meta charset=utf-8><title>Lueur</title><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-html,body{height:100%;overflow:hidden}canvas{background:radial-gradient(ellipse at 50% 44%,#20263d 0%,#0a0c16 52%,#030407 92%)}body{margin:0;background:radial-gradient(ellipse at 50% 40%,#202338,#090a12 58%,#040507);color:#eaf2ff;font:14px system-ui;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{height:100%;overflow:hidden}canvas{background:radial-gradient(ellipse at 50% 44%,#161e30 0%,#070a12 53%,#020305 94%)}body{margin:0;background:radial-gradient(ellipse at 50% 40%,#202338,#090a12 58%,#040507);color:#eaf2ff;font:14px system-ui;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas,header,footer{position:fixed;left:0;width:100%}canvas{top:0;z-index:-1}header{top:7%;font:26px Georgia;letter-spacing:.42em}small{display:block;color:#aab1cc;font:11px system-ui;letter-spacing:.25em;margin-top:12px}footer{bottom:6%}p{line-height:1.75;color:#c5cce0;font-size:13px;margin:0 0 18px}button{border:1px solid #ffffff25;border-radius:50%;background:#ffffff07;color:white;font:22px system-ui;width:46px;height:46px;margin:0 7px;cursor:pointer}button:active{background:#ffffff22}button:disabled{opacity:.3}
 @media(max-height:540px){header{width:24%;font-size:14px}footer{left:auto;right:1%;width:20%}button{display:block;margin:6px auto}p{font-size:11px}}
 
@@ -48,16 +48,25 @@ function choices(p){return cells.filter(i=>!i.exit&&(!i.portal||!p.includes(i.po
 function advance(p,i){return i.portal?[...p,i,i.portal]:[...p,i]}
 function solve(p){if(p.every((i,k)=>i===cells[k]))return true;let left=cells.filter(i=>!p.includes(i));if(left.some(i=>i!=end&&left.filter(j=>near(i,j)||i.portal===j||j.portal===i).length+Number(near(i,p.at(-1)))<2))return false;return p.at(-1)==end||choices(p).some(i=>solve(advance(p,i)))}
 const T=THREE,R=new T.WebGLRenderer({alpha:true,antialias:true}),s=new T.Scene,C=new T.OrthographicCamera(-4,4,4,-4,.1,100),board=new T.Group(),hero=new T.Group(),ray=new T.Raycaster()
-document.body.append(R.domElement);s.add(board,hero,new T.HemisphereLight(0xe4efff,0x59628a,1.65))
-let sun=new T.DirectionalLight(0xfffaff,2);sun.position.set(-4,8,4);s.add(sun)
+document.body.append(R.domElement);s.add(board,hero,new T.HemisphereLight(0xe4efff,0x515875,1.3))
+let sun=new T.DirectionalLight(0xfffaff,2);sun.position.set(-4,8,4);s.add(sun);let edgeLight=new T.DirectionalLight(0x9dceff,1.2);edgeLight.position.set(1,2,-5);s.add(edgeLight)
 function mesh(parent,g,color,x=0,y=0,z=0,lit=false){
  let o=new T.Mesh(g,lit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.65}))
  parent.add(o);o.position.set(x,y,z);return o
 }
-const slab=new T.BoxGeometry(1,1,1,10,2,10),verts=slab.attributes.position
-for(let j=0;j<verts.count;j++){let x=verts.getX(j),z=verts.getZ(j),a=Math.max(-.36,Math.min(.36,x)),b=Math.max(-.36,Math.min(.36,z)),d=Math.max(1,Math.hypot(x-a,z-b)/.14);verts.setX(j,a+(x-a)/d);verts.setZ(j,b+(z-b)/d)}
-slab.computeVertexNormals()
-const ball=new T.SphereGeometry(1,32,20),box=new T.BoxGeometry(),ring=new T.TorusGeometry(.23,.012,8,48)
+function polishedBlock(height,radius){
+ const g=new T.BoxGeometry(1,height,1,16,6,16),v=g.attributes.position
+ const half=new T.Vector3(.5-radius,height/2-radius,.5-radius),low=half.clone().negate()
+ for(let j=0;j<v.count;j++){
+ let point=new T.Vector3().fromBufferAttribute(v,j)
+ let anchor=point.clone().clamp(low,half)
+ point.sub(anchor).normalize().multiplyScalar(radius).add(anchor)
+ v.setXYZ(j,point.x,point.y,point.z)
+ }
+ g.computeVertexNormals();return g
+}
+const slab=polishedBlock(.12,.04),column=polishedBlock(1,.065)
+const ball=new T.SphereGeometry(1,32,20),box=new T.BoxGeometry(),ring=new T.TorusGeometry(.23,.009,10,64)
 function orb(p,x,y,z,w,h,d,color=0xeaf6ff,lit=false){let o=mesh(p,ball,color,x,y,z,lit);o.scale.set(w,h,d);return o}
 let tex=document.createElement('canvas');tex.width=tex.height=128
 let ctx=tex.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'white');g.addColorStop(.28,'#ffffff60');g.addColorStop(1,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
@@ -65,31 +74,37 @@ let map=new T.CanvasTexture(tex)
 function glow(p,col,size){let o=new T.Sprite(new T.SpriteMaterial({map,color:col,transparent:true,opacity:.65,depthWrite:false,blending:T.AdditiveBlending}));p.add(o);o.scale.setScalar(size);return o}
 const jelly=new T.Group(),face=new T.Group(),splash=new T.Group()
 hero.add(jelly);jelly.add(face);s.add(splash)
-const skinMat=new T.MeshPhysicalMaterial({color:0xeaf6ff,roughness:.27,clearcoat:1,clearcoatRoughness:.16})
+const skinMat=new T.MeshPhysicalMaterial({color:0xeaf6ff,roughness:.34,clearcoat:.65,clearcoatRoughness:.21})
 skinMat.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
- float rim=pow(1.0-max(0.0,dot(normal,normalize(vViewPosition))),2.1);
- outgoingLight=outgoingLight*(.72+.22*normal.y)+rim*vec3(.39,.58,.68)+diffuseColor.rgb*.14;
+ vec3 V=normalize(vViewPosition);
+ float rim=pow(1.0-clamp(dot(normal,V),0.,1.),2.3);
+ vec3 refl=reflect(-V,normal);
+ float softbox=smoothstep(.90,.99,dot(refl,normalize(vec3(-.62,.75,.17))));
+ float streak=smoothstep(.965,.997,dot(refl,normalize(vec3(.84,.24,-.47))));
+ float baseLight=pow(max(0.,-normal.y),2.);
+ outgoingLight=outgoingLight*(.44+.18*normal.y)+rim*vec3(.39,.64,.78)+diffuseColor.rgb*(.085+.26*baseLight);
+ outgoingLight+=vec3(.78,.93,1.)*(softbox*.83+streak*.67);
  #include <opaque_fragment>`)
 }
-const bodyGeo=new T.SphereGeometry(1,56,36),attr=bodyGeo.attributes.position,rest=attr.array.slice()
+const bodyGeo=new T.SphereGeometry(1,64,40),attr=bodyGeo.attributes.position,rest=attr.array.slice()
 const blob=new T.Mesh(bodyGeo,skinMat);jelly.add(blob)
 blob.frustumCulled=false
 function goo(parent){let o=new T.Mesh(ball,skinMat);parent.add(o);return o}
 let eyes=[],spills=[],drops=[]
 for(let k of [-1,1]){
  let eye=new T.Group();face.add(eye);eyes.push(eye)
- eye.position.set(.128*k,.412,.322);eye.rotation.y=.35*k;eye.rotation.x=-.48
- orb(eye,0,0,0,.043,.063,.029,0x101329,true)
- orb(eye,-.009,.023,.027,.012,.014,.006,0xffffff,true)
- let cheek=orb(face,.207*k,.35,.309,.044,.019,.016,0xff94ad,true);cheek.rotation.y=.58*k
+ eye.position.set(.119*k,.425,.322);eye.rotation.y=.35*k;eye.rotation.x=-.48
+ orb(eye,0,0,0,.024,.057,.024,0x091426,true)
+
+
 }
-let smile=new T.CatmullRomCurve3([new T.Vector3(-.043,.373,.373),new T.Vector3(0,.35,.385),new T.Vector3(.043,.373,.373)])
-mesh(face,new T.TubeGeometry(smile,14,.009,7,false),0x241933,0,0,0,true)
-let shine=orb(jelly,-.165,.594,.13,.076,.022,.035,0xffffff,true);shine.rotation.z=.47
-orb(jelly,-.246,.536,.145,.022,.02,.02,0xffffff,true)
-let halo=mesh(hero,ring,0xffdb94,0,.845,0,true);halo.rotation.x=Math.PI/2
-glow(jelly,0x7be6ff,1.35).position.y=.3
+
+
+
+
+let halo=mesh(hero,ring,0xffe6bc,0,.845,0,true);halo.rotation.x=Math.PI/2;halo.scale.setScalar(.81)
+glow(jelly,0x7be6ff,1.08).position.y=.3
 for(let j=0;j<5;j++){
  let group=new T.Group();splash.add(group)
  group.rotation.y=[0,Math.PI/2,0,Math.PI,-Math.PI/2][j]
@@ -104,7 +119,7 @@ function wobble(t,age,air,dressing){
  jelly.scale.set(width,stretch,width)
  for(let j=0;j<attr.count;j++){
  let x=rest[3*j],y=rest[3*j+1],z=rest[3*j+2],ang=Math.atan2(z,x)
- let ripple=Math.max(0,-y)*(.08+.17*Math.max(hit,0))*Math.cos(5*ang+t*2)
+ let ripple=Math.max(0,-y)*(.035+.13*Math.max(hit,0))*Math.cos(5*ang+t*2)
  let rad=.396*(1-.18*y+ripple)
  attr.setXYZ(j,x*rad,Math.max(.003,.277+.38*y)+air*.101*(1-y)*.5,z*rad)
  }
@@ -120,29 +135,30 @@ function wobble(t,age,air,dressing){
  spills.forEach(({pool,lip,bead,side},j)=>{
  let v=Math.max(0,Math.min(1,(u-j*.014)/(.74+.045*j)))
  let flow=Math.pow(Math.sin(Math.PI*Math.pow(v,.65)),1.35)
- let reach=.32+.195*flow
- pool.position.set(side,.022,reach-.152);pool.scale.set(.144*flow,.08*flow,.18*flow)
- let drip=Math.max(0,(flow-.64)/.36),len=drip*[.25,.17,.105,.14,.12][j]
- lip.position.set(side,.026-len*.45,.468);lip.scale.set(.079*drip,.056*drip+len*.5,.062*drip)
- bead.position.set(side,.021-len,.475);bead.scale.setScalar(.055*drip)
- let drop=drops[j],a=j*2.4,h=Math.min(1,u/.38),r=.29+.26*Math.sin(Math.PI*h)
+ let reach=.25+.24*flow
+ pool.position.set(side,.014,reach-.155);pool.scale.set(.093*flow,.056*flow,.19*flow)
+ let drip=Math.max(0,(flow-.64)/.36),len=drip*[.18,.13,.08,.105,.09][j]
+ lip.position.set(side,.026-len*.45,.468);lip.scale.set(.049*drip,.04*drip+len*.5,.045*drip)
+ bead.position.set(side,.021-len,.475);bead.scale.setScalar(.041*drip)
+ let drop=drops[j],a=j*2.4,h=Math.min(1,u/.38),r=.23+.18*Math.sin(Math.PI*h)
  drop.position.set(Math.sin(a)*r,.08+(.13+.04*j)*Math.sin(Math.PI*h),Math.cos(a)*r)
- drop.scale.setScalar(.038*Math.sin(Math.PI*h))
+ drop.scale.setScalar(.024*Math.sin(Math.PI*h))
  })
 }
-let gem=mesh(s,new T.OctahedronGeometry(.2),0xffbf55);gem.scale.y=1.6;gem.material.emissive.setHex(0xad6016);glow(gem,0xffbd63,1.55)
-let shadow=orb(s,0,.01,0,.26,.009,.24,0x182338,true);shadow.material.transparent=true;shadow.material.opacity=.35
+let gem=mesh(s,new T.OctahedronGeometry(.2),0xffbf55);gem.scale.y=1.6;gem.material.emissive.setHex(0x783e10);glow(gem,0xffbd63,1.55)
+let shadow=mesh(s,new T.PlaneGeometry(2,2),0x020817,0,.006,0,true)
+shadow.rotation.x=-Math.PI/2;shadow.material.map=map;shadow.material.transparent=true;shadow.material.depthWrite=false
 let mark=mesh(s,ring,0xffd48a,0,0,0,true);mark.rotation.x=Math.PI/2
-let light=new T.PointLight(0xffaf50,1.8,2.7);s.add(light)
+let light=new T.PointLight(0xffbf78,1.05,2.15);s.add(light)
 let stars=new T.BufferGeometry(),pts=[]
 for(let j=0;j<800;j++)pts.push(Math.random()*28-14,Math.random()*22-11,Math.random()*28-14)
 stars.setAttribute('position',new T.Float32BufferAttribute(pts,3))
-let dust=new T.Points(stars,new T.PointsMaterial({color:0xc9dfff,size:1.7,transparent:true,opacity:.46}));s.add(dust)
+let dust=new T.Points(stars,new T.PointsMaterial({color:0xc9dfff,size:1.55,transparent:true,opacity:.33}));s.add(dust)
 const $=id=>document.getElementById(id)
 try{n=Number(localStorage.lueur)||0;if(!maps[n])n=0}catch{}
 function fit(){
  let w=innerWidth,h=innerHeight,ratio=w/h
- R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(w,h)
+ R.setPixelRatio(Math.min(3,devicePixelRatio,Math.sqrt(3300000/(w*h))));R.setSize(w,h)
  let bounds=new T.Box3()
  C.position.set(10,10,10);C.lookAt(0,0,0);C.updateMatrixWorld()
  for(let i of cells)for(let k of [-1,1])for(let l of [-1,1])for(let y of [-1.4,1.45])bounds.expandByPoint(new T.Vector3(i.x+k*.49,y,i.z+l*.49).applyMatrix4(C.matrixWorldInverse))
@@ -164,8 +180,13 @@ function start(){
  build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  for(let i of cells){
  let h=1+.44*Math.sin(i.x*31+i.z*18)
- mesh(board,box,0x20243a,i.x,-h/2-.09,i.z).scale.set(.875,h,.875)
- i.top=mesh(board,slab,0x484f69,i.x,-.05,i.z);i.top.scale.set(.945,.1,.945)
+ let base=mesh(board,column,0x151b29,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9)
+ base.material.onBeforeCompile=shader=>{
+ shader.vertexShader='varying float vHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHeight=position.y+.5;')
+ shader.fragmentShader='varying float vHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=.12+.88*smoothstep(.02,1.,vHeight);\n#include <opaque_fragment>')
+ }
+ i.trim=mesh(board,slab,0x29354a,i.x,-.119,i.z,true);i.trim.scale.set(.914,.18,.914)
+ i.top=mesh(board,slab,0x484f69,i.x,-.05,i.z);i.top.scale.set(.954,1,.954);i.top.position.y=-.06;i.top.material.roughness=.43;i.top.material.metalness=.15
  if(i.portal||i.exit){
  i.hoop=mesh(board,ring,0x6aeaff,i.x,.045,i.z,true);i.hoop.rotation.x=Math.PI/2
  let inside=mesh(board,ring,0x91cdff,i.x,.05,i.z,true);inside.rotation.x=Math.PI/2;inside.scale.setScalar(.64)
@@ -195,8 +216,8 @@ function update(){
  mark.visible=false;$('bar').style.width=100*path.length/cells.length+'%'
  let opts=choices(path)
  for(let i of cells){
- i.top.material.color.setHex(path.includes(i)?[0x9ebee8,0x82dacb,0xc3a3ff,0xffbc99,0x68ddff,0xecc17f][Math.floor(n/6)]:0x414761)
- i.top.material.emissive.setHex(path.includes(i)?0x435475:0)
+ i.top.material.color.setHex(path.includes(i)?[0x7094bf,0x64b5aa,0x9078c7,0xd19378,0x479ec4,0xc89961][Math.floor(n/6)]:0x353d50)
+ i.top.material.emissive.setHex(path.includes(i)?0x142032:0);i.trim.material.color.setHex(path.includes(i)?0x9aeaff:0x202a40)
  if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.48}
  if(i.token)i.token.visible=!path.some(j=>j.key);i.dot.visible=!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end
  }
@@ -256,15 +277,15 @@ function frame(now){
  let t=now/1000,p=path.at(-1),q=from||p,r=Math.max(0,Math.min(1,(now-move)/(p.exit||q.exit?360:255))),f=r*r*(3-2*r)
  hero.position.set(q.x+(p.x-q.x)*f,.005+.39*4*r*(1-r),q.z+(p.z-q.z)*f)
  if((p.exit||q.exit)&&r<1){
- let a=r<.5?q:p;hero.position.set(a.x,.1,a.z);hero.scale.setScalar(Math.abs(2*r-1))
- }else hero.scale.setScalar(1)
+ let a=r<.5?q:p;hero.position.set(a.x,.1,a.z);hero.scale.setScalar(.76*Math.abs(2*r-1))
+ }else hero.scale.setScalar(.76)
  for(let i of cells)if(i.hoop)i.hoop.scale.setScalar(1+.12*Math.sin(t*4))
  shadow.position.set(hero.position.x,.01,hero.position.z)
  hero.rotation.y=.78+.10*Math.sin(t*1.6)+(p.x-q.x-p.z+q.z)*.4*Math.sin(r*Math.PI)
  let age=dressing?(t%2.6):((now-move)-(p.exit||q.exit?360:255))/1000
  wobble(t,age,dressing?0:Math.sin(r*Math.PI),dressing)
- shadow.scale.x=shadow.scale.z=.35-.16*Math.sin(r*Math.PI)
- shadow.material.opacity=.32-.20*Math.sin(r*Math.PI)
+ shadow.scale.x=shadow.scale.y=.57-.15*Math.sin(r*Math.PI)
+ shadow.material.opacity=.91-.64*Math.sin(r*Math.PI)
  light.position.copy(gem.position);light.visible=gem.visible;gem.rotation.y=t;gem.position.y=.54+.085*Math.sin(t*2)
  dust.rotation.y=t*.012;mark.scale.setScalar(1+.12*Math.sin(t*4))
  if(win&&!done&&!$('menu').open&&now-win>1300){if(n==maps.length-1){done=true;$('msg').innerHTML='Les trente-six îlots brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
