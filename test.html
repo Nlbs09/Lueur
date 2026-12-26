@@ -827,7 +827,7 @@ function restoreRun(){
 }
 let riskState
 function riskSetup(free,reset){
- riskState={paid:0,used:false,hits:[]}
+ riskState={paid:0,hits:[]}
  if(training||review(n)||n<6)return
  let valid=free.filter(i=>!i.raft&&!i.across)
  const choose=(f,check=()=>true)=>{
@@ -844,11 +844,11 @@ function riskSetup(free,reset){
   if(i)i.frost=cells.indexOf(i)+(n<72?2:n<90?1:0)
  }
  if(n>=78&&n%6!==4){const i=choose(.79);if(i)i.heat=cells.indexOf(i)}
- if(n<54||n%3!==2){const i=choose(.2);if(i)i.guard=true}
+
 }
 function unsafe(i,p){return i.heat?p.length<i.heat:i.frost?p.length>i.frost:false}
 function riskArt(i){
- if(!i.guard&&!i.heat&&!i.frost)return
+ if(!i.heat&&!i.frost)return
  let mat=new T.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false})
  i.sign=new T.Sprite(mat);board.add(i.sign);i.sign.scale.setScalar(.60);i.sign.position.set(i.x,.18,i.z);i.sign.renderOrder=10
 }
@@ -857,14 +857,13 @@ function riskUpdate(i){
  if(!i.sign)return
  i.sign.visible=!i.active;i.dot.visible=false
  if(i.active)return
- let danger=unsafe(i,path),color=i.guard?'#75eaff':danger?'#ff7562':'#91ffbd'
- let label=i.guard?'S':i.heat?danger?String(i.heat-path.length):'✓':danger?'!':String(i.frost-path.length+1)
+ let danger=unsafe(i,path),color=danger?'#ff7562':'#91ffbd'
+ let label=i.heat?danger?String(i.heat-path.length):'✓':danger?'!':String(i.frost-path.length+1)
  let key=color+label
  if(!signs.has(key)){
  let cv=document.createElement('canvas');cv.width=cv.height=32
  let c=cv.getContext('2d');c.fillStyle=color;c.fillRect(2,4,28,24);c.fillRect(4,2,24,28);c.fillStyle='#061421';c.fillRect(5,5,22,22)
- if(i.guard){c.fillStyle=color;for(let j=0;j<8;j++){let w=j<4?8:8-(j-3)*1.5;c.fillRect(16-w,8+2*j,w*2,2)}c.fillStyle='#16405a';c.fillRect(15,10,2,9);c.fillRect(12,13,8,2)}
- else{
+ {
   const nums=[[7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],[7,4,7,1,7],[7,4,7,5,7],[7,1,2,2,2],[7,5,7,5,7],[7,5,7,1,7]]
   c.fillStyle=danger?'#ff8b70':'#baffd4'
   if(label==='✓'){
@@ -880,16 +879,14 @@ function riskUpdate(i){
 }
 function payLoss(cost,why){
  if(training||review(n)||n<3)return
- if(!riskState.used&&path.some(i=>i.guard)){
- riskState.used=true;changePts(0,'Bouclier utilisé');return
- }
+
  let amount=Math.min(cost,10-riskState.paid)
  if(amount<=0)return
  riskState.paid+=amount;changePts(-amount,why)
 }
 function riskStep(i,prev){
  let index=cells.indexOf(i)
- if(i.guard&&!riskState.used)changePts(0,'Bouclier actif')
+
  if(unsafe(i,prev)&&!riskState.hits.includes(index)){
  riskState.hits.push(index);payLoss(n<60?2:4,i.heat?'Braise':'Givre')
  }
@@ -899,10 +896,10 @@ function riskHelp(opts){
  if(path.length===1){
  if(cells.some(i=>i.frost))return 'Chiffre vert · passe avant la fin du compte. Rouge = perte.'
  if(cells.some(i=>i.heat))return 'Braise rouge · attends le ✓ vert en visitant d’autres dalles.'
- if(cells.some(i=>i.guard))return 'Bouclier bleu · protège de la prochaine perte.'
+
  if(n===3)return 'Dès maintenant, une impasse coûte 3 points.'
  }
- if(opts.some(i=>unsafe(i,path)))return 'Dalle rouge · '+(!riskState.used&&path.some(i=>i.guard)?'ton bouclier sera utilisé.':'−'+(n<60?2:4)+' pts. Cherche un autre chemin.')
+ if(opts.some(i=>unsafe(i,path)))return 'Dalle rouge · '+('−'+(n<60?2:4)+' pts. Cherche un autre chemin.')
  return ''
 }
 
@@ -911,7 +908,7 @@ function start(reset=false){redoSteps=[];route=[];mistakes=0;hints=0;
  board.traverse(o=>{if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(training?'RRRD':maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  let secretTile=cells.filter(i=>i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip&&!i.twin&&!i.beat)
- riskSetup(secretTile,reset);secretTile=secretTile.filter(i=>!i.guard&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
+ riskSetup(secretTile,reset);secretTile=secretTile.filter(i=>!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
  for(let i of cells){
  const first=board.children.length;riskArt(i)
  if(!training&&i===relic&&!prefs.found){i.secret=mesh(board,starShape,0xffdb9c,i.x,.19,i.z,true);glow(i.secret,0xffc763,.55).material.opacity=.48}
@@ -1025,7 +1022,7 @@ board.add(i.float)
  if(!training&&!reset)restoreRun();fit();update()
 }
 const lessonsUI=[
- ['guard','Bouclier bleu','Passe dessus pour annuler une perte. Un seul usage par tentative.','#75eaff','M4 4h16v11l-8 6-8-6Z'],
+
  ['heat','Braise','Le nombre rouge indique combien de pas faire ailleurs avant de passer. Attends la coche verte pour éviter la perte.','#ff7969','M4 12h16'],
  ['frost','Givre','Le chiffre vert compte les pas restants, arrivée comprise. Après 1, la dalle devient rouge et coûte des points.','#91ffbd','M12 3v18M3 12h18'],
  ['beat','Compteur orange','Le nombre indique les pas restants, arrivée comprise. À 1, entre sur le cercle au prochain pas. Prends ton temps.','#ffbd85','M12 2a10 10 0 1 0 .01 0M9 10a3 3 0 1 1 5 2l-5 5h6'],
@@ -1237,10 +1234,10 @@ function backFee(){
  return Math.min(n<72?1:2,Math.max(0,10-riskState.paid))
 }
 function backLabel(){
- let cost=backFee(),held=!riskState.used&&path.some(i=>i.guard)
- let tag=cost?(held?'◆':'−'+cost):''
+ let cost=backFee()
+ let tag=cost?('−'+cost):''
  $('back').dataset.fee=tag
- $('back').ariaLabel=tag?(held?'Annuler avec le bouclier':'Annuler pour '+cost+' points'):'Annuler'
+ $('back').ariaLabel=tag?('Annuler pour '+cost+' points'):'Annuler'
 }
 function shortHint(){
  const optsNext=choices(path);if(!optsNext.length)return 'Impasse · reviens d’un pas.'
@@ -1790,7 +1787,7 @@ start();scenery();requestAnimationFrame(frame)
 const labOpen=()=>{route=[];touch=null;$('credit').textContent=$('edit').dataset.score;$('trial').showModal()}
 $('lab').onclick=labOpen
 $('playTest').onclick=()=>$('trial').close()
-for(let [id,name,hint] of [[126,'Zoom sur l’île active','Joue en gros plan. La plaque te mène à l’île suivante.'],[114,'Révision · Clairière','Clés et flèches, sans perte de points.'],[12,'Retours limités','Après trois retours, surveille le prix sur la flèche.'],[18,'Braise et bouclier','Le bleu protège. Attends le vert pour passer.'],[42,'Givre','Atteins la dalle avant la fin du décompte.'],[113,'Défi final','Combine les anneaux et le compte à rebours.'],[-1,'Essayage · +500 pts','Ajoute des points de test et ouvre la collection.']]){
+for(let [id,name,hint] of [[126,'Zoom sur l’île active','Joue en gros plan. La plaque te mène à l’île suivante.'],[114,'Révision · Clairière','Clés et flèches, sans perte de points.'],[12,'Retours limités','Après trois retours, surveille le prix sur la flèche.'],[18,'Braise','Attends le vert pour passer sans perdre de points.'],[42,'Givre','Atteins la dalle avant la fin du décompte.'],[113,'Défi final','Combine les anneaux et le compte à rebours.'],[-1,'Essayage · +500 pts','Ajoute des points de test et ouvre la collection.']]){
  let b=button('demos',name,()=>{$('trial').close();if(id<0){changePts(500,'Test');openStudio();$('look').showModal();return}n=id;start(true)})
  let sub=document.createElement('small');sub.textContent=hint;b.append(sub)
 }
