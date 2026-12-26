@@ -28,9 +28,17 @@ dialog>button{padding:0 24px;background:#ffffff0a}
 #colors button{width:28px;min-width:0;height:28px;border-radius:50%}#colors .active{outline:1px solid white;outline-offset:4px}
 #hats button{height:33px;padding:0 10px;font-size:12px}
 @media(max-height:540px){header{left:12%;width:23%;font-size:14px}nav{position:static;justify-content:center}footer{left:89%;width:22%}footer button{display:block;margin:auto}p{font-size:11px}#look{left:1%;right:auto;width:39vw;padding:10px}#colors,#hats{gap:6px;flex-wrap:wrap}}
+#look{max-height:51dvh;padding:14px;touch-action:pan-y;overflow:auto}
+#look div{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:9px auto 13px}
+#look div button{min-width:0;padding:0 8px;height:31px;font-size:12px;background:#ffffff0b}
+#look div button.active{background:#c0dbe2;color:#14181e}
+#look label{font:11px system-ui;color:#b1bfce;letter-spacing:.1em}
+#look #colors button,#look #cape button{width:26px;height:26px;border-radius:50%;margin:2px}
+#cape .active{outline:1px solid white;outline-offset:3px}
+@media(max-height:540px){#look{max-height:90dvh}}
 </style><body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v1a7 6 0 0 1-14 0z M10 10v2 M14 10v2 M7 16l-2 4h14l-2-4"/></svg></button></nav></header>
 <dialog id="menu"><h2>Chapitres</h2><p id="count"></p><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
-<dialog id="look"><h2>Voyageur</h2><div id="colors"></div><div id="hats"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button></footer>
+<dialog id="look"><h2>Voyageur</h2><label>CAPUCHE</label><div id="colors"></div><label>CAPE</label><div id="cape"></div><div id="hats"></div><label>DÉCOR</label><div id="skies"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="msg.textContent='Connexion requise · recharge la page'"></script>
 <script>
 const badge=new Image()
@@ -42,11 +50,12 @@ badge.onload=()=>{
 badge.src=document.querySelector('link[rel=icon]').href
 const maps=['RRDL','RRDLLD','RRDLLDRR','DRURRDDLLL','RRRDDLLULDDRRR','DDDRRUULURRDDDR','RRRDLDDLLUR','DDDRRRULUURRDD','RRRRDDDLUULLDDLU','DDDDRRUULURURRDDDD','RRRRDLLLDDRURDRDLLLL','DDDDRRRRUUUULDDDLUULDD']
 maps.push(...["RURDDDRUUUULULDLDLDLLDD","DRUULULULDLDRDDDRDRURRDR","RDDLULULUUURRRRRDLLLLDRRR","LLUULURRDRRRDDDLDDLLLULURR","LLDDLUUUUURDDRUURRDRURDDLDR","RRUUULLDLULLDRDDRDRDLDRRRRUU","RDRUUULDLLULURRRRRDDDDDLLLULD","RDLDLDLLURULURRUULDLUURRRRDLDR","RRDDLLULDLLDRRRRRRUUUUUULLDLDRR","URDDRDLDLULLLURRULLURRURURDRDDRD","UULULLDRDRDLDLDDRURURDRUUUUURDRDD","UULLULDDDRURDDLLDDRRRURRDRUUULUURU"])
-const chapters=['Éveil','Marée','Écho','Aurore','Faille','Orbite','Dérive','Archipel']
-const themes=['Premiers pas','Clés et portes','Sens unique','Doubles clés','Portails','Runes ordonnées','Plaques mobiles','Trois îles']
+const chapters=['Éveil','Marée','Écho','Aurore','Faille','Orbite','Dérive','Archipel','Mirage','Zénith']
+const themes=['Premiers pas','Clés et portes','Sens unique','Doubles clés','Portails','Runes ordonnées','Plaques mobiles','Trois îles','Îles jumelles','Constellations']
 maps.push('RRRDDDLLLUURRD','DDDDRRRUUULLDR','RRRRDDDDLLLURRULLL','DDDRRRRUUULLLDDRR','RRRRRDDDLLLLURRRULL','DDDDRRRRUUUULLLDDRRUL','RRRDDDLLLUURD','DDDDRRRRUUULLLDDRR','RRRRDDDDLLLLUURRRDL','DDDDDRRRRUUUULLLDDDRRU','RRRRRDDDDDLLLLLUUUURRRRDD','DDDDDRRRRRUUUUULLLLDDDDRRRUUULLDDR')
 const islands=['RD','DR','RRD','DRR','RRDLLDRR','DDRUURDD','RRRDLLLDRRR','DDDRUUURDDD','RRRRDLLLLDRRRR','DDDDRUUUURDDDD']
 for(let combo of [[0,1],[2,3],[4,2],[5,4],[6,5],[6,7],[0,2,4],[2,4,3],[4,3,5],[4,5,4],[6,4,7],[7,6,6]])maps.push(combo.map(i=>islands[i]).join('|'))
+for(let ids of [[8,4],[5,9],[8,7],[6,9],[9,8],[8,8],[4,7,5],[6,5,7],[8,4,9],[7,9,8],[8,8,7],[9,8,9]])maps.push(ids.map(i=>islands[i]).join('|'))
 const original=[...maps]
 const order=maps.map((_,i)=>i).sort((a,b)=>Math.floor(a/6)-Math.floor(b/6)||maps[a].length-maps[b].length)
 maps.splice(0,maps.length,...order.map(i=>original[i]))
@@ -76,15 +85,15 @@ function special(){
  function take(f){
  let pool=free();return pool[Math.floor((pool.length-1)*f)]
  }
- let pairs=[0,1,1,2,stage>=1?1:0,stage>=1?1:0,stage>=1?1:0,stage>=4?2:1][chapter]
+ let pairs=[0,1,1,2,stage>=1?1:0,stage>=1?1:0,stage>=1?1:0,stage>=4?2:1,2,2][chapter]
  for(let j=1;j<=pairs;j++){take(j==1?.18:.38).key=j;take(j==1?.74:.93).gate=j}
- let arrows=[0,0,1+Math.floor(stage/2),1+Math.floor(stage/2),Math.floor(stage/2),Math.floor(stage/2),Math.floor(stage/2),1+Math.floor(stage/2)][chapter]
+ let arrows=[0,0,1+Math.floor(stage/2),1+Math.floor(stage/2),Math.floor(stage/2),Math.floor(stage/2),Math.floor(stage/2),1+Math.floor(stage/2),2+Math.floor(stage/2),3+Math.floor(stage/2)][chapter]
  for(let j=0;j<arrows;j++){
  let pool=free().filter(i=>!cells[cells.indexOf(i)+1]?.raft)
  let i=pool[Math.floor(pool.length*(j+1)/(arrows+1))]
  if(i)i.arrow=cells[cells.indexOf(i)+1]
  }
- let count=chapter==5?2+Math.floor(stage/2):chapter==6&&stage>=4?2:chapter==7?2+Math.floor(stage/2):0
+ let count=chapter==5?2+Math.floor(stage/2):chapter==6&&stage>=4?2:chapter>=8?3+Math.floor(stage/2):chapter==7?2+Math.floor(stage/2):0
  let pool=free()
  for(let j=0;j<count;j++)pool[Math.floor((j+.5)*pool.length/count)].rune=j+1
 }
@@ -311,7 +320,7 @@ function floatTiles(t,p){
  shadow.position.set(hero.position.x,.009+floor+(a?.raft?a.raft.deck.position.y:0),hero.position.z)
  if(mark.visible&&mark.tile)mark.position.y=.028+mark.tile.lift
 }
-function start(){
+function start(){route=[];
  touch=null;
  board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
@@ -398,14 +407,30 @@ function update(){
  let opts=choices(path)
  for(let i of cells){
  i.active=path.includes(i)
- i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa][Math.floor(n/6)]:palette.night)
+ i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf][Math.floor(n/6)]:palette.night)
  i.top.material.emissive.setHex(path.includes(i)?0x0d1828:0);i.trim.material.color.setHex(path.includes(i)?palette.ice:0x33465a)
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.48}
  if(i.raft)i.trim.material.color.setHex(palette.aqua)
  if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end
  }
  $('back').disabled=path.length<2||!!win
- $('msg').innerHTML=win?(n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):!opts.length?'Impasse · reviens d’un pas':n==0?'Relie les dalles. Termine sur le cristal.':path.at(-1).arrow?'Suis la flèche rose.':opts.some(i=>i.raft)?'Monte sur la plaque turquoise.':cells.some(i=>i.rune&&!path.includes(i))?'Runes dans l’ordre · vise le '+(1+path.filter(i=>i.rune).length):n>=36&&path.length===1?'Traverse le vide sur les plaques turquoise.':n>=24&&n<36&&!path.some(i=>i.portal)?'Les anneaux bleus te téléportent.':cells.some(i=>i.key&&!path.includes(i))?'Chaque clé ouvre la porte de sa couleur.':''
+ $('msg').innerHTML=win?(n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):!opts.length?'Impasse · reviens d’un pas':n==0?'Touche une dalle éloignée. Finis sur le cristal.':path.at(-1).arrow?'Suis la flèche rose.':opts.some(i=>i.raft)?'Monte sur la plaque turquoise.':cells.some(i=>i.rune&&!path.includes(i))?'Runes dans l’ordre · vise le '+(1+path.filter(i=>i.rune).length):n>=36&&path.length===1?'Traverse le vide sur les plaques turquoise.':n>=24&&n<36&&!path.some(i=>i.portal)?'Les anneaux bleus te téléportent.':cells.some(i=>i.key&&!path.includes(i))?'Chaque clé ouvre la porte de sa couleur.':''
+}
+let route=[],nextHop=0
+function travel(target){
+ if(win||!target||path.includes(target))return
+ const queue=[[path,[]]],seen=new Set()
+ for(let k=0;k<queue.length&&k<900;k++){
+  let [p,hops]=queue[k]
+  for(let i of choices(p)){
+   let moves=hops.concat(i)
+   if(i===target){route=moves;nextHop=0;return}
+   if(i.portal||moves.length>=12)continue
+   let id=cells.indexOf(i)+':'+moves.map(j=>cells.indexOf(j)).sort().join(',')
+   if(!seen.has(id)){seen.add(id);queue.push([advance(p,i),moves])}
+  }
+ }
+ $('msg').textContent=target===end?'Illumine les dalles avant le cristal.':target.raft?'Termine cette île avant de partir.':'Choisis une dalle intermédiaire.'
 }
 function step(i){
  if(!i||win||riding())return
@@ -413,9 +438,9 @@ function step(i){
  if(!choices(path).includes(i)){if(i.raft)$('msg').textContent='Illumine toute l’île avant de partir.';if(i==end)$('msg').textContent='Garde le cristal pour la fin.';return}
  from=path.at(-1);path=advance(path,i);launch(from,!!i.portal);if(i.raft)cross(i,false);if(i==end){if(!completed.includes(order[n]))completed.push(order[n]);try{localStorage.lueurWins=JSON.stringify(completed)}catch{}win=move;gem.visible=false}update()
 }
-function undo(){if(riding()||win||path.length<2)return;from=path.pop();if(from.exit)path.pop();launch(from,!!from.exit);if(from.dock)cross(from.raftStart,true);update()}
+function undo(){route=[];if(riding()||win||path.length<2)return;from=path.pop();if(from.exit)path.pop();launch(from,!!from.exit);if(from.dock)cross(from.raftStart,true);update()}
 $('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start()}
-$('help').onclick=()=>{if(win)return;let i=choices(path).find(j=>solve(advance(path,j)));if(i){mark.visible=true;mark.tile=i;mark.position.set(i.x,.03,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
+$('help').onclick=()=>{route=[];if(win)return;let i=choices(path).find(j=>solve(advance(path,j)));if(i){mark.visible=true;mark.tile=i;mark.position.set(i.x,.03,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
 let touch
 function tileAt(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
@@ -424,7 +449,7 @@ function tileAt(e){
 }
 R.domElement.onpointerdown=e=>{
  if(!e.isPrimary||riding())return
- R.domElement.setPointerCapture(e.pointerId)
+ route=[];R.domElement.setPointerCapture(e.pointerId)
  touch=[e.clientX,e.clientY];touch.tile=tileAt(e);touch.tracing=touch.tile===path.at(-1)
  if(!win&&touch.tile&&(choices(path).includes(touch.tile)||touch.tile===path.at(-2))){
  touch.moved=true;touch.tracing=true;step(touch.tile)
@@ -455,10 +480,13 @@ R.domElement.onpointerup=e=>{
  if(done){n=0;start();return}
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
  let hit=ray.intersectObjects([...cells.filter(i=>!i.dock).map(i=>i.top),...(gem.visible?[gem]:[])],false)[0]
- if(hit)step(hit.object==gem?end:cells.find(i=>i.top==hit.object))
+ if(hit)travel(hit.object==gem?end:cells.find(i=>i.top==hit.object))
 }
-onkeydown=e=>{if(document.querySelector("dialog[open]"))return;let i=path.at(-1),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d)step(cells.find(j=>j.x==i.x+d[0]&&j.z==i.z+d[1]));if(e.key=='Backspace')undo()}
+onkeydown=e=>{if(document.querySelector("dialog[open]"))return;route=[];let i=path.at(-1),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d)step(cells.find(j=>j.x==i.x+d[0]&&j.z==i.z+d[1]));if(e.key=='Backspace')undo()}
 function frame(now){
+ if(route.length&&now>=nextHop&&!win&&!riding()&&!document.querySelector('dialog[open]')){
+  step(route.shift());nextHop=now+165
+ }
  let dressing=$('look').open
  board.visible=shadow.visible=!dressing;gem.visible=!dressing&&!win
  let t=performance.now()/1000,p=path.at(-1),air=simulate(t,p)
@@ -468,9 +496,9 @@ function frame(now){
  shadow.material.opacity=.91-.64*air
  sparkle(t,dressing)
  mark.scale.setScalar(1+.045*Math.sin(t*2))
- if(win&&!done&&!$('menu').open&&now-win>1300){if(n==maps.length-1){done=true;$('msg').innerHTML='Les huit chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
+ if(win&&!done&&!$('menu').open&&now-win>1300){if(n==maps.length-1){done=true;$('msg').innerHTML='Les dix chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
  if(dressing){
- let pos=new T.Vector3(innerHeight<=540?.38:0,.15,0).unproject(C),scale=(C.top-C.bottom)*.25
+ let pos=new T.Vector3(innerHeight<=540?.38:0,innerHeight<=540?.15:.55,0).unproject(C),scale=(C.top-C.bottom)*.21
  hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.y-=scale*.46;hero.rotation.y=.78+.14*Math.sin(t*.65)
  }
  R.render(s,C);requestAnimationFrame(frame)
@@ -482,28 +510,47 @@ const coat=[cloak,hood]
 let ears=[-1,1].map(k=>orb(head,k*.148,.29,0,.066,.148,.068))
 let crown=mesh(head,new T.OctahedronGeometry(.078),0xffcf81,0,.387,0,true)
 const colors=['#eaf6ff','#90e8dc','#b798fa','#ffabbc','#ffc37c','#6481af']
+let cape=skin,sky=0
+try{cape=Number(localStorage.lueurCape??skin);sky=Number(localStorage.lueurSky??0)}catch{}
+const sprout=new T.Group();head.add(sprout)
+for(let d of [-1,1])orb(sprout,d*.067,.304,0,.048,.106,.041,0x88ecbb).rotation.z=-d*.84
+const moons=['Nuit','Boréale','Dunes','Brume']
+function scenery(){
+ let [top,horizon,base,accent]=[['#020307','#152232','#080d19','#add9e8'],['#030d17','#175353','#081320','#98f6de'],['#190f22','#82434a','#281624','#ffcf9c'],['#110e23','#514575','#16142c','#d5c7ff']][sky]
+ let a=document.createElement('canvas');a.width=900;a.height=1400
+ let c=a.getContext('2d'),g=c.createLinearGradient(0,0,0,1400)
+ g.addColorStop(0,top);g.addColorStop(.63,horizon);g.addColorStop(1,base);c.fillStyle=g;c.fillRect(0,0,900,1400)
+ c.fillStyle=accent;c.globalAlpha=.6;c.shadowBlur=65;c.shadowColor=accent;c.beginPath();c.arc(712,304,sky===2?72:38,0,Math.PI*2);c.fill();c.shadowBlur=0
+ if(sky===1)for(let x=0;x<900;x++){let y=403+94*Math.sin(x*.006)+19*Math.sin(x*.019),b=c.createLinearGradient(0,y-330,0,y);b.addColorStop(0,'transparent');b.addColorStop(.93,accent);b.addColorStop(1,'transparent');c.globalAlpha=.17+.06*Math.sin(x*.14);c.fillStyle=b;c.fillRect(x,y-330,1,330)}
+ for(let j=0;j<5;j++){c.beginPath();c.moveTo(0,1400);for(let x=0;x<=900;x+=5)c.lineTo(x,885+84*j+Math.sin(x*.007+j*2)*83+(sky===2?0:38*Math.sin(x*.024+j)+10*Math.sin(x*.086)));c.lineTo(900,1400);c.fillStyle=base;c.globalAlpha=.38+j*.12;c.fill()}
+ R.domElement.style.background=sky?'center / cover url('+a.toDataURL()+')':''
+ palette.ice=new T.Color(accent).getHex();palette.night=[0x2e394c,0x233d44,0x493442,0x393650][sky];dust.material.color.set(accent);update()
+}
 function styleHero(){
  for(let part of [...coat,...ears])part.material.color.set(colors[skin])
+ cloak.material.color.set(colors[cape]);sprout.visible=hat===4
  halo.visible=hat==0;ears.forEach(o=>o.visible=hat==1);crown.visible=hat==2
- for(let [id,v] of [['colors',skin],['hats',hat]])Array.from($(id).children).forEach((el,k)=>el.classList.toggle('active',k==v))
- try{localStorage.lueurColor=skin;localStorage.lueurHat=hat}catch{}
+ for(let [id,v] of [['colors',skin],['hats',hat],['skies',sky],['cape',cape]])Array.from($(id).children).forEach((el,k)=>el.classList.toggle('active',k==v))
+ try{localStorage.lueurColor=skin;localStorage.lueurHat=hat;localStorage.lueurSky=sky;localStorage.lueurCape=cape}catch{}
 }
 function button(id,label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;$(id).append(b);return b}
 colors.forEach((v,k)=>{let b=button('colors','',()=>{skin=k;styleHero()});b.style.background=v;b.ariaLabel=['Neige','Menthe','Lilas','Rose','Pêche','Ardoise'][k]})
-;['Halo','Lapin','Cristal','Aucun'].forEach((v,k)=>button('hats',v,()=>{hat=k;styleHero()}))
+colors.forEach((v,k)=>{let b=button('cape','',()=>{cape=k;styleHero()});b.style.background=v;b.ariaLabel='Cape '+$('colors').children[k].ariaLabel})
+moons.forEach((v,k)=>button('skies',v,()=>{sky=k;styleHero();scenery()}))
+;['Halo','Lapin','Cristal','Aucun','Pousse'].forEach((v,k)=>button('hats',v,()=>{hat=k;styleHero()}))
 styleHero()
-$('edit').onclick=()=>{if(!win||done)$('look').showModal()}
+$('edit').onclick=()=>{route=[];if(!win||done)$('look').showModal()}
 $('select').onclick=()=>{
- $('levels').replaceChildren()
- $('count').textContent=completed.length+' / 48 niveaux terminés'
+ route=[];$('levels').replaceChildren()
+ $('count').textContent=completed.length+' / 60 niveaux terminés'
  maps.forEach((m,k)=>{
  if(k%6===0){
  let j=k/6,h=document.createElement('b')
- h.innerHTML='<span>'+themes[j]+'</span>'+['I','II','III','IV','V','VI','VII','VIII'][j]+' · '+chapters[j]
+ h.innerHTML='<span>'+themes[j]+'</span>'+['I','II','III','IV','V','VI','VII','VIII','IX','X'][j]+' · '+chapters[j]
  $('levels').append(h)
  }
  let b=button('levels',String(k%6+1).padStart(2,'0'),()=>{n=k;$('menu').close();start()});b.ariaLabel=chapters[Math.floor(k/6)]+' '+(k%6+1);b.className=n==k?'active':completed.includes(order[k])?'solved':''})
  $('menu').showModal();$('levels').querySelector('.active')?.scrollIntoView({block:'nearest'})
 }
-onresize=fit;start();requestAnimationFrame(frame)
+onresize=fit;start();scenery();requestAnimationFrame(frame)
 </script></body></html>
