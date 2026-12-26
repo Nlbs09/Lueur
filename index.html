@@ -446,7 +446,7 @@ function floatTiles(t,p){
  let phase=t*1.12+i.x*.67+i.z*.81
  i.lift=.022*Math.sin(phase)+.008*Math.sin(phase*1.42)-.115*press
  i.float.position.y=i.lift
- if(i.line)i.line.material.opacity=(i.active?.56:.25)+Math.max(0,press)*.48
+ if(i.line)i.line.material.opacity=(i.active?.46:.14)+Math.max(0,press)*.48
  if(i.chev)i.chev.visible=!i.active
  if(i.across&&i.line){i.line.material.color.setHex(i.across.includes(p)?0x72ffe6:palette.ice);if(i.across.includes(p))i.line.material.opacity=.8}
  if(i.line&&prefs.guided!==false){
@@ -470,9 +470,76 @@ function floatTiles(t,p){
  shadow.position.set(hero.position.x,.009+floor+(a?.raft?a.raft.deck.position.y:0),hero.position.z)
  if(mark.visible&&mark.tile)mark.position.y=.028+mark.tile.lift
 }
+// Cliffs, moss, grass and foliage share one vertex-coloured mesh per islet.
+function island(i,base,h){
+ let seed=(n*7919+i.x*331+i.z*997+6673)>>>0
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const verts=[],colors=[],N=24
+ function tri(a,b,c,col,bright=1){
+  verts.push(...a,...b,...c)
+  const tint=new T.Color(col).multiplyScalar(bright)
+  for(let k=0;k<3;k++)colors.push(tint.r,tint.g,tint.b)
+ }
+ const pts=Array.from({length:N},(_,k)=>{
+  let a=k*2*Math.PI/N,x=Math.cos(a),z=Math.sin(a),r=(.473+rand()*.035)/Math.pow(x**4+z**4,.25)
+  return [x*r,z*r]
+ })
+ let last
+ const lean=(rand()-.5)*.24
+ for(let [radius,y,jitter,col] of [[.038,-h,.035,0x263346],[.46,-h*.72,.16,0x364459],[.77,-h*.46,.14,0x44566a],[.96,-.24,.088,0x536477],[.975,-.131,.024,0x374b56],[1,-.09,.028,0x345f59],[1,-.026,.018,0x467c69],[.945,.005,.009,0x518571],[.77,.002,0,0x487867]]){
+  const row=pts.map(([x,z])=>{
+   const f=radius*(1+(rand()-.5)*(y<-.18?.26:.03))
+   return [x*f+lean*(1-radius),y+(rand()-.5)*jitter,z*f]
+  })
+  if(last)for(let k=0;k<N;k++){
+   let l=(k+1)%N,light=.68+.41*rand()
+   tri(last[k],row[k],last[l],col,light)
+   tri(last[l],row[k],row[l],col,light*(.74+.36*rand()))
+  }
+  last=row
+ }
+ function cone(x,y,z,r,height,col,count=6){
+  const top=[x,y+height,z]
+  for(let j=0;j<count;j++){
+   let a=j*2*Math.PI/count,b=(j+1)*2*Math.PI/count
+   tri([x+r*Math.cos(a),y,z+r*Math.sin(a)],top,[x+r*Math.cos(b),y,z+r*Math.sin(b)],col,.75+rand()*.37)
+  }
+ }
+ let tree=false
+ for(let k=0;k<N;k++){
+  let [x,z]=pts[k],dx=Math.abs(x)>Math.abs(z)?Math.sign(x):0,dz=dx?0:Math.sign(z)
+  let coast=!cells.some(p=>p.x===i.x+dx&&p.z===i.z+dz)
+  if(coast||rand()<.22){
+   for(let j=0;j<(coast?5:2);j++){
+    let u=x*.9+(rand()-.5)*.06,v=z*.9+(rand()-.5)*.06
+    tri([u-.012,0,v+.009],[u+(rand()-.5)*.06,.025+rand()*(coast?.086:.035),v+(rand()-.5)*.05],[u+.012,0,v-.009],j%2?0x82c9a0:0x5ca896)
+   }
+  }
+  if(!coast)continue
+  if(!tree&&x+z<-.29&&Math.abs(x-z)>.22&&rand()<.28){
+   tree=true
+   let size=.68+.44*rand(),u=x*.85,v=z*.85
+   cone(u,0,v,.026,.26*size,0x553f38)
+   for(let j=0;j<3;j++)cone(u,(.064+.078*j)*size,v,(.116-j*.023)*size,(.19-.018*j)*size,[0x28645b,0x38836c,0x60ae89][j])
+  }else if(rand()<.18)cone(x*.89,0,z*.89,.036+rand()*.035,.04+rand()*.054,0x80939a,5)
+  if(rand()<.24){
+   let u=x*1.012,v=z*1.012,len=4+Math.floor(rand()*6)
+   for(let j=0;j<len;j++){
+    let side=j%2?1:-1,y=-.038*j
+    tri([u-.012,y,v+.012],[u+.012,y,v-.012],[u+.046*side,y-.074,v-.022*side],j%2?0x4c9f79:0x65b88b,1-j*.047)
+    u+=.008*Math.sin(j);v+=.007*Math.cos(j)
+   }
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals()
+ geo.userData.island=true;base.geometry=geo;base.scale.setScalar(1);base.position.y=0
+ base.material.color.setHex(0xffffff);base.material.vertexColors=true;base.material.side=T.DoubleSide;base.material.roughness=.91;base.material.metalness=.025
+ base.material.onBeforeCompile=()=>{}
+}
 function start(){checkpoint=null;beacon.visible=false;clearVision();route=[];mistakes=0;hints=0;
  touch=null;
- board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
+ board.traverse(o=>{if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(training?'RRRD':maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  let secretTile=cells.filter(i=>i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip&&!i.twin&&!i.beat)
  let relic=secretTile[(n*17+3)%secretTile.length]
@@ -542,6 +609,13 @@ if(i.arrow){
  i.chev=mesh(board,arrowGeo,palette.rose,i.x,.018,i.z,true)
  i.chev.rotation.y=Math.atan2(d.x-i.x,d.z-i.z)
 }
+if(!i.dock&&!i.raft){
+  island(i,base,.78+.23*Math.sin(i.x*2.7+i.z*1.7+n)+.17*Math.cos(i.x-i.z))
+  i.hit=mesh(board,slab,0,i.x,-.045,i.z,true);i.hit.visible=false;i.hit.scale.set(.979,.83,.979);i.top.scale.set(.835,.66,.835);i.top.position.y=-.028
+  i.top.material.metalness=.04;i.top.material.roughness=.84
+  i.trim.scale.set(.84,.15,.84);i.trim.position.y=-.014
+  i.line.scale.setScalar(.91);i.line.position.y=.017
+ }
 if(i.dock){base.visible=i.top.visible=i.trim.visible=false}
 if(i.raft){
  base.scale.y=.12;base.position.y=-.173
@@ -626,7 +700,7 @@ function update(){clearVision();
  if(i.links)i.links.visible=!i.active
  if(i.timer){i.timer.visible=i.digit.visible=!i.active;if(!i.active){let left=i.beat-path.length+1;i.digit.material.map=glyph(left);i.timer.material.color.setHex(left===1?0x92ffe4:0xffbb75)}}
  if(i.badge){i.badge.visible=!i.active;for(let part of i.badge.children){part.material.transparent=true;part.material.opacity=i.phase&&phaseOf(path)!==i.phase?.28:1}}
- i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf,0x679aac,0x967ea7,0x9d876f,0x729f95,0x6799ab,0xab858a,0x8292bf,0x8679a8,0x987765][Math.floor(n/6)]:palette.night)
+ i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf,0x679aac,0x967ea7,0x9d876f,0x729f95,0x6799ab,0xab858a,0x8292bf,0x8679a8,0x987765][Math.floor(n/6)]:palette.night);if(!i.raft&&!i.active)i.top.material.color.lerp(new T.Color(0x35615b),.52)
  i.top.material.emissive.setHex(path.includes(i)?0x132339:0);i.trim.material.color.setHex(path.includes(i)?palette.ice:0x45617c)
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.48}
  if(i.phase&&!i.active)i.trim.material.color.setHex(phaseOf(path)===i.phase?(i.phase===1?0xffcc88:0xb7baff):0x1b2435)
@@ -667,8 +741,8 @@ $('help').onclick=()=>{route=[];if(win)return;hints++;let i=choices(path).find(j
 let touch
 function tileAt(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
- let hit=ray.intersectObjects([...cells.filter(i=>!i.dock).map(i=>i.top),...(gem.visible?[gem]:[])],false)[0]
- return hit&&(hit.object==gem?end:cells.find(i=>i.top==hit.object))
+ let hit=ray.intersectObjects([...cells.filter(i=>!i.dock).map(i=>i.hit||i.top),...(gem.visible?[gem]:[])],false)[0]
+ return hit&&(hit.object==gem?end:cells.find(i=>(i.hit||i.top)==hit.object))
 }
 R.domElement.onpointerdown=e=>{
  if(!e.isPrimary||riding())return
@@ -708,8 +782,8 @@ R.domElement.onpointerup=e=>{
  }
  if(done){n=0;start();return}
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
- let hit=ray.intersectObjects([...cells.filter(i=>!i.dock).map(i=>i.top),...(gem.visible?[gem]:[])],false)[0]
- if(hit&&prefs.auto)travel(hit.object==gem?end:cells.find(i=>i.top==hit.object))
+ let hit=ray.intersectObjects([...cells.filter(i=>!i.dock).map(i=>i.hit||i.top),...(gem.visible?[gem]:[])],false)[0]
+ if(hit&&prefs.auto)travel(hit.object==gem?end:cells.find(i=>(i.hit||i.top)==hit.object))
 }
 onkeydown=e=>{if(training){if(e.key==='Escape')finishLesson();else if(e.key==='Backspace')undo();else if(e.key==='Enter'||e.key.startsWith('Arrow'))practice(mark.tile);return}if(document.querySelector("dialog[open]"))return;route=[];let i=path.at(-1),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d)step(cells.find(j=>j.x==i.x+d[0]&&j.z==i.z+d[1]));if(e.key=='Backspace')undo()}
 function frame(now){
