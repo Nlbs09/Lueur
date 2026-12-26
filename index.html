@@ -10,14 +10,18 @@ h2{font:23px Georgia;margin:0 0 16px}#levels{display:grid;grid-template-columns:
 #look{top:auto;bottom:2%;margin:0 auto;padding:16px}#look::backdrop{background:transparent;backdrop-filter:none}#colors,#hats{display:flex;justify-content:center;gap:8px;margin:12px auto}#colors button{width:32px;height:32px;padding:0}#colors .active{outline:2px solid white;outline-offset:3px}#hats button{padding:0 10px}
 #progress{width:90px;height:2px;background:#ffffff18;margin:18px auto 0}#bar{height:100%;background:#c2dfff;transition:width .32s}
 @media(max-height:540px){nav{flex-direction:column;align-items:center}#look{left:0;right:auto;max-width:38vw}#colors,#hats{flex-wrap:wrap}}
+#menu{touch-action:pan-y;max-height:76dvh;padding:20px;width:min(84vw,390px)}#levels{gap:7px;touch-action:pan-y}#levels button{height:36px;margin:0;touch-action:pan-y}#levels b{grid-column:1/-1;text-align:left;font:16px Georgia;letter-spacing:1px;color:#dfeaff;margin:6px 0 0}#levels span{float:right;font:11px system-ui;letter-spacing:1px;color:#acb9d1}#levels button.active{background:#dcecff;box-shadow:0 0 18px #98baff33}#msg{padding:0 14px}#menu p{margin-bottom:8px}#menu h2{margin-bottom:6px}body:has(dialog[open]) footer{visibility:hidden}
 </style>
-<body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select">Niveaux</button><button id="edit">Mon esprit</button></nav></header>
-<dialog id="menu"><h2>Les îlots</h2><p>Éveil · Marée · Écho · Aurore</p><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
+<body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select">Chapitres</button><button id="edit">Mon esprit</button></nav></header>
+<dialog id="menu"><h2>Chapitres</h2><p id="count"></p><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
 <dialog id="look"><h2>Mon esprit</h2><div id="colors"></div><div id="hats"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler">↶</button><button id="restart" aria-label="Recommencer">⟳</button><button id="help" aria-label="Indice">?</button></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="msg.textContent='Connexion requise · recharge la page'"></script>
 <script>
 const maps=['RRDL','RRDLLD','RRDLLDRR','DRURRDDLLL','RRRDDLLULDDRRR','DDDRRUULURRDDDR','RRRDLDDLLUR','DDDRRRULUURRDD','RRRRDDDLUULLDDLU','DDDDRRUULURURRDDDD','RRRRDLLLDDRURDRDLLLL','DDDDRRRRUUUULDDDLUULDD']
 maps.push(...["RURDDDRUUUULULDLDLDLLDD","DRUULULULDLDRDDDRDRURRDR","RDDLULULUUURRRRRDLLLLDRRR","LLUULURRDRRRDDDLDDLLLULURR","LLDDLUUUUURDDRUURRDRURDDLDR","RRUUULLDLULLDRDDRDRDLDRRRRUU","RDRUUULDLLULURRRRRDDDDDLLLULD","RDLDLDLLURULURRUULDLUURRRRDLDR","RRDDLLULDLLDRRRRRRUUUUUULLDLDRR","URDDRDLDLULLLURRULLURRURURDRDDRD","UULULLDRDRDLDLDDRURURDRUUUUURDRDD","UULLULDDDRURDDLLDDRRRURRDRUUULUURU"])
+const chapters=['Éveil','Marée','Écho','Aurore','Faille','Orbite']
+const themes=['Premiers pas','Clés et portes','Sens unique','Longs chemins','Portails','Runes ordonnées']
+maps.push('RRRDDDLLLUURRD','DDDDRRRUUULLDR','RRRRDDDDLLLURRULLL','DDDRRRRUUULLLDDRR','RRRRRDDDLLLLURRRULL','DDDDRRRRUUUULLLDDRRUL','RRRDDDLLLUURD','DDDDRRRRUUULLLDDRR','RRRRDDDDLLLLUURRRDL','DDDDDRRRRUUUULLLDDDRRU','RRRRRDDDDDLLLLLUUUURRRRDD','DDDDDRRRRRUUUUULLLLDDDDRRRUUULLDDR')
 const near=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)==1
 let cells,end,path,n=0,win=0,done=false,tip,move=-1000,from
 function build(m){
@@ -26,12 +30,23 @@ function build(m){
  path=[cells[0]];end=cells.at(-1)
 }
 function special(){
+ if(n>=24){
+ let k=Math.floor(cells.length*.45)
+ while(near(cells[k],end)&&k>2)k--
+ cells=[...cells.slice(0,k+1),...cells.slice(k+1).reverse()]
+ end=cells.at(-1);cells[k].portal=cells[k+1];cells[k+1].exit=true
+ if(n>=30)[.16,.60,.84].forEach((v,j)=>cells[Math.floor(cells.length*v)].rune=j+1)
+ if(n%6>=2){cells[1].key=true;cells.at(-2).gate=true}
+ if(n%6>=4)cells[3].arrow=cells[4]
+ return
+ }
  if(n>=4){cells[Math.floor(cells.length*.28)].key=true;cells[Math.floor(cells.length*.72)].gate=true}
  if(n>=8){let k=Math.floor(cells.length*.5);cells[k].arrow=cells[k+1]}
  if(n>=16)cells[2].arrow=cells[3]
 }
-function choices(p){return cells.filter(i=>(!i.gate||p.some(j=>j.key))&&(!p.at(-1).arrow||p.at(-1).arrow==i)&&near(i,p.at(-1))&&!p.includes(i)&&(i!=end||p.length==cells.length-1))}
-function solve(p){let left=cells.filter(i=>!p.includes(i));if(left.some(i=>i!=end&&left.filter(j=>near(i,j)).length+Number(near(i,p.at(-1)))<2))return false;return p.at(-1)==end||choices(p).some(i=>solve([...p,i]))}
+function choices(p){return cells.filter(i=>!i.exit&&(!i.portal||!p.includes(i.portal))&&(!i.rune||i.rune===1+p.filter(j=>j.rune).length)&&(!i.gate||p.some(j=>j.key))&&(!p.at(-1).arrow||p.at(-1).arrow==i)&&near(i,p.at(-1))&&!p.includes(i)&&(i!=end||p.length==cells.length-1))}
+function advance(p,i){return i.portal?[...p,i,i.portal]:[...p,i]}
+function solve(p){if(p.every((i,k)=>i===cells[k]))return true;let left=cells.filter(i=>!p.includes(i));if(left.some(i=>i!=end&&left.filter(j=>near(i,j)||i.portal===j||j.portal===i).length+Number(near(i,p.at(-1)))<2))return false;return p.at(-1)==end||choices(p).some(i=>solve(advance(p,i)))}
 const T=THREE,R=new T.WebGLRenderer({alpha:true,antialias:true}),s=new T.Scene,C=new T.OrthographicCamera(-4,4,4,-4,.1,100),board=new T.Group(),hero=new T.Group(),ray=new T.Raycaster()
 document.body.append(R.domElement);s.add(board,hero,new T.HemisphereLight(0xe4efff,0x59628a,1.65))
 let sun=new T.DirectionalLight(0xfffaff,2);sun.position.set(-4,8,4);s.add(sun)
@@ -78,13 +93,31 @@ function fit(){
  let size=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3()),d=Math.max(size.x/ratio/(h<=540?.55:.91),size.y/(h<=540?.94:.57))/2
  C.left=mid.x-d*ratio;C.right=mid.x+d*ratio;C.top=mid.y+d;C.bottom=mid.y-d;C.updateProjectionMatrix()
 }
+const glyphs=new Map()
+function glyph(v){
+ if(!glyphs.has(v)){
+ let a=document.createElement('canvas');a.width=a.height=128
+ let b=a.getContext('2d');b.fillStyle='#ffe2a1';b.textAlign='center';b.font='bold 104px system-ui';b.fillText(v,64,101)
+ glyphs.set(v,new T.CanvasTexture(a))
+ }
+ return glyphs.get(v)
+}
 function start(){
+ touch=null;
  board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
  build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  for(let i of cells){
  let h=1+.44*Math.sin(i.x*31+i.z*18)
  mesh(board,box,0x20243a,i.x,-h/2-.09,i.z).scale.set(.875,h,.875)
  i.top=mesh(board,slab,0x484f69,i.x,-.05,i.z);i.top.scale.set(.945,.1,.945)
+ if(i.portal||i.exit){
+ i.hoop=mesh(board,ring,0x6aeaff,i.x,.045,i.z,true);i.hoop.rotation.x=Math.PI/2
+ let inside=mesh(board,ring,0x91cdff,i.x,.05,i.z,true);inside.rotation.x=Math.PI/2;inside.scale.setScalar(.64)
+ }
+ if(i.rune){
+ i.label=new T.Sprite(new T.SpriteMaterial({map:glyph(i.rune),transparent:true,depthWrite:false}))
+ board.add(i.label);i.label.scale.setScalar(.51);i.label.position.set(i.x,.18,i.z)
+ }
  if(i.key||i.gate){
  i.token=mesh(board,i.key?new T.OctahedronGeometry(.13):box,0x68ffcf,i.x,.17,i.z,true)
  if(i.gate)i.token.scale.set(.65,.24,.14)
@@ -98,7 +131,7 @@ if(i.arrow){
 i.dot=orb(board,i.x,.01,i.z,.055,.012,.055,0xe3edff,true)
  }
  gem.position.set(end.x,.5,end.z);gem.visible=true
- $('num').textContent=['ÉVEIL','MARÉE','ÉCHO','AURORE'][Math.floor(n/6)]+' · '+String(n+1).padStart(2,'0')+' / '+maps.length
+ $('num').textContent=chapters[Math.floor(n/6)].toUpperCase()+' · '+String(n%6+1).padStart(2,'0')+' / 06'
  try{localStorage.lueur=n}catch{}
  fit();update()
 }
@@ -106,27 +139,46 @@ function update(){
  mark.visible=false;$('bar').style.width=100*path.length/cells.length+'%'
  let opts=choices(path)
  for(let i of cells){
- i.top.material.color.setHex(path.includes(i)?[0x9ebee8,0x82dacb,0xc3a3ff,0xffbc99][Math.floor(n/6)]:0x414761)
+ i.top.material.color.setHex(path.includes(i)?[0x9ebee8,0x82dacb,0xc3a3ff,0xffbc99,0x68ddff,0xecc17f][Math.floor(n/6)]:0x414761)
  i.top.material.emissive.setHex(path.includes(i)?0x435475:0)
- if(i.token)i.token.visible=!path.some(j=>j.key);i.dot.visible=!i.arrow&&!i.key&&opts.includes(i)&&i!=end
+ if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.48}
+ if(i.token)i.token.visible=!path.some(j=>j.key);i.dot.visible=!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end
  }
  $('back').disabled=path.length<2||!!win
- $('msg').innerHTML=win?'Toutes les dalles brillent.':!opts.length?'Impasse · reviens d’un pas':n==0?'Touche une dalle voisine ou glisse vers elle.<br>Illumine tout et finis sur le cristal.':path.at(-1).arrow?'Suis la flèche rose.':n>=4&&!path.some(i=>i.key)?'Prends la clé verte pour ouvrir la barrière.':n>=8?'Les flèches roses imposent la sortie.':''
+ $('msg').innerHTML=win?(n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):!opts.length?'Impasse · reviens d’un pas':n==0?'Trace ton chemin ou touche une dalle voisine.<br>Illumine tout et finis sur le cristal.':path.at(-1).arrow?'Suis la flèche rose.':n>=30&&path.filter(i=>i.rune).length<3?'Runes dans l’ordre · vise le '+(1+path.filter(i=>i.rune).length):n>=24&&!path.some(i=>i.portal)?'Les anneaux bleus te téléportent.':cells.some(i=>i.key)&&!path.some(i=>i.key)?'Prends la clé verte pour ouvrir la barrière.':cells.some(i=>i.arrow)?'Les flèches roses imposent la sortie.':''
 }
 function step(i){
  if(!i||win)return
  if(i==path.at(-2))return undo()
  if(!choices(path).includes(i)){if(i==end)$('msg').textContent='Garde le cristal pour la fin.';return}
- from=path.at(-1);path.push(i);move=performance.now();if(i==end){if(!completed.includes(n))completed.push(n);try{localStorage.lueurWins=JSON.stringify(completed)}catch{}win=move;gem.visible=false}update()
+ from=path.at(-1);path=advance(path,i);move=performance.now();if(i==end){if(!completed.includes(n))completed.push(n);try{localStorage.lueurWins=JSON.stringify(completed)}catch{}win=move;gem.visible=false}update()
 }
-function undo(){if(win||path.length<2)return;from=path.pop();move=performance.now();update()}
+function undo(){if(win||path.length<2)return;from=path.pop();if(from.exit)path.pop();move=performance.now();update()}
 $('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start()}
-$('help').onclick=()=>{if(win)return;let i=choices(path).find(j=>solve([...path,j]));if(i){mark.visible=true;mark.position.set(i.x,.03,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
+$('help').onclick=()=>{if(win)return;let i=choices(path).find(j=>solve(advance(path,j)));if(i){mark.visible=true;mark.position.set(i.x,.03,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
 let touch
-R.domElement.onpointerdown=e=>{touch=[e.clientX,e.clientY]}
+function tileAt(e){
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
+ let hit=ray.intersectObjects([...cells.map(i=>i.top),...(gem.visible?[gem]:[])],false)[0]
+ return hit&&(hit.object==gem?end:cells.find(i=>i.top==hit.object))
+}
+R.domElement.onpointerdown=e=>{
+ if(!e.isPrimary)return
+ R.domElement.setPointerCapture(e.pointerId)
+ touch=[e.clientX,e.clientY];touch.tile=tileAt(e);touch.tracing=touch.tile===path.at(-1)
+}
+function trace(e){
+ let i=tileAt(e)
+ if(!i||i==touch.tile)return
+ touch.tile=i
+ if(choices(path).includes(i)){step(i);touch.moved=true}
+ else if(i==path.at(-2)&&!path.at(-1).exit){undo();touch.moved=true}
+}
+R.domElement.onpointermove=e=>{if(e.isPrimary&&touch?.tracing&&!win)trace(e)}
 R.domElement.onpointercancel=()=>touch=null
 R.domElement.onpointerup=e=>{
- if(!touch)return
+ if(!e.isPrimary||!touch)return
+ if(touch.tracing&&!win){trace(e);if(touch.moved){touch=null;return}}
  let dx=e.clientX-touch[0],dy=e.clientY-touch[1];touch=null
  if(Math.hypot(dx,dy)>21&&!done){
  let p=path.at(-1),v=dx+1.73*dy,w=1.73*dy-dx
@@ -145,18 +197,22 @@ onkeydown=e=>{if(document.querySelector("dialog[open]"))return;let i=path.at(-1)
 function frame(now){
  let dressing=$('look').open
  board.visible=shadow.visible=!dressing;gem.visible=!dressing&&!win
- let t=now/1000,p=path.at(-1),q=from||p,r=Math.max(0,Math.min(1,(now-move)/320)),f=r*r*(3-2*r)
+ let t=now/1000,p=path.at(-1),q=from||p,r=Math.max(0,Math.min(1,(now-move)/(p.exit||q.exit?360:190))),f=r*r*(3-2*r)
  hero.position.set(q.x+(p.x-q.x)*f,.04+.025*Math.sin(t*3)+.36*Math.sin(r*Math.PI),q.z+(p.z-q.z)*f)
+ if((p.exit||q.exit)&&r<1){
+ let a=r<.5?q:p;hero.position.set(a.x,.1,a.z);hero.scale.setScalar(Math.abs(2*r-1))
+ }else hero.scale.setScalar(1)
+ for(let i of cells)if(i.hoop)i.hoop.scale.setScalar(1+.12*Math.sin(t*4))
  shadow.position.set(hero.position.x,.01,hero.position.z)
  hero.rotation.y=.6+.13*Math.sin(t*1.6)+(p.x-q.x-p.z+q.z)*.65*Math.sin(r*Math.PI)
  arms.forEach((o,j)=>o.rotation.z=(j?1:-1)*(.28+.14*Math.sin(t*3)+.8*Math.sin(r*Math.PI)))
  light.position.copy(gem.position);light.visible=gem.visible;gem.rotation.y=t;gem.position.y=.54+.085*Math.sin(t*2);halo.position.y=1.18+.04*Math.sin(t*2)
  dust.rotation.y=t*.012;mark.scale.setScalar(1+.12*Math.sin(t*4))
- if(win&&!done&&now-win>1200){if(n==maps.length-1){done=true;$('msg').innerHTML='Les vingt-quatre îlots brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
+ if(win&&!done&&!$('menu').open&&now-win>1300){if(n==maps.length-1){done=true;$('msg').innerHTML='Les trente-six îlots brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
  if(dressing){
  let pos=new T.Vector3(innerHeight<=540?.38:0,.15,0).unproject(C),scale=(C.top-C.bottom)*.24
  hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.y-=scale*.55;hero.rotation.y=.78+.38*Math.sin(t)
- }else hero.scale.setScalar(1)
+ }
  R.render(s,C);requestAnimationFrame(frame)
 }
 
@@ -179,9 +235,15 @@ styleHero()
 $('edit').onclick=()=>{if(!win||done)$('look').showModal()}
 $('select').onclick=()=>{
  $('levels').replaceChildren()
- maps.forEach((m,k)=>{let b=button('levels',String(k+1).padStart(2,'0'),()=>{n=k;$('menu').close();start()});b.className=n==k?'active':completed.includes(k)?'solved':''})
- $('menu').showModal()
+ $('count').textContent=completed.length+' / 36 îlots illuminés'
+ maps.forEach((m,k)=>{
+ if(k%6===0){
+ let j=k/6,h=document.createElement('b')
+ h.innerHTML='<span>'+themes[j]+'</span>'+['I','II','III','IV','V','VI'][j]+' · '+chapters[j]
+ $('levels').append(h)
+ }
+ let b=button('levels',String(k%6+1).padStart(2,'0'),()=>{n=k;$('menu').close();start()});b.ariaLabel=chapters[Math.floor(k/6)]+' '+(k%6+1);b.className=n==k?'active':completed.includes(k)?'solved':''})
+ $('menu').showModal();$('levels').querySelector('.active')?.scrollIntoView({block:'nearest'})
 }
 onresize=fit;start();requestAnimationFrame(frame)
 </script></body></html>
-
