@@ -48,9 +48,9 @@ dialog>button{padding:0 24px;background:#ffffff0a}
 #journal #closeBook{width:100%;margin-top:16px}
 #journal #manual{text-align:left;line-height:1.75}
 @media(max-height:540px){footer button{height:36px}}
-#powers{width:min(88vw,340px);background:linear-gradient(155deg,#1c2a3c,#0b101a)}
-#powers button{display:block;width:100%;margin:7px auto;color:#c7ecff}
-#powers p{margin:6px 0 14px}
+
+
+
 #look #wings .active{background:#ace8e0}
 footer button{margin:0 3px}
 @media(max-height:540px){footer button{margin:auto}}
@@ -76,7 +76,7 @@ body.teaching.rewind #back:after{content:'Annuler'}
 #num,#rulesBtn,#journal h3,#again,#look label{color:var(--sprig)}
 #rulesBtn{background:#071917b8;border-color:#caffdf30}
 #bar{background:var(--sprig)}
-#menu,#look,#journal,#rules,#powers{background:linear-gradient(150deg,#142c28f7,#081517fc 73%);border-color:#b0f2c62b;box-shadow:0 12px 45px #0006}
+#menu,#look,#journal,#rules{background:linear-gradient(150deg,#142c28f7,#081517fc 73%);border-color:#b0f2c62b;box-shadow:0 12px 45px #0006}
 #levels button.active,#look #hats .active,#look #wings .active,#look #skies .active,#journal #today,#journal .selected{background:var(--sprig);color:#08241c}
 #msg{color:#d5e8dc}
 #look #colors,#look #cape{gap:5px}
@@ -99,7 +99,7 @@ header nav button,#dockBar{border:1px solid #b1dbce33;background:linear-gradient
 #msg:empty{display:none}
 header{top:max(env(safe-area-inset-top),5%)}
 footer{bottom:max(5%,env(safe-area-inset-bottom))}
-#menu,#rules,#look,#powers,#journal{border-radius:26px;border:1px solid #d5f3d529;background:linear-gradient(155deg,#153331fa,#061318fc);box-shadow:0 22px 65px #0008}
+#menu,#rules,#look,#journal{border-radius:26px;border:1px solid #d5f3d529;background:linear-gradient(155deg,#153331fa,#061318fc);box-shadow:0 22px 65px #0008}
 dialog h2{color:#ffedc9;font:normal 24px Georgia,serif;letter-spacing:.015em}
 #levels b{font-size:14px;color:#edfff8;padding-top:10px;border-top:1px solid #d9ffec13}
 #levels button{height:39px;border:1px solid #d3fff012}
@@ -117,8 +117,8 @@ dialog h2{color:#ffedc9;font:normal 24px Georgia,serif;letter-spacing:.015em}
 @media(max-height:540px){#dockBar{flex-direction:column}#dockBar button{height:32px}#brand{font-size:19px}#elevation{margin:4px 0}#look{max-height:90dvh}footer{bottom:50%;transform:translate(-50%,50%)}header{top:50%;transform:translate(-50%,-50%)}#msg{font-size:10px}}
 </style><body><header><span id="brand">LUEUR</span><small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9C12 3 6 2 4 3C5 8 8 9 12 9C12 3 18 2 20 3C19 8 16 9 12 9ZM12 9v3M5 17a7 5 0 1 0 14 0a7 5 0 1 0-14 0M10 17v1M14 17v1"/></svg></button></nav><button id="skipLesson">Passer</button><button id="rulesBtn">Règles</button><button id="elevation" aria-label="Changer de vue"><svg viewBox="0 0 24 24"><path d="M2 9l10-6 10 6-10 6zM2 14l10 6 10-6"/></svg></button></header><dialog id="rules"><h2 id="lesson"></h2><p>Éclaire chaque dalle une seule fois. Termine sur le cristal doré.</p><div id="examples"></div><button id="guideMode"></button><button id="resume">Jouer</button></dialog>
 <dialog id="menu"><h2>Chapitres</h2><a class="old" href="./?v=afc84f6">Revenir à Sylve ↗</a><p id="count"></p><button id="again">Rejouer le didacticiel</button><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
-<dialog id="look"><h2>Esprit des bois</h2><label>CAPUCHE</label><div id="colors"></div><label>CAPE</label><div id="cape"></div><div id="hats"></div><label>AILES</label><div id="wings"></div><label>DÉCOR</label><div id="skies"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><div id="dockBar"><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="redo" aria-label="Rétablir"><svg viewBox="0 0 24 24"><path d="M15 5l6 6-6 6 M21 11H11Q4 11 4 19"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button><button id="ability" aria-label="Pouvoirs" title="Pouvoirs"><svg viewBox="0 0 24 24"><path d="M12 19Q2 17 2 5Q10 6 12 14Q14 6 22 5Q22 17 12 19ZM6 12L12 19L18 12"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></button></div></footer>
-<dialog id="powers"><h2>Pouvoirs du Voyageur</h2><p>Enregistre un embranchement ou observe les prochains pas.</p><button id="anchor">Poser une balise</button><button id="recall">Revenir à la balise</button><button id="sense">Vision · deux pas</button><p>Le retour et la vision annulent l’étoile parfaite. La balise disparaît en quittant le niveau.</p><button id="leave">Retour</button></dialog><dialog id="journal"><h2>Carnet céleste</h2><canvas id="chart" width="640" height="124" style="position:static;background:none"></canvas><div id="stats"></div>
+<dialog id="look"><h2>Esprit des bois</h2><label>CAPUCHE</label><div id="colors"></div><label>CAPE</label><div id="cape"></div><div id="hats"></div><label>AILES</label><div id="wings"></div><label>DÉCOR</label><div id="skies"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><div id="dockBar"><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="redo" aria-label="Rétablir"><svg viewBox="0 0 24 24"><path d="M15 5l6 6-6 6 M21 11H11Q4 11 4 19"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></button></div></footer>
+<dialog id="journal"><h2>Carnet céleste</h2><canvas id="chart" width="640" height="124" style="position:static;background:none"></canvas><div id="stats"></div>
 <div><button id="today"></button><button id="surprise">Au hasard</button></div>
 <p id="record"></p><h3>Compagnon</h3><div id="pets"></div><p id="reward"></p>
 <h3>Préférences</h3><div><button id="sounds"></button><button id="speed"></button><button id="auto"></button></div>
@@ -631,8 +631,8 @@ function storeRun(){
  if(training)return
  try{
   const k='oreeV1_run_'+order[n]
-  if(win||path.length===1&&!mistakes&&!hints&&!checkpoint&&!redoSteps.length)localStorage.removeItem(k)
-  else localStorage.setItem(k,JSON.stringify({p:path.map(i=>cells.indexOf(i)),a:checkpoint?.map(i=>cells.indexOf(i)),r:redoSteps.map(i=>cells.indexOf(i)),mistakes,hints}))
+  if(win||path.length===1&&!mistakes&&!hints&&!redoSteps.length)localStorage.removeItem(k)
+  else localStorage.setItem(k,JSON.stringify({p:path.map(i=>cells.indexOf(i)),r:redoSteps.map(i=>cells.indexOf(i)),mistakes,hints}))
  }catch{}
 }
 function restoreRun(){
@@ -648,12 +648,12 @@ function restoreRun(){
    }
    return p
   }
-  let restored=read(data.p),anchor=data.a?read(data.a):null
-  path=restored;checkpoint=anchor;mistakes=data.mistakes;hints=data.hints;redoSteps=(data.r||[]).map(k=>cells[k]).filter(Boolean)
+  let restored=read(data.p)
+  path=restored;mistakes=data.mistakes;hints=data.hints;redoSteps=(data.r||[]).map(k=>cells[k]).filter(Boolean)
   for(let i of cells)if(i.raft&&path.includes(i))i.deck.position.set(i.x+2,0,i.z+2)
  }catch{}
 }
-function start(reset=false){redoSteps=[];checkpoint=null;beacon.visible=false;clearVision();route=[];mistakes=0;hints=0;
+function start(reset=false){redoSteps=[];route=[];mistakes=0;hints=0;
  touch=null;
  board.traverse(o=>{if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(training?'RRRD':maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
@@ -807,7 +807,7 @@ function how(){
  if(path.length===cells.length-2)return 'Encore une dalle avant le cristal.'
  return n===0?'Touche une dalle au contour vert. Finis sur le cristal.':'Encore '+(cells.length-path.length-1)+' dalles avant le cristal.'
 }
-function update(){clearVision();storeRun()
+function update(){storeRun()
  $('redo').disabled=win||!redoSteps.length
  mark.visible=false;$('bar').style.width=100*path.length/cells.length+'%'
  let opts=choices(path)
@@ -971,9 +971,9 @@ function frame(now){
  companion.rotation.y=t*.85
  lantern.visible=!dressing;lantern.position.copy(hero.position);lantern.position.y+=.57
  lantern.intensity=.23+.17*air+.02*Math.sin(t*2.15)
- beacon.visible=!!checkpoint&&!dressing&&p!==checkpoint.at(-1)
- if(beacon.visible){let b=checkpoint.at(-1);beacon.position.set(b.x,afloat(b).lift+.05,b.z);beacon.scale.setScalar(1.34+.1*Math.sin(t*3))}
- for(let o of vision){o.position.y=o.userData.tile.lift+.065;o.material.opacity=.7+.2*Math.sin(t*4)}
+
+
+
  motes.forEach((o,j)=>{
   let x=(j%2?1:-1)*(.51+.42*((j*13)%17)/17)+.038*Math.sin(t*.41+j*7),y=.69*Math.sin(j*23)+.045*Math.sin(j+t*.35)
   o.position.set(x,y,.16).unproject(C);o.scale.setScalar((C.top-C.bottom)*(.009+.005*(j%3)))
@@ -1182,36 +1182,6 @@ $('sounds').onclick=()=>{prefs.sound=!prefs.sound;unlockAudio();chime(end);saveB
 $('speed').onclick=()=>{prefs.speed=(prefs.speed+1)%3;saveBook();journal()}
 $('auto').onclick=()=>{prefs.auto=!prefs.auto;saveBook();journal()}
 const lantern=new T.PointLight(0x9be8ff,.32,1.76);s.add(lantern)
-let checkpoint=null
-const beacon=mesh(s,ring,0xffcb76,0,0,0,true);beacon.rotation.x=-Math.PI/2
-const vision=[]
-function clearVision(){for(let o of vision){board.remove(o);o.material.dispose()}vision.length=0}
-$('ability').onclick=()=>{
- if(win||riding())return
- route=[];touch=null
- $('anchor').textContent=checkpoint?'Déplacer la balise':'Poser une balise'
- $('recall').disabled=!checkpoint
- $('powers').showModal()
-}
-$('leave').onclick=()=>$('powers').close()
-$('anchor').onclick=()=>{checkpoint=path.slice();storeRun();$('powers').close();$('msg').textContent='Balise posée · tu peux revenir ici.'}
-$('recall').onclick=()=>{
- if(!checkpoint)return
- $('powers').close();mistakes++;let old=path.at(-1);redoSteps=[];path=checkpoint.slice()
- for(let i of cells)if(i.raft){let d=path.includes(i)?2:0;i.deck.position.set(i.x+d,0,i.z+d)}
- flight=null;launch(old,true);update()
-}
-$('sense').onclick=()=>{
- $('powers').close();clearVision();mark.visible=false
- let opts=choices(path),second=new Set()
- for(let i of opts)for(let j of choices(advance(path,i)))second.add(j)
- for(let i of new Set([...opts,...second])){
-  let first=opts.includes(i),o=mesh(board,ring,first?0x73ffe5:0xb69bff,i.x,.065,i.z,true)
-  o.rotation.x=-Math.PI/2;o.scale.setScalar(first?1.32:1.04);o.material.transparent=true;o.userData.tile=i;vision.push(o)
- }
- if(opts.length){hints++;storeRun()}
- $('msg').textContent=opts.length?'Menthe · premier pas   /   Lilas · deuxième pas':'Impasse · reviens en arrière.'
-}
 prefs.wings??=0
 const feathers=[-1,1].map(d=>{
  let joint=new T.Group();joint.position.set(d*.116,.385,-.082);rig.add(joint);joint.userData.side=d
@@ -1266,7 +1236,7 @@ function practice(i){
  else step(i)
 }
 function beginLesson(replay){
- training={stage:0,level:n,steps:replay?path.map(i=>cells.indexOf(i)):[],anchor:replay&&checkpoint?checkpoint.map(i=>cells.indexOf(i)):null,errors:mistakes,help:hints}
+ training={stage:0,level:n,steps:replay?path.map(i=>cells.indexOf(i)):[],errors:mistakes,help:hints}
  document.body.classList.add('teaching');n=0;start()
 }
 function finishLesson(){
@@ -1274,7 +1244,7 @@ function finishLesson(){
  let state=training;training=null;document.body.classList.remove('teaching','rewind')
  prefs.introDone=true;saveBook();n=state.level;start()
  if(state.steps.length){
-  path=state.steps.map(k=>cells[k]);checkpoint=state.anchor?.map(k=>cells[k])||null
+  path=state.steps.map(k=>cells[k]);
   mistakes=state.errors;hints=state.help
   for(let i of cells)if(i.raft&&path.includes(i))i.deck.position.set(i.x+2,0,i.z+2)
   update()
