@@ -54,14 +54,23 @@ dialog>button{padding:0 24px;background:#ffffff0a}
 #look #wings .active{background:#ace8e0}
 footer button{margin:0 3px}
 @media(max-height:540px){footer button{margin:auto}}
-</style><body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v1a7 6 0 0 1-14 0z M10 10v2 M14 10v2 M7 16l-2 4h14l-2-4"/></svg></button></nav></header>
+#rulesBtn{height:30px;font:12px system-ui;letter-spacing:0;text-indent:0;color:#c6e5f4;border:1px solid #a6d9ff22;background:#0b1524aa;padding:0 12px;border-radius:20px;position:relative;z-index:2}
+#progress{margin-bottom:7px}
+#rules{background:linear-gradient(145deg,#192538,#0a101d);touch-action:pan-y;overflow:auto}
+#rules article{display:flex;align-items:center;text-align:left;gap:14px;padding:12px 0;border-top:1px solid #ffffff12;font:13px/1.45 system-ui;color:#bcd0df}
+#rules strong{display:block;color:#f1f8ff;font-weight:550;margin-bottom:3px}
+#rules article svg{flex:none;width:40px;height:40px;padding:7px;box-sizing:border-box;border-radius:11px;background:#ffffff09;stroke-width:1.6;fill:none;stroke:currentColor}
+#rules button{margin:8px 3px;padding:0 14px}
+#msg{padding:0 10px;text-shadow:0 1px 6px #000}
+@media(max-height:540px){#rulesBtn{font-size:10px;padding:0 6px}}
+</style><body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v1a7 6 0 0 1-14 0z M10 10v2 M14 10v2 M7 16l-2 4h14l-2-4"/></svg></button></nav><button id="rulesBtn">Règles</button></header><dialog id="rules"><h2 id="lesson"></h2><p>Éclaire chaque dalle une seule fois. Termine sur le cristal doré.</p><div id="examples"></div><button id="guideMode"></button><button id="resume">Jouer</button></dialog>
 <dialog id="menu"><h2>Chapitres</h2><p id="count"></p><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
 <dialog id="look"><h2>Voyageur</h2><label>CAPUCHE</label><div id="colors"></div><label>CAPE</label><div id="cape"></div><div id="hats"></div><label>AILES</label><div id="wings"></div><label>DÉCOR</label><div id="skies"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button><button id="ability" aria-label="Pouvoirs" title="Pouvoirs"><svg viewBox="0 0 24 24"><path d="M12 19Q2 17 2 5Q10 6 12 14Q14 6 22 5Q22 17 12 19ZM6 12L12 19L18 12"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></button></footer>
 <dialog id="powers"><h2>Pouvoirs du Voyageur</h2><p>Enregistre un embranchement ou observe les prochains pas.</p><button id="anchor">Poser une balise</button><button id="recall">Revenir à la balise</button><button id="sense">Vision · deux pas</button><p>Le retour et la vision annulent l’étoile parfaite. La balise disparaît en quittant le niveau.</p><button id="leave">Retour</button></dialog><dialog id="journal"><h2>Carnet céleste</h2><canvas id="chart" width="640" height="124" style="position:static;background:none"></canvas><div id="stats"></div>
 <div><button id="today"></button><button id="surprise">Au hasard</button></div>
 <p id="record"></p><h3>Compagnon</h3><div id="pets"></div><p id="reward"></p>
 <h3>Préférences</h3><div><button id="sounds"></button><button id="speed"></button><button id="auto"></button></div>
-<h3>Guide des dalles</h3><p id="manual">Touche une dalle ou trace ton chemin. Allume tout avant de rejoindre le cristal.<br>Clé → cadenas de même forme. Suis les flèches et les chiffres dans l’ordre.<br>Anneaux → portail. Plaque turquoise → traversée une fois l’île éclairée.<br>Double trait bleu → avance tout droit.<br>Angle rose → tourne à 90°.<br>Losange + → alterne soleil et lune. Seul l’astre allumé est accessible.<br>Chevrons turquoise → touche la dalle en face pour déployer les ailes.</p><button id="closeBook">Retour</button></dialog>
+<h3>Guide des dalles</h3><p id="manual">Touche une dalle ou trace ton chemin. Allume tout avant de rejoindre le cristal.<br>Clé → cadenas de même forme. Suis les flèches et les chiffres dans l’ordre.<br>Anneaux → portail. Plaque turquoise → traversée une fois l’île éclairée.<br>Double trait bleu → avance tout droit.<br>Angle rose → tourne à 90°.<br>Losange + → alterne soleil et lune. Seul l’astre allumé est accessible.<br>Chevrons turquoise → touche la dalle en face pour déployer les ailes.<br>Anneaux roses → enchaîne les deux.<br>Cercle orange → entre quand il affiche 1.</p><button id="closeBook">Retour</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="msg.textContent='Connexion requise · recharge la page'"></script>
 <script>
 const badge=new Image()
@@ -73,14 +82,16 @@ badge.onload=()=>{
 badge.src=document.querySelector('link[rel=icon]').href
 const maps=['RRDL','RRDLLD','RRDLLDRR','DRURRDDLLL','RRRDDLLULDDRRR','DDDRRUULURRDDDR','RRRDLDDLLUR','DDDRRRULUURRDD','RRRRDDDLUULLDDLU','DDDDRRUULURURRDDDD','RRRRDLLLDDRURDRDLLLL','DDDDRRRRUUUULDDDLUULDD']
 maps.push(...["RURDDDRUUUULULDLDLDLLDD","DRUULULULDLDRDDDRDRURRDR","RDDLULULUUURRRRRDLLLLDRRR","LLUULURRDRRRDDDLDDLLLULURR","LLDDLUUUUURDDRUURRDRURDDLDR","RRUUULLDLULLDRDDRDRDLDRRRRUU","RDRUUULDLLULURRRRRDDDDDLLLULD","RDLDLDLLURULURRUULDLUURRRRDLDR","RRDDLLULDLLDRRRRRRUUUUUULLDLDRR","URDDRDLDLULLLURRULLURRURURDRDDRD","UULULLDRDRDLDLDDRURURDRUUUUURDRDD","UULLULDDDRURDDLLDDRRRURRDRUUULUURU"])
-const chapters=['Éveil','Marée','Écho','Aurore','Faille','Orbite','Dérive','Archipel','Mirage','Zénith','Givre','Virage','Éclipse','Infini','Envol','Solstice','Odysée']
-const themes=['Premiers pas','Clés et portes','Sens unique','Doubles clés','Portails','Runes ordonnées','Plaques mobiles','Trois îles','Îles jumelles','Constellations','Lignes droites','Angles droits','Soleil et lune','Fusion','Sauts ailés','Astres et sauts','Les deux failles']
+const chapters=['Éveil','Marée','Écho','Aurore','Faille','Orbite','Dérive','Archipel','Mirage','Zénith','Givre','Virage','Éclipse','Infini','Envol','Solstice','Odyssée','Duo','Cadence']
+const themes=['Premiers pas','Clés et portes','Sens unique','Doubles clés','Portails','Runes ordonnées','Plaques mobiles','Trois îles','Îles jumelles','Constellations','Lignes droites','Angles droits','Soleil et lune','Fusion','Sauts ailés','Astres et sauts','Les deux failles','Dalles jumelles','Compte à rebours']
 maps.push('RRRDDDLLLUURRD','DDDDRRRUUULLDR','RRRRDDDDLLLURRULLL','DDDRRRRUUULLLDDRR','RRRRRDDDLLLLURRRULL','DDDDRRRRUUUULLLDDRRUL','RRRDDDLLLUURD','DDDDRRRRUUULLLDDRR','RRRRDDDDLLLLUURRRDL','DDDDDRRRRUUUULLLDDDRRU','RRRRRDDDDDLLLLLUUUURRRRDD','DDDDDRRRRRUUUUULLLLDDDDRRRUUULLDDR')
 const islands=['RD','DR','RRD','DRR','RRDLLDRR','DDRUURDD','RRRDLLLDRRR','DDDRUUURDDD','RRRRDLLLLDRRRR','DDDDRUUUURDDDD']
 for(let combo of [[0,1],[2,3],[4,2],[5,4],[6,5],[6,7],[0,2,4],[2,4,3],[4,3,5],[4,5,4],[6,4,7],[7,6,6]])maps.push(combo.map(i=>islands[i]).join('|'))
 for(let ids of [[8,4],[5,9],[8,7],[6,9],[9,8],[8,8],[4,7,5],[6,5,7],[8,4,9],[7,9,8],[8,8,7],[9,8,9]])maps.push(ids.map(i=>islands[i]).join('|'))
 maps.push(...["ULLLDDDRUURDRDL","DDDRUUURRDLDDRU","RRRRUUULLLLDDRURDRU","DDLDRDLLUULDDLUUURRRULLL","DLUUULDLULDDRRDLLDRRRRRUUULUR","UURDDDRRRUULDLUURRRDDDDLLLLLU","UUULLLDDRURDDLL","RRDLLLUURRRULLL","RRDLLDDRURDRRUUULDD","RRRULLLLDDRRRDLLLDRRRRUU","LDRRUUUULLLLLDRRRRDLLDDLUULDD","LULDLULDDRDLDRRUURDDRRULURUUL","UURRRDLLDRRDLLL","UUULLLDRRDDLULD","RUURRDLDRDLLLLUUURD","DDRRULUULURRDRURDDDDLUUL","LDRDLLLLLUUUURRRRRDLLLLDDRRUL","LURUUULDDLLDRDLLLURULUURRRDLL","ULDLUUURDRURDDD","LLLDRDLDRRRUULD","DRRRRULLLURRRULLLLD","LLURRRDRUULLURRULLLLDDRU","UUUURRRRRDLLLLDRRRRDLLLLDRRRR","DLUUUURRRRRDDDLLURULLLDRDDRRR"])
 maps.push(...["ULLLDDRURDR","URDRRULULLURRRD","ULDLULDLUURRRR","LLLLURULURRRRDLLDRR","LLURRULLLDDLLUURD","RULLDDRRRURDRUUULDLULLL","LLURRULLURRRDDD","ULDDDDRRRULLURRUULD","URDRRRUUULLLLDRRDRU","DDLUULDDLDRRRDLLLLUUUURD","UULDDDRRRRRULURULLLDDRU","LURRRURDDLLDRRDLLLULDLUUUURRR","DLULDDDDRRRULLURRUU","RDLLLURULUUURRRDDDLUULD","LLLLURRRRULURULLDDLUULDD","LDDDDLUUUUURRRRDLDLDRDLDRRUUU","RRRULLLURRRRRDDDDLLLLLURRRRUU","LLDLULDDRRRURDRUUULLLLLURRRRRULLLLL"])
+maps.push('RRDLLDRR','DDRUURDDDLL','RRRDLLLDRRRDLLL','DDDRUUURDDDRUUURDDD','RRRRDLLLLDRRRRDLLLLDRRRR','DDDDRUUUURDDDDRUUUURDDDDRUUUU',
+'DRURDRURD','RRRRDLLLLDRRRR','DDDRUUURDDDRUUUR','RRRRDLLLLDRRRRDLLLLD','DDDDRUUUURDDDDRUUUURDDDD','RRRRRDLLLLLDRRRRRDLLLLLDRRRRR')
 const original=[...maps]
 const order=maps.map((_,i)=>i).sort((a,b)=>Math.floor(a/6)-Math.floor(b/6)||maps[a].length-maps[b].length)
 maps.splice(0,maps.length,...order.map(i=>original[i]))
@@ -88,6 +99,9 @@ const leap=(a,b)=>a.across?.includes(b)
 const near=(a,b)=>leap(a,b)||Math.abs(a.x-b.x)+Math.abs(a.z-b.z)==1
 let cells,end,path,n=0,win=0,done=false,tip,move=-1000,from
 function build(m){
+ // Preserve saved level IDs while introducing each rule on a smaller board.
+ const lessons={6:'RRDLDRR',7:'DDRUURDDRD',12:'RRRDLLLDRR',13:'DDDRUUURDDDR',14:'RRRRDLLLLDRRRRDLL',15:'DDDDRUUUURDDDDRUUUU',18:'RRRDLLLDRRRD',19:'DDDDRUUUURDDDDRU',20:'RRRRDLLLLDRRRRDLLLLD',21:'DDDDRUUUURDDDDRUUUURDDDD',24:'RRDLLDRR',30:'RRRDLLLDRRR',60:'RRRDLLLDRR',66:'DRURDRURD',72:'RRRDLLLDRRR'}
+ m=lessons[n]||m
  let x=0,z=0;cells=[{x,z}]
  for(let k of m){
  if(k==='|'){
@@ -100,6 +114,25 @@ function build(m){
 }
 function special(){
  let chapter=Math.floor(n/6),stage=n%6
+ if(chapter>=17){
+  const pair=k=>{cells[k].twin=cells[k+1];cells[k+1].twin=cells[k]}
+  if(chapter===17){
+   pair(2)
+   if(stage>=1)pair(Math.floor(cells.length*.56))
+   if(stage>=2){cells[1].key=1;cells.at(-3).gate=1}
+   if(stage>=3)pair(6)
+   if(stage>=4){cells[5].rune=1;cells.at(-5).rune=2}
+   if(stage===5)pair(11)
+  }else{
+   cells[Math.floor(cells.length*.4)].beat=Math.floor(cells.length*.4)
+   if(stage>=1)cells[Math.floor(cells.length*.75)].beat=Math.floor(cells.length*.75)
+   if(stage>=2)pair(2)
+   if(stage>=3){cells[1].key=1;cells.at(-2).gate=1}
+   if(stage>=4)pair(6)
+   if(stage===5){cells[5].rune=1;cells.at(-4).rune=2}
+  }
+  return
+ }
  if(chapter>=14){
   for(let axis of chapter===16?['x','z']:[chapter===15?'z':'x']){
    let vals=cells.map(i=>i[axis]),mid=Math.floor((Math.min(...vals)+Math.max(...vals))/2)
@@ -118,19 +151,19 @@ function special(){
   let middle=cells.slice(1,-1)
   function pick(list,num,fn){for(let j=0;j<Math.min(num,list.length);j++)fn(list[Math.floor((j+.5)*list.length/Math.min(num,list.length))],j)}
   if(chapter>=12){
-   let times=[.16,.52,.79].slice(0,stage<2?2:3)
+   let times=[.16,.52,.79].slice(0,stage===0?1:stage<3?2:3)
    times.forEach((v,j)=>{let k=Math.floor(v*middle.length);middle[k].flip=true;middle[k+2].phase=j%2?1:2})
   }
   for(let straight of [true,false]){
    if(chapter===15||chapter===12||chapter===10&&!straight||chapter===11&&straight)continue
    let pool=middle.filter((i,j)=>!i.flip&&!i.phase&&((cells[j].x===cells[j+2].x||cells[j].z===cells[j+2].z)===straight))
-   pick(pool,chapter>=13?2+Math.floor(stage/3):2+stage,i=>i.bend=straight?1:2)
+   pick(pool,chapter>=13?2+Math.floor(stage/3):1+stage,i=>i.bend=straight?1:2)
   }
-  if(stage>=2||chapter===13)pick(middle.filter(i=>!i.flip&&!i.phase&&!i.bend),stage>=4?4:2,(i,j)=>i.rune=j+1)
+  if(stage>=3||chapter===13&&stage>=2)pick(middle.filter(i=>!i.flip&&!i.phase&&!i.bend),stage>=4?4:2,(i,j)=>i.rune=j+1)
   return
  }
  if(chapter===0)return
- if(chapter===4||chapter===5){
+ if(chapter===4||chapter===5&&stage>=2){
  let k=Math.floor(cells.length*(.36+.035*stage))
  while(near(cells[k],end)&&k>2)k--
  cells=[...cells.slice(0,k+1),...cells.slice(k+1).reverse()]
@@ -140,20 +173,20 @@ function special(){
  function take(f){
  let pool=free();return pool[Math.floor((pool.length-1)*f)]
  }
- let pairs=[0,1,1,2,stage>=1?1:0,stage>=1?1:0,stage>=1?1:0,stage>=4?2:1,2,2][chapter]
+ let pairs=[0,1,stage>=2?1:0,2,stage>=2?1:0,stage>=3?1:0,stage>=2?1:0,stage>=4?2:1,stage>=2?2:1,2][chapter]
  for(let j=1;j<=pairs;j++){take(j==1?.18:.38).key=j;take(j==1?.74:.93).gate=j}
- let arrows=[0,0,1+Math.floor(stage/2),1+Math.floor(stage/2),Math.floor(stage/2),Math.floor(stage/2),Math.floor(stage/2),1+Math.floor(stage/2),2+Math.floor(stage/2),3+Math.floor(stage/2)][chapter]
+ let arrows=[0,0,1+Math.floor(stage/2),Math.floor(stage/2),Math.floor(stage/2),Math.floor(stage/2),Math.floor(stage/2),1+Math.floor(stage/2),2+Math.floor(stage/2),3+Math.floor(stage/2)][chapter]
  for(let j=0;j<arrows;j++){
  let pool=free().filter(i=>!cells[cells.indexOf(i)+1]?.raft)
  let i=pool[Math.floor(pool.length*(j+1)/(arrows+1))]
  if(i)i.arrow=cells[cells.indexOf(i)+1]
  }
- let count=chapter==5?2+Math.floor(stage/2):chapter==6&&stage>=4?2:chapter>=8?3+Math.floor(stage/2):chapter==7?2+Math.floor(stage/2):0
+ let count=chapter==5?2+Math.floor(stage/2):chapter==6&&stage>=4?2:chapter>=8?2+Math.floor(stage/2):chapter==7&&stage>=2?1+Math.floor(stage/2):0
  let pool=free()
  for(let j=0;j<count;j++)pool[Math.floor((j+.5)*pool.length/count)].rune=j+1
 }
 function phaseOf(p){return 1+p.filter(i=>i.flip).length%2}
-function choices(p){let a=p.at(-1),b=p.at(-2),phase=phaseOf(p);return cells.filter(i=>(!i.phase||i.phase===phase)&&(!a.bend||((b.x===i.x||b.z===i.z)===(a.bend===1)))&&(!i.raft||p.length===cells.indexOf(i))&&!i.exit&&(!i.portal||!p.includes(i.portal))&&(!i.rune||i.rune===1+p.filter(j=>j.rune).length)&&(!i.gate||p.some(j=>j.key===i.gate))&&(!p.at(-1).arrow||p.at(-1).arrow==i)&&near(i,p.at(-1))&&!p.includes(i)&&(i!=end||p.length==cells.length-1))}
+function choices(p){let a=p.at(-1),b=p.at(-2),phase=phaseOf(p);let due=cells.find(i=>i.beat===p.length&&!p.includes(i));return cells.filter(i=>(!due||due===i)&&(!i.beat||i.beat===p.length)&&(!a.twin||p.includes(a.twin)||a.twin===i)&&(!i.phase||i.phase===phase)&&(!a.bend||((b.x===i.x||b.z===i.z)===(a.bend===1)))&&(!i.raft||p.length===cells.indexOf(i))&&!i.exit&&(!i.portal||!p.includes(i.portal))&&(!i.rune||i.rune===1+p.filter(j=>j.rune).length)&&(!i.gate||p.some(j=>j.key===i.gate))&&(!p.at(-1).arrow||p.at(-1).arrow==i)&&near(i,p.at(-1))&&!p.includes(i)&&(i!=end||p.length==cells.length-1))}
 function advance(p,i){return i.portal?[...p,i,i.portal]:[...p,i]}
 function solve(p){if(p.every((i,k)=>i===cells[k]))return true;let left=cells.filter(i=>!p.includes(i));if(left.some(i=>i!=end&&left.filter(j=>near(i,j)||i.portal===j||j.portal===i).length+Number(near(i,p.at(-1)))<2))return false;return p.at(-1)==end||choices(p).some(i=>solve(advance(p,i)))}
 const T=THREE,R=new T.WebGLRenderer({alpha:true,antialias:true}),s=new T.Scene,C=new T.OrthographicCamera(-4,4,4,-4,.1,100),board=new T.Group(),hero=new T.Group(),ray=new T.Raycaster()
@@ -388,6 +421,10 @@ function floatTiles(t,p){
  if(i.line)i.line.material.opacity=(i.active?.56:.25)+Math.max(0,press)*.48
  if(i.chev)i.chev.visible=!i.active
  if(i.across&&i.line){i.line.material.color.setHex(i.across.includes(p)?0x72ffe6:palette.ice);if(i.across.includes(p))i.line.material.opacity=.8}
+ if(i.line&&prefs.guided!==false){
+  i.line.material.color.setHex(i.possible?0x94ffe0:palette.ice)
+  if(i.possible)i.line.material.opacity=.88+.11*Math.sin(t*3)
+ }
  if(i.secret&&!i.active){i.secret.rotation.y=t*1.6;i.secret.position.y=.19+.04*Math.sin(2*t)}
  if(i.spin)i.spin.rotation.y=(i.exit?-1:1)*t*.38
  if(i.key)i.token.position.y=.26+.018*Math.sin(t*1.8)
@@ -409,7 +446,7 @@ function start(){checkpoint=null;beacon.visible=false;clearVision();route=[];mis
  touch=null;
  board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
- let secretTile=cells.filter(i=>i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip)
+ let secretTile=cells.filter(i=>i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip&&!i.twin&&!i.beat)
  let relic=secretTile[(n*17+3)%secretTile.length]
  for(let i of cells){
  const first=board.children.length
@@ -437,7 +474,18 @@ function start(){checkpoint=null;beacon.visible=false;clearVision();route=[];mis
  let iris=mesh(i.spin,ring,hue,0,.002,0,true);iris.rotation.x=Math.PI/2;iris.scale.setScalar(i.exit?.45:.74)
  glow(i.spin,hue,.73).material.opacity=.24
  }
- if(i.rune){
+ if(i.twin){
+ let dx=i.twin.x-i.x,dz=i.twin.z-i.z
+ i.links=new T.Group();board.add(i.links);i.links.position.set(i.x,.028,i.z);i.links.rotation.y=Math.atan2(dx,dz)
+ for(let k of [-1,1]){let loop=mesh(i.links,ring,0xfface3,0,0,k*.088,true);loop.rotation.x=-Math.PI/2;loop.scale.set(.44,.62,2)}
+ mesh(i.links,box,0xfface3,0,0,.346,true).scale.set(.045,.018,.213)
+}
+if(i.beat){
+ i.timer=mesh(board,ring,0xffbb75,i.x,.02,i.z,true);i.timer.rotation.x=-Math.PI/2;i.timer.scale.set(1.35,1.35,2)
+ i.digit=new T.Sprite(new T.SpriteMaterial({map:glyph(i.beat),transparent:true,depthWrite:false}))
+ board.add(i.digit);i.digit.scale.setScalar(.36);i.digit.position.set(i.x,.135,i.z)
+}
+if(i.rune){
  i.label=new T.Sprite(new T.SpriteMaterial({map:glyph(i.rune),transparent:true,depthWrite:false}))
  board.add(i.label);i.label.scale.setScalar(.43);i.label.position.set(i.x,.15,i.z)
  i.seal=mesh(board,hexGeo,palette.gold,i.x,.015,i.z,true);i.seal.rotation.set(-Math.PI/2,0,Math.PI/4)
@@ -505,21 +553,61 @@ board.add(i.float)
  try{localStorage.lueur=order[n]}catch{}
  fit();update()
 }
+const lessonsUI=[
+ ['beat','Compteur orange','Le nombre indique les pas restants, arrivée comprise. À 1, entre sur le cercle au prochain pas. Prends ton temps.','#ffbd85','M12 2a10 10 0 1 0 .01 0M9 10a3 3 0 1 1 5 2l-5 5h6'],
+ ['twin','Anneaux roses','Entre sur un anneau, puis passe immédiatement sur son jumeau. Le trait indique la direction.','#fface3','M10 7a5 5 0 1 0 0 10h4M14 7h-3M14 17a5 5 0 1 0 0-10M8 12h8'],
+ ['across','Saut ailé','Depuis un chevron, touche la dalle en face pour franchir le vide. Le saut est facultatif.','#83f9ec','M3 8l4 4-4 4M21 8l-4 4 4 4M8 12h8'],
+ ['flip','Soleil et lune','Le soleil est actif au départ. Chaque losange + inverse l’astre actif. Seules les dalles de l’astre allumé sont ouvertes.','#8bf6d9','M12 2L22 12 12 22 2 12ZM8 12h8M12 8v8'],
+ ['straight','Double trait','Traverse cette dalle tout droit, dans la direction de ton arrivée.','#91e5ff','M9 4v16M15 4v16'],
+ ['corner','Angle rose','En quittant cette dalle, tourne à gauche ou à droite. Le dessin ne fixe pas le côté.','#fab6df','M5 4v15h15'],
+ ['raft','Plaque mobile','Éclaire toute ton île, puis touche le losange turquoise. La plaque te transporte automatiquement.','#80e0d4','M12 4L20 12 12 20 4 12ZM2 2h20v20H2Z'],
+ ['rune','Chiffres dorés','Visite les hexagones dans l’ordre 1, 2, 3… Tu peux passer sur des dalles ordinaires entre deux chiffres.','#ffda99','M7 3h10l5 9-5 9H7l-5-9ZM10 10l3-2v8'],
+ ['portal','Portail bleu','Entre sur le grand anneau. Tu ressors sur le petit. Les deux dalles sont alors éclairées.','#9ae3ff','M5 6a9 9 0 0 1 15 2M19 18a9 9 0 0 1-15-2M12 8a4 4 0 1 0 .01 0'],
+ ['arrow','Flèche rose','Tu peux arriver de plusieurs côtés. Pour repartir, suis la flèche.','#ffacca','M12 20V4M5 11l7-7 7 7'],
+ ['key','Clés et verrous','Ramasse la clé avant de passer sur le cadenas de même couleur et de même forme.','#80e0d4','M12 3a4 4 0 1 0 .01 0M12 11v10M12 16h4M12 20h4']
+]
+function currentRules(){return lessonsUI.filter(([id])=>cells.some(i=>id==='straight'?i.bend===1:id==='corner'?i.bend===2:id==='portal'?i.portal&&!i.raft:i[id]))}
+function how(){
+ let a=path.at(-1),opts=choices(path),timer=cells.find(i=>i.beat&&!path.includes(i)),r=cells.find(i=>i.rune&&!path.includes(i))
+ if(!opts.length)return 'Impasse · utilise la flèche de retour.'
+ if(opts.includes(end))return 'Bravo, rejoins le cristal doré.'
+ if(a.twin&&!path.includes(a.twin))return 'Va maintenant sur l’autre anneau rose.'
+ if(timer&&timer.beat===path.length)return 'Entre sur le cercle orange maintenant.'
+ if(a.arrow)return 'Repars dans le sens de la flèche rose.'
+ if(a.bend)return a.bend===1?'Continue tout droit, sans tourner.':'Tourne à gauche ou à droite.'
+ if(opts.some(i=>i.raft))return 'Île éclairée · monte sur la plaque turquoise.'
+ if(timer)return 'Rejoins le cercle dans '+(timer.beat-path.length+1)+' pas, arrivée comprise.'
+ if(opts.some(i=>leap(a,i)))return 'Touche la rive en face pour sauter.'
+ if(cells.some(i=>i.flip))return (phaseOf(path)===1?'Soleil actif':'Lune active')+' · le losange + inverse les astres.'
+ if(cells.some(i=>i.twin&&!path.includes(i)))return 'Traverse les deux anneaux roses à la suite.'
+ if(r)return 'Vise le '+r.rune+' · tu peux faire des détours.'
+ if(cells.some(i=>i.arrow&&!path.includes(i)))return 'Sur une flèche, repars dans son sens.'
+ if(cells.some(i=>i.key&&!path.includes(i)))return 'Prends la clé avant le cadenas assorti.'
+ if(cells.some(i=>i.raft&&!path.includes(i)))return 'Éclaire toute l’île avant de traverser.'
+ if(cells.some(i=>i.portal&&!path.includes(i)))return 'Le grand anneau mène au petit.'
+ if(cells.some(i=>i.bend&&!path.includes(i)))return n<66?'Double trait · traverse tout droit.':'Angle rose · tourne à 90°.'
+ if(path.length===cells.length-2)return 'Encore une dalle avant le cristal.'
+ return n===0?'Touche une dalle au contour vert. Finis sur le cristal.':'Encore '+(cells.length-path.length-1)+' dalles avant le cristal.'
+}
 function update(){clearVision();
  mark.visible=false;$('bar').style.width=100*path.length/cells.length+'%'
  let opts=choices(path)
  for(let i of cells){
  i.active=path.includes(i);if(i.secret)i.secret.visible=!i.active
+ i.possible=opts.includes(i)
+ if(i.links)i.links.visible=!i.active
+ if(i.timer){i.timer.visible=i.digit.visible=!i.active;if(!i.active){let left=i.beat-path.length+1;i.digit.material.map=glyph(left);i.timer.material.color.setHex(left===1?0x92ffe4:0xffbb75)}}
  if(i.badge){i.badge.visible=!i.active;for(let part of i.badge.children){part.material.transparent=true;part.material.opacity=i.phase&&phaseOf(path)!==i.phase?.28:1}}
- i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf,0x679aac,0x967ea7,0x9d876f,0x729f95,0x6799ab,0xab858a,0x8292bf][Math.floor(n/6)]:palette.night)
+ i.top.material.color.setHex(i.active?[0x7196ad,0x67999b,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf,0x679aac,0x967ea7,0x9d876f,0x729f95,0x6799ab,0xab858a,0x8292bf,0x8679a8,0x987765][Math.floor(n/6)]:palette.night)
  i.top.material.emissive.setHex(path.includes(i)?0x0d1828:0);i.trim.material.color.setHex(path.includes(i)?palette.ice:0x33465a)
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.48}
  if(i.phase&&!i.active)i.trim.material.color.setHex(phaseOf(path)===i.phase?(i.phase===1?0xffcc88:0xb7baff):0x1b2435)
  if(i.raft)i.trim.material.color.setHex(palette.aqua)
- if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.secret&&!i.badge&&!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end
+ if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.twin&&!i.beat&&!i.secret&&!i.badge&&!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end
  }
  $('back').disabled=path.length<2||!!win
- $('msg').innerHTML=win?(mistakes+hints===0?'✦ Étoile parfaite · sans aide':n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):!opts.length?'Impasse · reviens d’un pas':path.at(-1).bend===1?'Continue tout droit.':path.at(-1).bend===2?'Tourne à angle droit.':n>=84&&opts.some(i=>leap(path.at(-1),i))?'Touche la rive en face pour sauter.':n>=84&&n<90?'Les chevrons turquoise relient les îles.':n>=72?(phaseOf(path)===1?'Soleil actif':'Lune active')+' · le losange inverse les astres':n>=66?'Angle rose · tourne à 90°':n>=60?'Double trait bleu · continue tout droit':n==0?'Touche une dalle éloignée. Finis sur le cristal.':path.at(-1).arrow?'Suis la flèche rose.':opts.some(i=>i.raft)?'Monte sur la plaque turquoise.':cells.some(i=>i.rune&&!path.includes(i))?'Runes dans l’ordre · vise le '+(1+path.filter(i=>i.rune).length):n>=36&&path.length===1?'Traverse le vide sur les plaques turquoise.':n>=24&&n<36&&!path.some(i=>i.portal)?'Les anneaux bleus te téléportent.':cells.some(i=>i.key&&!path.includes(i))?'Chaque clé ouvre la porte de sa couleur.':''
+ $('msg').innerHTML=win?(mistakes+hints===0?'✦ Étoile parfaite · sans aide':n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):prefs.guided===false?'':how()
+ $('rulesBtn').textContent='Règles · '+path.length+'/'+cells.length
 }
 let route=[],nextHop=0
 function travel(target){
@@ -535,7 +623,7 @@ function travel(target){
    if(!seen.has(id)){seen.add(id);queue.push([advance(p,i),moves])}
   }
  }
- $('msg').textContent=target===end?'Illumine les dalles avant le cristal.':target.raft?'Termine cette île avant de partir.':'Choisis une dalle intermédiaire.'
+ $('msg').textContent=target.beat?'Arrive sur ce cercle dans '+(target.beat-path.length+1)+' pas.':target.phase&&phaseOf(path)!==target.phase?'Passe sur le losange + pour changer d’astre.':target.gate&&!path.some(j=>j.key===target.gate)?'Cherche d’abord la clé assortie.':target.rune?'Commence par le chiffre '+(1+path.filter(j=>j.rune).length)+'.':target===end?'Illumine les dalles avant le cristal.':target.raft?'Termine cette île avant de partir.':'Choisis une dalle intermédiaire.'
 }
 function step(i){
  if(!i||win||riding())return
@@ -606,7 +694,7 @@ function frame(now){
  shadow.material.opacity=.91-.64*air
  sparkle(t,dressing)
  mark.scale.setScalar(1+.045*Math.sin(t*2))
- if(win&&!done&&!document.querySelector('dialog[open]')&&now-win>1900){if(n==maps.length-1){done=true;$('msg').innerHTML='Les dix-sept chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
+ if(win&&!done&&!document.querySelector('dialog[open]')&&now-win>1900){if(n==maps.length-1){done=true;$('msg').innerHTML='Les dix-neuf chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n++;start()}}
  if(dressing){
  let pos=new T.Vector3(innerHeight<=540?.38:0,innerHeight<=540?.15:.55,0).unproject(C),scale=(C.top-C.bottom)*.21
  hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.y-=scale*.46;hero.rotation.y=.78+.14*Math.sin(t*.65)
@@ -665,11 +753,11 @@ styleHero()
 $('edit').onclick=()=>{route=[];if(!win||done)$('look').showModal()}
 $('select').onclick=()=>{
  route=[];$('levels').replaceChildren()
- $('count').textContent=completed.length+' / 102 niveaux terminés'
+ $('count').textContent=completed.length+' / 114 niveaux terminés'
  maps.forEach((m,k)=>{
  if(k%6===0){
  let j=k/6,h=document.createElement('b')
- h.innerHTML='<span>'+themes[j]+'</span>'+['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII'][j]+' · '+chapters[j]
+ h.innerHTML='<span>'+themes[j]+'</span>'+['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX'][j]+' · '+chapters[j]
  $('levels').append(h)
  }
  let b=button('levels',String(k%6+1).padStart(2,'0'),()=>{n=k;$('menu').close();start()});b.ariaLabel=chapters[Math.floor(k/6)]+' '+(k%6+1);b.className=n==k?'active':completed.includes(order[k])?'solved':'';b.classList.toggle('perfect',prefs.stars.includes(k))})
@@ -710,7 +798,7 @@ function chime(i){
 }
 function journal(){
  let d=daily(),stars=prefs.stars.length
- $('stats').textContent=completed.length+' / 102 niveaux   ·   ✦ '+stars+'   ·   '+prefs.streak+' j de série'
+ $('stats').textContent=completed.length+' / 114 niveaux   ·   ✦ '+stars+'   ·   '+prefs.streak+' j de série'
  $('today').textContent=(prefs.day===dateKey()?'✓ ':'')+'Du jour · '+chapters[Math.floor(d/6)]+' '+(d%6+1)
  $('record').textContent='Gagne une étoile en terminant sans indice ni retour. Partie en cours · '+hints+' indice(s), '+mistakes+' retour(s).'
  $('reward').textContent=stars<1?'Une étoile débloque la luciole.':stars<5?'Planète à 5 étoiles':stars<12?'Nova à 12 étoiles':'Tous les compagnons sont disponibles.'
@@ -721,9 +809,9 @@ function journal(){
  $('pets').replaceChildren()
  ;['Solo','Luciole','Planète','Nova'].forEach((name,j)=>{let b=button('pets',name,()=>{prefs.pet=j;saveBook();petStyle();journal()});b.disabled=stars<[0,1,5,12][j];b.classList.toggle('selected',prefs.pet===j)})
  let c=$('chart').getContext('2d');c.clearRect(0,0,640,124);c.beginPath()
- for(let j=0;j<17;j++){let x=24+37*j,y=60+32*Math.sin(j*1.26);c.lineTo(x,y)}
+ for(let j=0;j<19;j++){let x=20+33*j,y=60+32*Math.sin(j*1.26);c.lineTo(x,y)}
  c.strokeStyle='#6489a055';c.lineWidth=2;c.stroke()
- for(let j=0;j<17;j++){let x=24+37*j,y=60+32*Math.sin(j*1.26);for(let k=0;k<6;k++){let a=k*Math.PI/3,i=j*6+k;c.fillStyle=prefs.stars.includes(i)?'#ffdc96':completed.includes(order[i])?'#83efdf':'#60758c';c.beginPath();c.arc(x+14*Math.cos(a),y+14*Math.sin(a),completed.includes(order[i])?5:3,0,7);c.fill()}}
+ for(let j=0;j<19;j++){let x=20+33*j,y=60+32*Math.sin(j*1.26);for(let k=0;k<6;k++){let a=k*Math.PI/3,i=j*6+k;c.fillStyle=prefs.stars.includes(i)?'#ffdc96':completed.includes(order[i])?'#83efdf':'#60758c';c.beginPath();c.arc(x+14*Math.cos(a),y+14*Math.sin(a),completed.includes(order[i])?5:3,0,7);c.fill()}}
 }
 $('book').onclick=()=>{route=[];journal();$('journal').showModal()}
 $('closeBook').onclick=()=>$('journal').close()
@@ -778,5 +866,17 @@ function wingColor(){
 }
 ;['Givre','Ambre','Iris','Repliées'].forEach((label,k)=>button('wings',label,()=>{prefs.wings=k;wingColor();saveBook()}))
 wingColor()
+function guideLabel(){$('guideMode').textContent=prefs.guided===false?'Activer le guide':'Masquer le guide'}
+$('guideMode').onclick=()=>{prefs.guided=prefs.guided===false;saveBook();guideLabel();update()}
+$('resume').onclick=()=>$('rules').close()
+$('rulesBtn').onclick=()=>{
+ route=[];touch=null
+ $('lesson').textContent=chapters[Math.floor(n/6)]+' · '+(n%6+1)
+ let rows=currentRules()
+ rows.push(['walk','Déplacement','Touche une dalle voisine ou plus loin pour avancer. Glisse pour tracer ton chemin. La flèche de retour annule un pas.','#94ffe0','M4 5h16v14H4ZM12 10a2 2 0 1 0 .01 0'])
+ if(prefs.guided!==false)rows.push(['guide','Contour vert','Tu peux aller ici au prochain pas. Ce repère ne garantit pas de réussir. Le bouton ? donne un indice.','#94ffe0','M3 3h18v18H3Z'])
+ $('examples').innerHTML=rows.map(([,title,desc,color,d])=>'<article><svg viewBox="0 0 24 24" style="color:'+color+'"><path d="'+d+'"/></svg><div><strong>'+title+'</strong>'+desc+'</div></article>').join('')
+ guideLabel();$('rules').showModal();$('rules').scrollTop=0
+}
 onresize=fit;start();scenery();requestAnimationFrame(frame)
 </script></body></html>
