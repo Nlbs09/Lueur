@@ -72,8 +72,8 @@ let tex=document.createElement('canvas');tex.width=tex.height=128
 let ctx=tex.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'white');g.addColorStop(.28,'#ffffff60');g.addColorStop(1,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
 let map=new T.CanvasTexture(tex)
 function glow(p,col,size){let o=new T.Sprite(new T.SpriteMaterial({map,color:col,transparent:true,opacity:.65,depthWrite:false,blending:T.AdditiveBlending}));p.add(o);o.scale.setScalar(size);return o}
-const jelly=new T.Group(),face=new T.Group(),splash=new T.Group()
-hero.add(jelly);jelly.add(face);s.add(splash)
+const jelly=new T.Group(),face=new T.Group()
+hero.add(jelly);jelly.add(face)
 const gelTime={value:0},gelBend={value:0}
 const skinMat=new T.MeshStandardMaterial({color:0xeaf6ff,roughness:.31})
 skinMat.onBeforeCompile=shader=>{
@@ -122,8 +122,7 @@ skinMat.onBeforeCompile=shader=>{
 const bodyGeo=new T.SphereGeometry(1,80,48),attr=bodyGeo.attributes.position,rest=attr.array.slice()
 const blob=new T.Mesh(bodyGeo,skinMat);jelly.add(blob)
 blob.frustumCulled=false
-function goo(parent){let o=new T.Mesh(ball,skinMat);parent.add(o);return o}
-let eyes=[],spills=[],drops=[]
+let eyes=[]
 for(let k of [-1,1]){
  let eye=new T.Group();face.add(eye);eyes.push(eye)
  eye.position.set(.119*k,.425,.328);eye.rotation.y=.35*k;eye.rotation.x=-.48
@@ -138,15 +137,8 @@ for(let k of [-1,1]){
 
 let halo=mesh(hero,ring,0xffe6bc,0,.845,0,true);halo.rotation.x=Math.PI/2;halo.scale.setScalar(.81)
 glow(jelly,0x7be6ff,1.08).position.y=.3
-for(let j=0;j<5;j++){
- let group=new T.Group();splash.add(group)
- group.rotation.y=[0,Math.PI/2,0,Math.PI,-Math.PI/2][j]
- spills.push({pool:goo(group),lip:goo(group),bead:goo(group),side:[-.12,.06,.145,.06,-.09][j]})
- drops.push(goo(splash))
-}
-// Ballistic travel and a damped, volume-preserving spring on contact.
-let flight=null, compression=0, speedY=0, sway=0, swaySpeed=0, lastTime=0, impact=-10, axisX=0,axisZ=0
-const gravity=88
+let flight=null, compression=0
+const gravity=56
 function launch(origin,portal=false){
  const now=performance.now()/1000
  const prev=flight
@@ -155,36 +147,15 @@ function launch(origin,portal=false){
  const pos=hero.position, dest=path.at(-1)
  let x=prev?pos.x:origin.x,z=prev?pos.z:origin.z,y=prev?Math.max(0,pos.y-.005):0
  let vy=gravity*duration/2-y/duration
- flight={x,z,y,vy,start:now,end:now+duration,duration,portal,landed:false,dx:dest.x-x,dz:dest.z-z}
- move=now*1000;impact=-10
-}
-function integrate(dt){
- while(dt>1e-7){
- let h=Math.min(1/240,dt)
- speedY+=(-1050*compression-22*speedY)*h
- compression+=h*speedY
- swaySpeed+=(-680*sway-20*swaySpeed)*h
- sway+=h*swaySpeed
- dt-=h
- }
+ flight={x,z,y,vy,start:now,end:now+duration,duration,portal,dx:dest.x-x,dz:dest.z-z}
+ move=now*1000;compression=0
 }
 function simulate(t,p){
- let dt=Math.min(.09,Math.max(0,t-lastTime));lastTime=t
  let a=flight
  if(!a){hero.position.set(p.x,.005,p.z);hero.scale.setScalar(.76);return 0}
  let u=Math.max(0,Math.min(a.duration,t-a.start)),r=u/a.duration
- if(!a.landed&&t>=a.end){
- let after=Math.min(t-a.end,dt)
- integrate(dt-after)
- a.landed=true;impact=a.end
- let v=a.portal?5.8:gravity*a.duration-a.vy
- speedY+=Math.min(24,v*3.48)
- let len=Math.hypot(a.dx,a.dz)||1
- axisX=a.dx/len;axisZ=a.dz/len
- swaySpeed+=a.portal?0:Math.min(5,len/a.duration*.68)
- dt=after
- }
- integrate(dt)
+ let phase=Math.max(0,Math.min(1,(t-a.end)/.14))
+ compression=.065*Math.sin(Math.PI*phase)**2
  let f=1-(1-r)**1.55
  let height=Math.max(0,a.y+a.vy*u-gravity*u*u/2)
  if(a.portal&&r<1){
@@ -198,19 +169,14 @@ const profile=Array.from({length:attr.count},(_,j)=>{
  let y=rest[3*j+1],ang=Math.atan2(rest[3*j+2],rest[3*j])
  return [Math.exp(-((y+.56)**2)*9),Math.cos(5*ang),Math.sin(5*ang),Math.sin(3*ang),Math.cos(3*ang)]
 })
-function wobble(t,age,air,dressing){
- let u=Math.max(0,age),land=age>=0&&u<.44
- let hit=dressing?0:Math.max(-.25,Math.min(.5,compression))
+function wobble(t,air,dressing){
+ let hit=dressing?0:compression
  let phase=.19*Math.sin(t*2.2),ca=Math.cos(phase),sa=Math.sin(phase),st=Math.sin(t),ct=Math.cos(t)
  gelTime.value=t;gelBend.value=hit+air*.6
- let stretch=1+.026*Math.sin(t*3.1)+air*.16-hit
+ let stretch=1+.012*Math.sin(t*3.1)+air*.035-hit
  let width=1/Math.sqrt(stretch)
  jelly.scale.set(width,stretch,width)
- jelly.updateMatrix()
- let angle=hero.rotation.y,bend=dressing?0:sway
- jelly.matrix.elements[4]=bend*(axisX*Math.cos(angle)-axisZ*Math.sin(angle))
- jelly.matrix.elements[6]=bend*(axisX*Math.sin(angle)+axisZ*Math.cos(angle))
- jelly.matrixAutoUpdate=false;jelly.matrixWorldNeedsUpdate=true
+
  for(let j=0;j<attr.count;j++){
  let x=rest[3*j],y=rest[3*j+1],z=rest[3*j+2]
  let data=profile[j],skirt=data[0]*(1-air)
@@ -235,21 +201,6 @@ function wobble(t,age,air,dressing){
  halo.position.y=.84+.037*Math.sin(t*2)+.56*(stretch-1)
  crown.position.y=.81+.56*(stretch-1)
  ears.forEach((o,j)=>{o.position.y=.625*stretch;o.rotation.z=(j?1:-1)*(-.22-.38*hit)})
- splash.visible=land&&!dressing
- if(!splash.visible)return
- splash.position.set(hero.position.x,0,hero.position.z)
- spills.forEach(({pool,lip,bead,side},j)=>{
- let v=Math.max(0,Math.min(1,(u-j*.004)/(.31+.024*j)))
- let flow=Math.pow(Math.sin(Math.PI*Math.pow(v,.45)),1.35)
- let reach=.247+.242*flow
- pool.position.set(side,.011,reach-.161);pool.scale.set(.091*flow,.048*flow,.198*flow)
- let drip=Math.max(0,(flow-.64)/.36),len=drip*[.18,.13,.08,.105,.09][j]
- lip.position.set(side,.026-len*.45,.468);lip.scale.set(.049*drip,.04*drip+len*.5,.045*drip)
- bead.position.set(side,.021-len,.475);bead.scale.setScalar(.041*drip)
- let drop=drops[j],a=j*2.4,h=Math.min(1,u/.22),r=.23+.18*Math.sin(Math.PI*h)
- drop.position.set(Math.sin(a)*r,.08+(.13+.04*j)*Math.sin(Math.PI*h),Math.cos(a)*r)
- drop.scale.setScalar(.011*Math.sin(Math.PI*h))
- })
 }
 let gem=mesh(s,new T.OctahedronGeometry(.2),0xffbf55);gem.scale.y=1.6;gem.material.emissive.setHex(0x783e10);glow(gem,0xffbd63,1.55)
 let shadow=mesh(s,new T.PlaneGeometry(2,2),0x020817,0,.006,0,true)
@@ -283,7 +234,7 @@ function glyph(v){
 function start(){
  touch=null;
  board.traverse(o=>{if(o.material)o.material.dispose()});board.clear()
- flight=null;compression=speedY=sway=swaySpeed=0;impact=-10;build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
+ flight=null;compression=0;build(maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  for(let i of cells){
  let h=1+.44*Math.sin(i.x*31+i.z*18)
  let base=mesh(board,column,0x151b29,i.x,-h/2-.115,i.z);base.scale.set(.9,h,.9)
@@ -387,8 +338,8 @@ function frame(now){
  let t=performance.now()/1000,p=path.at(-1),air=simulate(t,p)
  for(let i of cells)if(i.hoop)i.hoop.scale.setScalar(1+.12*Math.sin(t*4))
  shadow.position.set(hero.position.x,.008,hero.position.z)
- hero.rotation.y=.78+.10*Math.sin(t*1.6)+((flight?.dx||0)-(flight?.dz||0))*.29*air
- wobble(t,t-impact,dressing?0:air,dressing)
+ hero.rotation.y=.78+.10*Math.sin(t*1.6)+((flight?.dx||0)-(flight?.dz||0))*.12*air
+ wobble(t,dressing?0:air,dressing)
  shadow.scale.x=shadow.scale.y=.57-.15*air+.23*compression
  shadow.material.opacity=.91-.64*air
  light.position.copy(gem.position);light.visible=gem.visible;gem.rotation.y=t;gem.position.y=.54+.085*Math.sin(t*2)
