@@ -72,6 +72,14 @@ body.teaching.rewind #back{display:inline-flex;align-items:center;justify-conten
 body.teaching.rewind #back:after{content:'Annuler'}
 #again{color:#bde8e6;margin:0 0 12px}
 @media(max-height:540px){body.teaching #msg{font-size:11px;padding:0 6px}body.teaching #msg strong{font-size:14px}body.teaching.rewind #back{padding:0 6px}}
+:root{--sprig:#afe7c5}header,footer{color:#f5fff6;text-shadow:0 2px 6px #000b}
+#num,#rulesBtn,#journal h3,#again,#look label{color:var(--sprig)}
+#rulesBtn{background:#071917b8;border-color:#caffdf30}
+#bar{background:var(--sprig)}
+#menu,#look,#journal,#rules,#powers{background:linear-gradient(150deg,#142c28f7,#081517fc 73%);border-color:#b0f2c62b;box-shadow:0 12px 45px #0006}
+#levels button.active,#look #hats .active,#look #wings .active,#look #skies .active,#journal #today,#journal .selected{background:var(--sprig);color:#08241c}
+#msg{color:#d5e8dc}
+#look #colors,#look #cape{gap:5px}
 </style><body><header>LUEUR<small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v1a7 6 0 0 1-14 0z M10 10v2 M14 10v2 M7 16l-2 4h14l-2-4"/></svg></button></nav><button id="skipLesson">Passer</button><button id="rulesBtn">Règles</button></header><dialog id="rules"><h2 id="lesson"></h2><p>Éclaire chaque dalle une seule fois. Termine sur le cristal doré.</p><div id="examples"></div><button id="guideMode"></button><button id="resume">Jouer</button></dialog>
 <dialog id="menu"><h2>Chapitres</h2><p id="count"></p><button id="again">Rejouer le didacticiel</button><div id="levels"></div><button onclick="this.closest('dialog').close()">Retour</button></dialog>
 <dialog id="look"><h2>Voyageur</h2><label>CAPUCHE</label><div id="colors"></div><label>CAPE</label><div id="cape"></div><div id="hats"></div><label>AILES</label><div id="wings"></div><label>DÉCOR</label><div id="skies"></div><button onclick="this.closest('dialog').close()">Terminé</button></dialog><footer><p id="msg">Chargement…</p><button id="back" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11q7 0 7 8"/></svg></button><button id="restart" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6 M4 10a8.3 8.3 0 1 1 1 7"/></svg></button><button id="help" aria-label="Indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 6 3.45Q12 13 12 15 M12 19h.1"/></svg></button><button id="ability" aria-label="Pouvoirs" title="Pouvoirs"><svg viewBox="0 0 24 24"><path d="M12 19Q2 17 2 5Q10 6 12 14Q14 6 22 5Q22 17 12 19ZM6 12L12 19L18 12"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></button></footer>
@@ -263,7 +271,30 @@ function veil(parent,rows){
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals()
  let o=mesh(parent,geo,porcelain);o.material.side=T.DoubleSide;return o
 }
-const hood=veil(head,[[-.215,.001,0],[-.195,.172,0],[-.149,.233,0],[-.04,.245,0],[.072,.22,-.006],[.162,.156,-.023],[.238,.08,-.061,.014],[.31,.026,-.14,.043],[.324,.001,-.20,.06]])
+const hood=veil(head,[[-.215,.001,0],[-.194,.153,0],[-.122,.224,0],[-.018,.246,0],[.087,.231,0],[.153,.191,-.012],[.216,.099,-.03],[.236,.001,-.034]])
+// Raised midrib and gently curled blade, pointing up in local space.
+function blade(parent,x,y,z,length,width,bow,color){
+ const v=[],idx=[]
+ for(let j=0;j<=10;j++){
+  const t=j/10,w=width*Math.sin(t*Math.PI)**.82*(1.15-.34*t)
+  for(let k=-1;k<=1;k++)v.push(k*w,t*length,bow*t*t+(1-Math.abs(k))*w*.39)
+  if(j)for(let k=0;k<2;k++){let a=3*(j-1)+k;idx.push(a,a+1,a+3,a+1,a+4,a+3)}
+ }
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals()
+ let leaf=mesh(parent,g,color,x,y,z);leaf.material.side=T.DoubleSide;leaf.material.roughness=.69;return leaf
+}
+const hoodLeaves=[],capeLeaves=[]
+for(let d of [-1,1]){
+ let leaf=blade(head,d*.014,.214,.018,.305,.088,.037,0x68b78c)
+ leaf.rotation.set(.44,0,-d*2.15);hoodLeaves.push(leaf)
+ let side=blade(head,d*.121,.159,.059,.21,.068,.04,0x63ad87)
+ side.rotation.set(.1,0,-d*2.44);hoodLeaves.push(side)
+}
+for(let j=0;j<9;j++){
+ const a=j*Math.PI*2/9,pivot=new T.Group();mantle.add(pivot);pivot.rotation.y=a
+ let leaf=blade(pivot,0,.421,.123,.343-.038*Math.cos(a),.101,.075,0x418266)
+ leaf.rotation.z=Math.PI;leaf.rotation.x=-.19;capeLeaves.push(leaf)
+}
 const studio=document.createElement('canvas');studio.width=512;studio.height=256
 const brush=studio.getContext('2d')
 let horizon=brush.createLinearGradient(0,0,0,256)
@@ -274,12 +305,12 @@ for(let [x,y,w,h,tint] of [[35,48,100,51,'#f1ffff'],[154,78,9,71,'#91ceff'],[265
 }
 const reflections=new T.CanvasTexture(studio);reflections.colorSpace=T.SRGBColorSpace;reflections.mapping=T.EquirectangularReflectionMapping
 s.environment=reflections
-hood.material.roughness=.21;hood.material.metalness=.13
+hood.material.roughness=.66;hood.material.metalness=.03
 const visor=orb(head,0,-.045,.159,.178,.158,.085,0x04091b)
 visor.material.roughness=.38;visor.material.metalness=.38;visor.material.envMapIntensity=.18
-const ember=mesh(head,new T.OctahedronGeometry(.042),0xffecba,0,-.04,.25,true)
-ember.scale.y=1.55;glow(ember,0xffcb70,.22).material.opacity=.45
-const cloak=veil(mantle,[[.13,.004,0,0,.115],[.147,.257,-.038,0,.12],[.175,.248,-.032,0,.10],[.282,.18,0,0,.032],[.405,.137,0],[.462,.061,0],[.469,.001,0]])
+const lanternEyes=[-1,1].map(d=>orb(head,.061*d,-.05,.24,.016,.034,.012,0xffedb5,true))
+for(let o of lanternEyes)glow(o,0xffca65,.105).material.opacity=.34
+const cloak=veil(mantle,[[.13,.004,0,0,.07],[.147,.216,-.038,0,.08],[.175,.205,-.032,0,.07],[.282,.18,0,0,.032],[.405,.137,0],[.462,.061,0],[.469,.001,0]])
 cloak.material.roughness=.42
 const collar=mesh(mantle,new T.TorusGeometry(.164,.019,10,48),0xeeb671,0,.38,0)
 collar.rotation.x=Math.PI/2;collar.material.metalness=.68;collar.material.roughness=.23
@@ -357,7 +388,9 @@ function animateTraveler(t,air,dressing){
  rig.position.y+=.072+.019*Math.sin(t*1.95)
  mantle.rotation.x=.055*Math.sin(t*1.95)-.21*moving
  mantle.rotation.z=.038*Math.sin(t*1.95+.7)+turn*.12*moving
- ember.scale.y=1.52+.13*Math.sin(t*2.35)
+ for(let eye of lanternEyes)eye.scale.y=.034*(1-.94*Math.max(0,Math.cos(t*1.52))**240)
+ sprout.rotation.z=.09*Math.sin(t*2)-.18*turn*moving
+ for(let [j,leaf] of capeLeaves.entries())leaf.rotation.x=-.21-.045*Math.sin(t*2.2+j*.64)-.13*moving
  halo.position.y=.391
  sun.target.position.copy(hero.position);sun.position.copy(hero.position).add(keyOffset)
  sun.castShadow=!dressing
@@ -786,6 +819,9 @@ R.domElement.onpointerup=e=>{
  if(hit&&prefs.auto)travel(hit.object==gem?end:cells.find(i=>(i.hit||i.top)==hit.object))
 }
 onkeydown=e=>{if(training){if(e.key==='Escape')finishLesson();else if(e.key==='Backspace')undo();else if(e.key==='Enter'||e.key.startsWith('Arrow'))practice(mark.tile);return}if(document.querySelector("dialog[open]"))return;route=[];let i=path.at(-1),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d)step(cells.find(j=>j.x==i.x+d[0]&&j.z==i.z+d[1]));if(e.key=='Backspace')undo()}
+const motes=Array.from({length:18},(_,j)=>{
+ let o=glow(s,j%3?0xffdf8d:0x9bffcc,.09);o.material.depthWrite=false;return o
+})
 function frame(now){
  if(route.length&&now>=nextHop&&!win&&!riding()&&!document.querySelector('dialog[open]')){
   step(route.shift());nextHop=now+[165,260,116][prefs.speed]
@@ -812,44 +848,91 @@ function frame(now){
  beacon.visible=!!checkpoint&&!dressing&&p!==checkpoint.at(-1)
  if(beacon.visible){let b=checkpoint.at(-1);beacon.position.set(b.x,afloat(b).lift+.05,b.z);beacon.scale.setScalar(1.34+.1*Math.sin(t*3))}
  for(let o of vision){o.position.y=o.userData.tile.lift+.065;o.material.opacity=.7+.2*Math.sin(t*4)}
+ motes.forEach((o,j)=>{
+  let x=(j%2?1:-1)*(.51+.42*((j*13)%17)/17)+.038*Math.sin(t*.41+j*7),y=.69*Math.sin(j*23)+.045*Math.sin(j+t*.35)
+  o.position.set(x,y,.16).unproject(C);o.scale.setScalar((C.top-C.bottom)*(.009+.005*(j%3)))
+  o.material.opacity=.13+.63*(.5+.5*Math.sin(t*(.67+j*.029)+j))**3
+ })
  R.render(s,C);requestAnimationFrame(frame)
 }
 
-let completed=[],skin=0,hat=3
-try{completed=JSON.parse(localStorage.lueurWins||'[]');skin=Number(localStorage.lueurColor??0);hat=Number(localStorage.lueurHat??3)}catch{}
+let completed=[],skin=6,hat=4
+try{completed=JSON.parse(localStorage.lueurWins||'[]');skin=Number(localStorage.lueurColor??6);hat=Number(localStorage.lueurHat??4)}catch{}
 const coat=[cloak,hood]
 let ears=[-1,1].map(k=>orb(head,k*.148,.29,0,.066,.148,.068))
 let crown=mesh(head,new T.OctahedronGeometry(.078),0xffcf81,0,.387,0,true)
-const colors=['#eaf6ff','#90e8dc','#b798fa','#ffabbc','#ffc37c','#6481af']
-let cape=skin,sky=0
-try{cape=Number(localStorage.lueurCape??skin);sky=Number(localStorage.lueurSky??0)}catch{}
+const colors=['#eaf6ff','#90e8dc','#b798fa','#ffabbc','#ffc37c','#6481af','#92d69c','#448b74']
+let cape=7,sky=0
+try{cape=Number(localStorage.lueurCape??7);sky=Number(localStorage.lueurSky??0)}catch{}
 const sprout=new T.Group();head.add(sprout)
-for(let d of [-1,1])orb(sprout,d*.067,.304,0,.048,.106,.041,0x88ecbb).rotation.z=-d*.84
-const moons=['Nuit','Boréale','Dunes','Brume','Éclipse','Jardin']
-function scenery(){
- let [top,horizon,base,accent]=[['#020307','#152232','#080d19','#add9e8'],['#030d17','#175353','#081320','#98f6de'],['#190f22','#82434a','#281624','#ffcf9c'],['#110e23','#514575','#16142c','#d5c7ff'],['#030510','#302243','#0c0819','#f6a4bf'],['#020c12','#1c5649','#041819','#b7f6bd']][sky]
- let a=document.createElement('canvas');a.width=900;a.height=1400
- let c=a.getContext('2d'),g=c.createLinearGradient(0,0,0,1400)
- g.addColorStop(0,top);g.addColorStop(.63,horizon);g.addColorStop(1,base);c.fillStyle=g;c.fillRect(0,0,900,1400)
- c.fillStyle=accent;c.globalAlpha=.6;c.shadowBlur=65;c.shadowColor=accent;c.beginPath();c.arc(712,304,sky===2?72:38,0,Math.PI*2);c.fill();c.shadowBlur=0
- if(sky===4){c.globalAlpha=1;c.fillStyle=top;c.beginPath();c.arc(716,301,37,0,Math.PI*2);c.fill();c.globalAlpha=.22;c.strokeStyle=accent;c.lineWidth=2;for(let r of [78,98,165]){c.beginPath();c.arc(712,304,r,0,Math.PI*2);c.stroke()}}
- if(sky===5){for(let j=0;j<90;j++){let x=j*151%915,y=270+Math.sin(j*12.3)*120+j*10;c.globalAlpha=.13;c.fillStyle=accent;c.beginPath();c.ellipse(x,y,3,11,Math.sin(j)*1.5,0,7);c.fill()}}
- if(sky===1)for(let x=0;x<900;x++){let y=403+94*Math.sin(x*.006)+19*Math.sin(x*.019),b=c.createLinearGradient(0,y-330,0,y);b.addColorStop(0,'transparent');b.addColorStop(.93,accent);b.addColorStop(1,'transparent');c.globalAlpha=.17+.06*Math.sin(x*.14);c.fillStyle=b;c.fillRect(x,y-330,1,330)}
- for(let j=0;j<5;j++){c.beginPath();c.moveTo(0,1400);for(let x=0;x<=900;x+=5)c.lineTo(x,885+84*j+Math.sin(x*.007+j*2)*83+(sky===2?0:38*Math.sin(x*.024+j)+10*Math.sin(x*.086)));c.lineTo(900,1400);c.fillStyle=base;c.globalAlpha=.38+j*.12;c.fill()}
- R.domElement.style.background=sky?'center / cover url('+a.toDataURL()+')':''
+sprout.position.set(0,.204,-.025)
+const stem=mesh(sprout,new T.CylinderGeometry(.009,.015,.122,8),0x6da568,0,.048,0)
+for(let d of [-1,1]){let tip=blade(sprout,0,.097,0,d===1?.176:.218,.055,.038,d===1?0x8ad68c:0xc2ec8b);tip.rotation.z=-d*(d===1?1.19:.92)}
+const moons=['Sylve','Boréale','Automne','Brume','Éclipse','Jardin']
+function scenery(redraw=false){
+ let [top,horizon,base,accent]=[['#030910','#17433f','#031117','#afe7c5'],['#030d17','#175353','#081320','#98f6de'],['#190f22','#82434a','#281624','#ffcf9c'],['#110e23','#514575','#16142c','#d5c7ff'],['#030510','#302243','#0c0819','#f6a4bf'],['#020c12','#1c5649','#041819','#b7f6bd']][sky]
+ const a=document.createElement('canvas'),H=1400,W=Math.round(H*innerWidth/innerHeight),c=a.getContext('2d')
+ const ratio=Math.min(1,2200/W);a.width=Math.ceil(W*ratio);a.height=Math.ceil(H*ratio);c.scale(ratio,ratio)
+ let seed=873+sky,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ function grad(y,h,stops){let g=c.createLinearGradient(0,y,0,y+h);for(let [f,col] of stops)g.addColorStop(f,col);return g}
+ c.fillStyle=grad(0,H,[[0,top],[.33,horizon],[.62,base],[.77,horizon],[1,top]]);c.fillRect(0,0,W,H)
+ function haze(x,y,r,col,power){
+  let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent')
+  c.globalAlpha=power;c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.globalAlpha=1
+ }
+ let mx=W*.788,my=innerHeight>innerWidth?331:257,mr=sky===2?60:34
+ haze(mx,my,255,accent,.22);haze(mx,my,89,accent,.2)
+ for(let j=0;j<W*.3;j++){c.globalAlpha=rand()*.45;c.fillStyle='#edfff1';c.fillRect(rand()*W,rand()*740,1.8,1.8)}
+ c.globalAlpha=.84;c.fillStyle=accent;c.beginPath();c.arc(mx,my,mr,0,Math.PI*2);c.fill()
+ if(sky===4||sky===0){c.fillStyle=sky===4?top:horizon;c.globalAlpha=1;c.beginPath();c.arc(mx+(sky===4?1:13),my-6,mr-1,0,Math.PI*2);c.fill()}
+ if(sky===1)for(let x=0;x<W;x++){let y=460+87*Math.sin(x*.006)+19*Math.sin(x*.019);c.fillStyle=grad(y-370,370,[[0,'transparent'],[.93,accent],[1,'transparent']]);c.globalAlpha=.21+.06*Math.sin(x*.14);c.fillRect(x,y-370,1,370)}
+ function pine(x,y,h){
+  c.fillRect(x-.018*h,y-h*.6,h*.036,h*.63)
+  for(let j=0;j<4;j++){
+   let r=h*(.23-.031*j),v=y-h*(.09+j*.18)
+   c.beginPath();c.moveTo(x-r,v);c.lineTo(x,v-h*.40);c.lineTo(x+r,v);c.lineTo(x,v-h*.039);c.fill()
+  }
+ }
+ function isle(x,y,w,alpha){
+  c.save();c.globalAlpha=alpha;c.fillStyle=top
+  c.beginPath();c.moveTo(x-w*.5,y)
+  for(let j=0;j<=25;j++)c.lineTo(x+w*(j/25-.5),y-w*(.041*Math.sin(j/25*Math.PI)+rand()*.025))
+  for(let j=20;j>=0;j--)c.lineTo(x+w*(j/20-.5),y+w*(.07+(.47+rand()*.32)*Math.pow(1-Math.abs(j/10-1),.7)))
+  c.fill()
+  for(let j=0;j<18;j++){let u=rand()-.5;pine(x+u*w*.86,y-w*.028,w*(.09+rand()*.29)*(1-Math.abs(u)))}
+  for(let j=0;j<5;j++){let v=rand()*w*.055;c.beginPath();c.moveTo(x+w*.29+v,y);c.lineTo(x+w*.31+v,y+w*(.55+rand()*.3));c.lineWidth=1.5;c.strokeStyle=top;c.stroke()}
+  c.restore()
+ }
+ isle(W*.09,411,Math.min(W*.25,360),.48);isle(W*.94,505,Math.min(W*.22,280),.32)
+ isle(W*.37,343,Math.min(W*.08,105),.18)
+ haze(W*.5,690,Math.max(420,W*.36),top,.88)
+ for(let j=0;j<4;j++){
+  c.fillStyle=j<2?base:top;c.globalAlpha=.44+.13*j
+  let ridge=x=>1010+j*101-145*Math.pow(Math.abs(x/W-.5)*2,2)+Math.sin(x*.012+j*2)*37+Math.cos(x*.023)*12
+  c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+5;x+=5)c.lineTo(x,ridge(x));c.lineTo(W,H);c.fill()
+  for(let x=0;x<W;x+=6+rand()*12)pine(x,ridge(x)+8,(27+rand()*66)*(j+1)*.52)
+ }
+ c.globalAlpha=1;c.fillStyle=grad(1000,400,[[0,'transparent'],[1,top]]);c.fillRect(0,1000,W,400)
+ if(sky===5)for(let j=0;j<48;j++){let x=rand()*W;c.globalAlpha=.2;c.fillStyle=accent;c.beginPath();c.ellipse(x,rand()*1150,3,9,rand()*3,0,7);c.fill()}
+ R.domElement.style.background='center / 100% 100% no-repeat url('+a.toDataURL()+')'
+ document.documentElement.style.setProperty('--sprig',accent)
+ if(redraw)return
  for(let i of cells)if(i.line)i.line.material.color.set(accent);palette.ice=new T.Color(accent).getHex();palette.night=[0x2e394c,0x233d44,0x493442,0x393650,0x42304d,0x29443f][sky];dust.material.color.set(accent);update()
 }
 const comet=mesh(head,starShapeComet(),0xffe6a3,0,.365,0,true)
 function starShapeComet(){let a=new T.Shape();for(let i=0;i<8;i++){let r=i%2?.035:.105;a[i?'lineTo':'moveTo'](Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r)}return new T.ExtrudeGeometry(a,{depth:.014,bevelEnabled:false})}
 function styleHero(){comet.visible=hat===5;
  for(let part of [...coat,...ears])part.material.color.set(colors[skin])
- cloak.material.color.set(colors[cape]);sprout.visible=hat===4
+ cloak.material.color.set(colors[cape]).multiplyScalar(.56)
+ for(let [j,leaf] of hoodLeaves.entries())leaf.material.color.set(colors[skin]).lerp(new T.Color(0x43b283),.38).multiplyScalar(j%2?.72:1)
+ for(let [j,leaf] of capeLeaves.entries())leaf.material.color.set(colors[cape]).lerp(new T.Color(0x458961),.29).multiplyScalar(j%2?.91:1.13)
+ sprout.visible=hat===4
  halo.visible=hat==0;ears.forEach(o=>o.visible=hat==1);crown.visible=hat==2
  for(let [id,v] of [['colors',skin],['hats',hat],['skies',sky],['cape',cape]])Array.from($(id).children).forEach((el,k)=>el.classList.toggle('active',k==v))
  try{localStorage.lueurColor=skin;localStorage.lueurHat=hat;localStorage.lueurSky=sky;localStorage.lueurCape=cape}catch{}
 }
 function button(id,label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;$(id).append(b);return b}
-colors.forEach((v,k)=>{let b=button('colors','',()=>{skin=k;styleHero()});b.style.background=v;b.ariaLabel=['Neige','Menthe','Lilas','Rose','Pêche','Ardoise'][k]})
+colors.forEach((v,k)=>{let b=button('colors','',()=>{skin=k;styleHero()});b.style.background=v;b.ariaLabel=['Neige','Menthe','Lilas','Rose','Pêche','Ardoise','Tilleul','Sapin'][k]})
 colors.forEach((v,k)=>{let b=button('cape','',()=>{cape=k;styleHero()});b.style.background=v;b.ariaLabel='Cape '+$('colors').children[k].ariaLabel})
 moons.forEach((v,k)=>button('skies',v,()=>{sky=k;styleHero();scenery()}))
 ;['Halo','Lapin','Cristal','Aucun','Pousse'].forEach((v,k)=>button('hats',v,()=>{hat=k;styleHero()}))
@@ -960,16 +1043,16 @@ prefs.wings??=0
 const feathers=[-1,1].map(d=>{
  let joint=new T.Group();joint.position.set(d*.116,.385,-.082);rig.add(joint);joint.userData.side=d
  for(let j=0;j<3;j++){
-  let feather=orb(joint,d*(.04+j*.046),-.13+j*.036,-.018*j,.049,.172-j*.021,.035,0xbcecff)
-  feather.rotation.z=d*(.16+.26*j);feather.material.roughness=.24;feather.material.metalness=.22
+  let feather=blade(joint,d*(.03+j*.04),0,-.018*j,.354-j*.045,.062,.032,0xbcecff)
+  feather.rotation.z=Math.PI+d*(.16+.26*j);feather.material.roughness=.24;feather.material.metalness=.22
  }
  return joint
 })
 function wingColor(){
- for(let group of feathers)for(let part of group.children){let color=[0xadf2ff,0xffca87,0xcfacff,0xeaffff][prefs.wings];part.material.color.setHex(color);part.material.emissive.setHex(color).multiplyScalar(.16)}
+ for(let group of feathers)for(let part of group.children){let color=[0x8addb0,0xffca87,0xcfacff,0xeaffff][prefs.wings];part.material.color.setHex(color);part.material.emissive.setHex(color).multiplyScalar(.16)}
  Array.from($('wings').children).forEach((el,k)=>el.classList.toggle('active',k===prefs.wings))
 }
-;['Givre','Ambre','Iris','Repliées'].forEach((label,k)=>button('wings',label,()=>{prefs.wings=k;wingColor();saveBook()}))
+;['Jade','Ambre','Iris','Repliées'].forEach((label,k)=>button('wings',label,()=>{prefs.wings=k;wingColor();saveBook()}))
 wingColor()
 function guideLabel(){$('guideMode').textContent=prefs.guided===false?'Activer le guide':'Masquer le guide'}
 $('guideMode').onclick=()=>{prefs.guided=prefs.guided===false;saveBook();guideLabel();update()}
@@ -1027,5 +1110,6 @@ function finishLesson(){
 $('again').onclick=()=>{$('menu').close();beginLesson(!win)}
 $('skipLesson').onclick=finishLesson
 $('msg').setAttribute('aria-live','polite')
-onresize=fit;if(prefs.introDone)start();else beginLesson(false);scenery();requestAnimationFrame(frame)
+let resizeSoon
+onresize=()=>{fit();clearTimeout(resizeSoon);resizeSoon=setTimeout(()=>scenery(true),110)};if(prefs.introDone)start();else beginLesson(false);scenery();requestAnimationFrame(frame)
 </script></body></html>
