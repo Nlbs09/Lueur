@@ -879,7 +879,8 @@ function floatTiles(t,p){
  let age=t-i.landed
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
  let phase=t*1.12+i.x*.67+i.z*.81
- i.lift=.022*Math.sin(phase)+.008*Math.sin(phase*1.42)-.115*press
+ i.lift=calm.matches?0:.043*Math.sin(phase)+.013*Math.sin(phase*1.42)-.115*press
+ driftShale(i,t,age)
  i.float.position.y=i.lift;fall(i,t,p)
  if(i.line)i.line.material.opacity=(i.active?.30:.10)+Math.max(0,press)*.48
  if(i.chev)i.chev.visible=!i.active
@@ -1255,7 +1256,7 @@ function scoreWin(){
 
 function start(reset=false){clearTimeout(flash.timeout);$("gain").textContent="";redoSteps=[];route=[];mistakes=0;hints=0;
  touch=null;
- board.traverse(o=>{if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
+ board.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(training?'RRRD':maps[n]);special();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  let secretTile=cells.filter(i=>i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip&&!i.twin&&!i.beat)
  riskSetup(secretTile,reset);specials(secretTile);secretTile=secretTile.filter(i=>!i.kind&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
@@ -1782,17 +1783,105 @@ function traceInk(o,size){
  const line=new T.Mesh(o.geometry,new T.MeshBasicMaterial({color:0x151519,side:T.BackSide}))
  line.scale.set(1+size,1+size*3,1+size);o.add(line);return line
 }
+const screeGeo=new T.DodecahedronGeometry(1,0)
+const chipPose=new T.Object3D()
+function buildCliff(i,base){
+ let seed=((n+1)*7919+i.x*8737+i.z*2411+97)>>>0
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const verts=[],colors=[],lines=[],V=T.Vector3,N=16
+ const height=.65+rand()*.32,leanX=(rand()-.5)*.24,leanZ=(rand()-.5)*.24
+ const offsets=Array.from({length:N},(_,k)=>{
+ const a=k*2*Math.PI/N+(rand()-.5)*.112,x=Math.cos(a),z=Math.sin(a)
+ const r=1/Math.pow(x**5*Math.sign(x)+z**5*Math.sign(z),.2)
+ return [r*x,r*z,rand()-.5,rand()-.5]
+ })
+ function tri(a,b,c,k){
+ for(const p of [a,b,c]){verts.push(p.x,p.y,p.z);colors.push(k,k*.992,k*.98)}
+ }
+ function stroke(a,b){
+ for(let p of [a,b])lines.push(p.x*1.009,p.y,p.z*1.009)
+ }
+ let last
+ const strata=[
+ [-.049,.449,1.42],[-.127,.472,1.16],[-.221,.447,.94],
+ [-.258,.408,.44],[-.29,.425,.76],[-height*.607,.342,.62],
+ [-height*.79,.213,.43],[-height,.049,.29]]
+ for(let [row,[y,width,tone]] of strata.entries()){
+ const depth=row/7
+ const pts=offsets.map(([x,z,a,b])=>{
+ const radius=width*(1+a*(row<2?.04:row<5?.112:.36)+depth*(rand()-.5)*.12)
+ const dy=row===0?0:row<5?.074*b+.023*x+.008*z:(rand()-.5)*.099
+ return new V(x*radius+leanX*depth**2,y+dy,z*radius+leanZ*depth**2)
+ })
+ for(let j=0;j<N;j++){
+ const k=(j+1)%N
+ if(!last){tri(pts[k],pts[j],new V(0,y,0),1);continue}
+ const a=last[j],b=last[k],c=pts[k],d=pts[j]
+ const light=tone*(.72+rand()*.44)
+ tri(a,b,d,light);tri(b,c,d,light*(.72+.44*rand()))
+ if(row===2||row===4&&j%3!==0||row===6&&j%4===0)stroke(d,c)
+ if(row===1&&j%4===1||row===5&&j%3===0){stroke(a,d);stroke(d,d.clone().lerp(b,.31))}
+ if(row===7)tri(d,c,new V(leanX,-height-.048,leanZ),.28)
+ }
+ last=pts
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();g.userData.island=true
+ base.geometry=g;base.position.y=0;base.scale.setScalar(1);base.material.onBeforeCompile=()=>{}
+ const strokes=new T.BufferGeometry();strokes.setAttribute('position',new T.Float32BufferAttribute(lines,3));strokes.userData.island=true
+ i.strata=new T.LineSegments(strokes,new T.LineBasicMaterial({color:0x171820,transparent:true,opacity:.58}));base.add(i.strata)
+ const sides=[[1,0],[0,1],[-1,0],[0,-1]].filter(([x,z])=>!cells.some(p=>p.x===i.x+x&&p.z===i.z+z))
+ if(!sides.length)return
+ const front=sides.filter(([x,z])=>x+z>0)
+ const edges=front.length?front:sides
+ const chips=[]
+ for(let j=0;j<9;j++){
+ const [x,z]=edges[j%edges.length],offset=(rand()-.5)*.74
+ const kind=j<2?0:j<4?1:2
+ const radius=kind===0?.37+rand()*.127:.445
+ chips.push({x:x*radius+z*offset,z:z*radius+x*offset,dx:x,dz:z,kind,
+ y:kind===0?-.44-rand()*.36:-.18-rand()*.19,
+ size:kind===0?.033+rand()*.041:kind===1?.027+rand()*.025:.021+rand()*.038,
+ phase:rand()*6.28,delay:rand()*.135,cycle:2.6+rand()*2.9,twist:rand()*3,drift:.096+rand()*.164})
+ }
+ const rubble=new T.InstancedMesh(screeGeo,new T.MeshStandardMaterial({flatShading:true,roughness:1}),chips.length)
+ rubble.frustumCulled=false;rubble.position.set(i.x,0,i.z);rubble.count=0;board.add(rubble)
+ i.debris={rubble,chips}
+}
+function driftShale(i,t,age){
+ if(!i.debris)return
+ const {rubble,chips}=i.debris
+ let count=0
+ for(const c of chips){
+ let x=c.x,y=c.y,z=c.z,r=c.size,spin=c.twist
+ if(c.kind===0){
+ const a=calm.matches?0:Math.sin(t*1.43+c.phase)
+ y+=a*.067;x+=.026*c.dx*a;z+=.026*c.dz*a;spin+=a*.49
+ }else{
+ if(calm.matches)continue
+ const hit=c.kind===2,sec=hit?age-c.delay:(t+c.phase)%c.cycle
+ const u=sec/(hit?.78:1.28)
+ if(u<0||u>=1)continue
+ const slide=c.drift*u*(hit?1.54:.64)
+ x+=c.dx*slide;z+=c.dz*slide
+ y+=(hit?.17:0)*u-(hit?1.43:1.68)*u*u
+ r*=Math.min(1,u*12,(1-u)*2.1);spin+=u*5
+ }
+ chipPose.position.set(x,y,z);chipPose.rotation.set(spin,c.phase+spin*.6,spin*.81)
+ chipPose.scale.set(r*.86,r*1.27,r*.74);chipPose.updateMatrix()
+ rubble.setMatrixAt(count++,chipPose.matrix)
+ }
+ rubble.count=count;rubble.instanceMatrix.needsUpdate=true
+}
+
 function decorate(i,base){
- base.geometry=paperBlock;base.position.y=-.167;base.scale.set(.944,1,.944);base.material.onBeforeCompile=()=>{}
+ buildCliff(i,base)
  i.top.geometry=paperCap;i.top.scale.set(.944,1,.944);i.top.position.y=-.047
- i.pen=traceInk(base,.026);traceInk(i.top,.024)
+ i.pen=traceInk(base,.026);i.pen.scale.set(1.026,1.021,1.026);traceInk(i.top,.024)
 
  const points=[]
  for(let side of [-1,1]){
- for(let j=0;j<4;j++){
- const x=side*(.258+j*.032)
- points.push(x,.052,.502,x+.019,-.008,.502,.502,.052,x,.502,-.008,x+.019)
- }
  for(let z of [-1,1]){
  const x=side*.355,y=z*.354
  points.push(x,.19,y,x-side*.05,.19,y,x,.19,y,x,.19,y-z*.05)
@@ -1800,7 +1889,7 @@ function decorate(i,base){
  }
  const strokes=new T.BufferGeometry();strokes.setAttribute('position',new T.Float32BufferAttribute(points,3))
  i.etching=new T.LineSegments(strokes,new T.LineBasicMaterial({color:0x1e2025,transparent:true,opacity:.6}))
- base.add(i.etching)
+ i.etching.position.y=-.186;base.add(i.etching)
 
  i.trim.visible=false
 
@@ -1818,11 +1907,18 @@ function paintTile(i){
  rock.geometry=blockTypes[shape]||i.rockGeo
  i.pen.geometry=rock.geometry
 i.etching.visible=!shape&&!scene.pattern
- rock.position.y=shape?0:-.167
- rock.scale.setScalar(shape?1:.944)
- rock.material.vertexColors=false
+ rock.position.y=0;rock.scale.setScalar(1)
+ i.strata.visible=!shape
+ i.pen.scale.y=shape?1.078:1.021
+ if(rock.material.vertexColors!==!shape){rock.material.vertexColors=!shape;rock.material.needsUpdate=true}
+ rock.material.emissive.setHex(0)
+ if(i.debris){
+ const chips=i.debris.rubble.material
+ chips.color.set(scene.rock).multiplyScalar(.69)
+ chips.emissive.copy(chips.color).multiplyScalar(.13)
+ }
  rock.material.color.set(scene.rock)
- if(!shape)rock.material.color.multiplyScalar(1.05)
+ if(!shape)rock.material.color.multiplyScalar(1.19)
  rock.material.roughness=[.77,.18,.27,.54][scene.finish];rock.material.metalness=[.04,.46,.08,.2][scene.finish]
  let mat=i.top.material
  mat.color.set(i.active?scene.lit:scene.top)
@@ -1839,7 +1935,7 @@ i.etching.visible=!shape&&!scene.pattern
  }
  if(scene.finish===0){
  mat.emissive.copy(mat.color);mat.emissiveIntensity=.72;mat.color.multiplyScalar(.2)
- rock.material.emissive.copy(rock.material.color);rock.material.emissiveIntensity=.51;rock.material.color.multiplyScalar(.39)
+ rock.material.emissive.copy(rock.material.color);rock.material.emissiveIntensity=shape?.51:.045;rock.material.color.multiplyScalar(shape?.39:.89)
  }
  for(const [k,o] of i.motif.entries()){
   o.visible=!!scene.pattern&&!i.kind&&!i.badge&&!i.rune&&!i.token&&!i.timer&&i!==end&&!i.arrow
@@ -1933,7 +2029,7 @@ function drawOptions(){
  row('Paysage','land',landNames,'land')
  row('Météo','weather',['Ciel clair','Neige','Pluie','Pétales','Lucioles'])
  }else if(tabWorld===1){
- row('Forme des îles','shape',['Roche','Dalle','Pilier','Pointe'])
+ row('Forme des îles','shape',['Roche brute','Dalle','Pilier','Pointe'])
  row('Matière','finish',['Pierre','Métal','Verre','Néon'])
  row('Gravure','pattern',['Aucune','Angles','Traits','Points'])
  }else if(tabWorld===2){
