@@ -318,11 +318,26 @@ body.light #lab{color:white;background:#071e2eb8;border-radius:10px!important}
  <section id="opening"><small>Q U A R T Z</small><h1>LUEUR</h1><p id="subtitle">Un chemin entre les îles</p></section>
  <section id="choicesHome"><button id="playNow">Jouer <span>▶</span></button><section class="two"><button id="goHero">Personnage</button><button id="goWorld">Décor</button></section></section>
 </dialog>
-<dialog id="world">
+<style>
+#world{display:none;overflow:hidden}
+#world[open]{display:flex;flex-direction:column}
+#world #optionsWorld{overflow:auto;overscroll-behavior:contain;min-height:0;padding:2px;touch-action:pan-y}
+#world #optionsWorld .subWorld{position:sticky;top:0;background:#102837;z-index:2;padding:3px 0}
+#optionsWorld .subWorld button{font-size:11px;flex:1 1 27%;height:34px}
+#optionsWorld section:not(.swatches):not(.subWorld) button{height:48px;line-height:1.15}
+#optionsWorld .swatches{flex-wrap:wrap}
+#optionsWorld .swatches button{flex:1 0 11%}
+#worldPay{position:static;display:block;padding:9px 0 0;width:100%;transform:none}
+#worldBill,#optionsWorld small,#look #rack small{display:block;color:#a8e8d7;font:11px system-ui}
+#optionsWorld small{font-size:10px;margin-top:3px}
+#world #saveWorld:disabled{opacity:.62}
+#look #atelier #rack button:has(small){height:80px}
+#look #atelier #rack button:has(small) img{max-height:46px}
+</style><dialog id="world">
  <section class="sheetHead"><b>Décor</b><button id="discard">Annuler</button></section>
  <section id="worldTabs"></section>
  <section id="optionsWorld"></section>
- <section class="two"><button id="shuffleWorld">Surprise</button><button id="saveWorld">Enregistrer</button></section>
+ <div id="worldPay"><div id="worldBill"></div><section class="two"><button id="shuffleWorld">Surprise</button><button id="saveWorld">Enregistrer</button></section></div>
 </dialog>
 <canvas id="weatherLayer" aria-hidden="true"></canvas>
 <header><span id="brand" role="img" aria-label="Lueur"><svg aria-hidden="true" viewBox="0 0 33 7" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M0 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M11 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M14 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M15 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M16 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M17 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M18 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M21 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M25 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M28 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M29 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M30 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M31 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M11 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M14 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M21 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M25 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M28 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M32 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M11 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M14 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M21 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M25 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M28 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M32 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M11 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M14 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M15 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M16 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M17 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M21 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M25 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M28 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M29 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M30 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M31 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M11 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M14 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M21 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M25 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M28 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M30 4h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M0 5h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M7 5h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M11 5h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M14 5h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M21 5h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M25 5h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M28 5h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M31 5h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M0 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M1 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M2 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M3 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M4 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M8 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M9 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M10 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M14 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M15 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M16 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M17 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M18 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M22 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M23 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M24 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M28 6h1v1h-1z"/><path style="stroke:none;fill:#86dcc2" d="M32 6h1v1h-1z"/></svg></span><small id="num"></small><div id="progress"><div id="bar"></div></div><nav><button id="select" aria-label="Chapitres" title="Chapitres"><svg aria-hidden="true" viewBox="0 0 5 5" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M0 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 4h1v1h-1z"/></svg></button><button id="edit" aria-label="Voyageur" title="Voyageur"><svg aria-hidden="true" viewBox="0 0 7 9" shape-rendering="crispEdges"><path style="stroke:none;fill:#ffcd79" d="M2 0h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 0h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M1 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M5 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 5h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M1 6h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 6h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 6h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M5 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 7h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 7h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 8h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 8h1v1h-1z"/></svg></button></nav><button id="skipLesson">Passer</button><button id="rulesBtn">Règles</button><button id="elevation" aria-label="Changer de vue"><svg aria-hidden="true" viewBox="0 0 9 9" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M4 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 8h1v1h-1z"/></svg></button><span id="points"></span></header><dialog id="rules"><h2 id="lesson"></h2><p>Éclaire chaque dalle une seule fois. Termine sur le cristal doré.</p><div id="examples"></div><button id="guideMode"></button><button id="resume">Jouer</button></dialog>
@@ -1544,10 +1559,16 @@ const skies=[
  ['#78b6e4','#fafafa','#94c4d6','#668fab','#335777'],
  ['#61a9b6','#eff8ba','#8abb7c','#407d73','#12495d']
 ]
+const prismatic=Array.from({length:20},(_,i)=>[213,164,18,332,184,99,270,42,352,241,199,76,151,27,296,222,10,175,315,56][i])
+function vistaColors(index,day){
+ if(index<12)return skies[index%6]
+ const hue=prismatic[index-12]
+ return (day?[48,89,68,47,26]:[10,39,26,17,9]).map((l,i)=>'hsl('+((hue+([0,44,-12,6,16][i])+360)%360)+', '+[57,75,47,44,52][i]+'%, '+l+'%)')
+}
 function paintSky(c,W,H){
- const id=scene.land,day=scene.day,colors=skies[id%6]
- const [zen,edge,far,mid,nearby]=day?colors:['#070f27', ['#447699','#236875','#a84e55','#784e91','#4b7192','#266955'][id],'#223962','#182a46','#0b1a31']
- let seed=1273+id
+ const id=scene.land%6,day=scene.day,colors=vistaColors(scene.land,day)
+ const [zen,edge,far,mid,nearby]=day||scene.land>=12?colors:['#070f27', ['#447699','#236875','#a84e55','#784e91','#4b7192','#266955'][id],'#223962','#182a46','#0b1a31']
+ let seed=1273+scene.land
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  function fade(y,b,a,d){let g=c.createLinearGradient(0,y,0,b);g.addColorStop(0,a);g.addColorStop(1,d);return g}
  function disk(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
@@ -1557,8 +1578,19 @@ function paintSky(c,W,H){
  c.globalAlpha=1
  let sx=W*.77,sy=H*.24,r=Math.min(W*.075,61)
  if(scene.sun){
+ const z=scene.sun-2
+ if(z>=0){sx=W*(.22+.14*(z%5));sy=H*(.16+.033*(z%4));r*=.65+.24*Math.floor(z/5)}
  let glow=c.createRadialGradient(sx,sy,r,sx,sy,r*4.6);glow.addColorStop(0,'#fff6b977');glow.addColorStop(1,'#ffec9800')
  disk(sx,sy,r*4.6,glow);disk(sx,sy,r,day?'#fffbd8':'#e7f2ff')
+ if(z>=0){
+ const tint='hsl('+prismatic[z]+',92%,80%)'
+ disk(sx,sy,r,tint);c.save();c.translate(sx,sy);c.rotate(-.44)
+ c.strokeStyle=tint;c.lineWidth=2
+ for(let j=0;j<=z%4;j++){c.beginPath();c.ellipse(0,0,r*(1.35+j*.21),r*(z%2?.42:1.35+j*.21),0,0,7);c.stroke()}
+ if(z%5===1)disk(r*.29,-r*.15,r*.88,zen)
+ if(z%5===2)disk(r*1.98,0,r*.31,'#fffbea')
+ c.restore()
+ }
  if(!day)for(let k=0;k<8;k++)disk(sx+(rnd()-.5)*r,sy+(rnd()-.5)*r,r*.19*rnd(),'#b3cde447')
  }
  for(let i=0;i<13;i++){
@@ -1618,9 +1650,21 @@ function atmosphere(t){
  let c=cv.getContext('2d');c.clearRect(0,0,w,h)
  if(!scene.weather)return
  if(calm.matches)t=0
- let speed=[0,24,120,41,9][scene.weather]
+ const q=scene.weather-5
+ let speed=q>=0?[19,-26,93,13,-12][q%5]*(1+.23*Math.floor(q/5)):[0,24,120,41,9][scene.weather]
  for(let j=0;j<Math.min(110,w*.135);j++){
  let x=((j*317.49+t*14+Math.sin(j+t*.6)*26)%w+w)%w,y=(j*178.39+t*speed*(.7+j%5*.1))%h
+ if(q>=0){
+ y=(y+h)%h;c.save();c.translate(x,y);c.rotate(q%5===2?.35:t*.65+j);c.globalAlpha=.5+.3*Math.sin(j+t*2)
+ c.fillStyle='hsl('+prismatic[q]+',95%,80%)'
+ const size=1.6+Math.floor(q/5)*.6
+ if(q%5===0){c.fillRect(-size,-size,size*2,size*2)}
+ if(q%5===1){c.beginPath();c.arc(0,0,size,0,7);c.fill()}
+ if(q%5===2)c.fillRect(0,0,1.5,size*6)
+ if(q%5===3){c.fillRect(-size*2,0,size*4,1);c.fillRect(0,-size*2,1,size*4)}
+ if(q%5===4){c.beginPath();c.ellipse(0,0,size*2,size*.65,0,0,7);c.fill()}
+ c.restore();continue
+ }
  c.fillStyle=['','#ffffffbf','#b2dbff77','#ffc4d8de','#ffed95bf'][scene.weather]
  c.globalAlpha=.42+.35*Math.sin(j+t*1.1);c.save();c.translate(x,y);c.rotate(scene.weather===2?.22:Math.sin(t+j));c.fillRect(-1,-1,scene.weather===3?5:2,scene.weather===2?13:3);c.restore()
  }
@@ -1632,6 +1676,10 @@ let savedScene,slots=[null,null,null],tabWorld=0,fromHome=false,introAt=-20
 try{let user=JSON.parse(localStorage.getItem(worldKey)||localStorage.getItem('quartzTest43_world3'));if(user){Object.assign(scene,user.scene);slots=user.slots}}catch{}
 savedScene={...scene}
 const blockTypes=[null,cutStone([[-.36,.31],[-.28,.45],[-.105,.45],[-.07,.42]]),new T.CylinderGeometry(.445,.32,.28,12).translate(0,-.21,0),cutStone([[-.95,.025],[-.31,.45],[-.09,.45],[-.07,.43]])]
+for(let j=0;j<20;j++){
+ const h=.24+.15*Math.floor(j/5),sides=[4,6,8,12,24][j%5]
+ blockTypes.push(new T.CylinderGeometry(.445,[.41,.12,.32,.022][Math.floor(j/5)],h,sides).rotateY(Math.PI/sides).translate(0,-.07-h/2,0))
+}
 const motifBar=new T.BoxGeometry(.02,.008,.12)
 function decorate(i,base){
  i.rock=base;i.rockGeo=base.geometry
@@ -1655,38 +1703,94 @@ function paintTile(i){
  mat.roughness=[.74,.19,.09,.38][scene.finish];mat.metalness=[.02,.52,.06,.24][scene.finish]
  mat.emissive.set(i.active?scene.lit:scene.top);mat.emissiveIntensity=i.active?.26:scene.finish===3?.24:.045
  rock.material.transparent=scene.finish===2;rock.material.opacity=scene.finish===2?.52:1
+ if(scene.finish>=4){
+ const j=scene.finish-4,tint=new T.Color().setHSL(prismatic[j]/360,.65,.56)
+ for(const m of [rock.material,mat]){
+ m.color.lerp(tint,.34);m.roughness=[.85,.08,.28,.45][Math.floor(j/5)];m.metalness=[.08,.7,.25,.16][Math.floor(j/5)]
+ }
+ mat.emissive.copy(tint);mat.emissiveIntensity=.08+.08*(j%5)
+ rock.material.transparent=j>=10&&j<15;rock.material.opacity=rock.material.transparent?.6:1
+ }
  for(const [k,o] of i.motif.entries()){
   o.visible=!!scene.pattern&&!i.kind&&!i.badge&&!i.rune&&!i.token&&!i.timer&&i!==end&&!i.arrow
   const a=k*Math.PI*.5+(scene.pattern===1?Math.PI*.25:0)
   o.position.set(i.x+.32*Math.cos(a),.013,i.z+.32*Math.sin(a))
   o.rotation.y=-a+Math.PI*.5
   o.scale.set(scene.pattern===3?2:1,1,[1,.72,1.65,.32][scene.pattern])
-  o.material.color.set(i.active?scene.top:scene.lit)
+  if(scene.pattern>=4){
+ const j=scene.pattern-4,b=k*Math.PI/2+Math.floor(j/5)*Math.PI/8,d=.19+.037*(j%5)
+ o.position.set(i.x+d*Math.cos(b),.013,i.z+d*Math.sin(b));o.rotation.y=-b+j%5*Math.PI/5
+ o.scale.set(1+Math.floor(j/5)*.65,1,.62+.24*(j%5))
+ }
+ o.material.color.set(i.active?scene.top:scene.lit)
  }
 }
 function applyWorld(){
  document.body.classList.toggle('light',!!scene.day)
- sun.intensity=[1.15,1.85,2.52][scene.light]+(scene.day?.28:0)
+ if(scene.light>2)sun.color.setHSL(prismatic[scene.light-3]/360,.85,.77)
+ else sun.color.setHex(0xfff7ee)
+ sun.intensity=([1.15,1.85,2.52][scene.light]??(1.48+scene.light%4*.38))+(scene.day?.28:0)
  scenery()
 }
 function persistWorld(){try{localStorage.setItem(worldKey,JSON.stringify({scene:savedScene,slots}))}catch{}}
 const inks=['#26324e','#45688a','#3c6664','#87b88a','#c58a63','#945470','#9275af','#d7d9de']
 const neons=['#5aaeff','#52efe0','#99edaf','#ffdc7f','#ff8563','#ff92b9','#c9afff','#fff7dc']
 const landNames=['Vallée','Lagon','Dunes','Cerisiers','Glaciers','Forêt','Orée','Boréale','Automne','Brume','Éclipse','Jardin']
+const hueNames='Saphir Jade Abricot Sakura Givre Prairie Lavande Miel Rubis Indigo Ciel Citron Menthe Ambre Orchidée Minuit Braise Lagon Pivoine Soleil'.split(' ')
+landNames.push(...'Cimes|Atoll|Oasis|Roseraie|Banquise|Canopée|Pic mauve|Rivage|Désert rouge|Lilas|Fjord|Bambous|Alpages|Baie dorée|Mesas|Magnolias|Volcans|Mangrove|Crêtes roses|Île du levant'.split('|'))
+const series=(a,b)=>a.flatMap(x=>b.map(y=>x+' '+y))
+const more={
+ weather:'Cristaux|Bulles|Pluie rose|Étoiles|Feuilles|Pollen|Orbes|Météores|Étincelles|Pétales bleus|Givre bleu|Spores|Averse jade|Soleils|Plumes|Flocons|Cendres|Comètes|Poussière|Graines'.split('|'),
+ shape:series(['Socle','Biseau','Tour','Flèche'],['carré','hexa','octo','facetté','rond']),
+ finish:series(['Argile','Chrome','Opale','Plasma'],['I','II','III','IV','V']),
+ pattern:series(['Rosace','Rune','Étoile','Spirale'],['I','II','III','IV','V']),
+ light:hueNames,sun:hueNames
+}
+const baseCount={land:12,weather:5,shape:4,finish:4,pattern:4,light:3,sun:2}
+const prices={land:35,weather:12,shape:20,finish:20,pattern:8,light:8,sun:10}
+function worldItem(field,v){
+ if(!(v>=baseCount[field]))return null
+ const key=field+'-'+v
+ return {key,price:pr.has(key)?0:prices[field]}
+}
+function basket(){return Object.keys(prices).map(k=>worldItem(k,scene[k])).filter(x=>x?.price)}
+let focusWorld={}
+for(let j=0;j<20;j++){
+ const hex=(l)=>'#'+new T.Color('hsl('+prismatic[j]+', 72%, '+l+'%)').getHexString()
+ inks.push(hex(43));neons.push(hex(72))
+}
 function drawOptions(){
- const root=$('optionsWorld');root.replaceChildren();$('worldTabs').replaceChildren()
+ const root=$('optionsWorld');root.replaceChildren();
+ const due=basket().reduce((sum,x)=>sum+x.price,0),money=pr.balance()
+ $('worldBill').textContent='Solde '+money+' pts · '+(due?'Achat définitif · '+due+' pts':'Aperçu gratuit · Achats permanents')
+ $('saveWorld').disabled=due>money
+ $('saveWorld').textContent=due>money?'Il manque '+(due-money)+' pts':due?'Acheter · '+due+' pts':'Enregistrer'
+ const nav=document.createElement('section');nav.className='subWorld';root.append(nav)
+ let index=0;$('worldTabs').replaceChildren()
  ;['Paysage','Blocs','Couleurs','Favoris'].forEach((label,k)=>{
  const el=button('worldTabs',label,()=>{tabWorld=k;drawOptions()});el.classList.toggle('chosen',tabWorld===k);el.setAttribute('aria-pressed',tabWorld===k)
  })
  function row(title,field,items,type=''){
- const head=document.createElement('b');head.textContent=title
+ if(field!=='day'){
+ const idx=index++,chosen=(focusWorld[tabWorld]||0)===idx
+ const tab=document.createElement('button');tab.textContent=title;tab.classList.toggle('chosen',chosen)
+ tab.onclick=()=>{focusWorld[tabWorld]=idx;drawOptions()};nav.append(tab)
+ if(!chosen)return
+ }
+ if(more[field])items=items.concat(more[field])
+ const head=document.createElement('b');head.textContent=title+(type==='swatches'?' · Gratuit':'')
  const line=document.createElement('section');line.className=type;root.append(head,line)
- const choose=v=>{scene[field]=v;if(field==='day'&&v&&scene.land>=6)scene.land-=6;applyWorld();drawOptions()}
+ const choose=v=>{scene[field]=v;if(field==='land'&&v>=6&&v<12){scene.sun=1;if(focusWorld[2]===4)focusWorld[2]=0}if(field==='day'&&v&&scene.land>=6&&scene.land<12)scene.land-=6;applyWorld();drawOptions()}
  items.forEach((v,k)=>{
- let el=document.createElement('button'),value=type==='swatches'?v:k
+ if(field==='land'&&scene.day&&k>=6&&k<12)return;let el=document.createElement('button'),value=type==='swatches'?v:k
  el.onclick=()=>choose(value);el.classList.toggle('chosen',scene[field]===value);el.setAttribute('aria-pressed',scene[field]===value)
  if(type==='swatches'){el.style.background=v;el.ariaLabel=title+' '+(k+1);el.textContent=scene[field]===value?'✓':'';el.style.textShadow='0 1px 3px #162134'}
- else {el.textContent=v;if(type==='land'){let colors=skies[k%6];el.style.background='linear-gradient(155deg,'+(scene.day?colors[0]:'#0a1735')+','+colors[scene.day?2:3]+' 65%,'+colors[4]+')'}}
+ else {el.textContent=v;if(type==='land'){let colors=vistaColors(k,scene.day);el.style.background='linear-gradient(155deg,'+(scene.day?colors[0]:'#0a1735')+','+colors[scene.day?2:3]+' 65%,'+colors[4]+')'}}
+ if(type!=='swatches'&&field!=='day'){
+ const item=worldItem(field,k),badge=document.createElement('small')
+ badge.textContent=item?(item.price?item.price+' pts':'Acquis'):'Gratuit'
+ el.append(badge)
+ }
  line.append(el)
  })
  if(type==='swatches'){
@@ -1696,7 +1800,7 @@ function drawOptions(){
  }
  if(tabWorld===0){
  row('Ambiance','day',['Nuit','Jour'])
- row('Paysage','land',landNames.slice(0,scene.day?6:12),'land')
+ row('Paysage','land',landNames,'land')
  row('Météo','weather',['Ciel clair','Neige','Pluie','Pétales','Lucioles'])
  }else if(tabWorld===1){
  row('Forme des îles','shape',['Roche','Dalle','Pilier','Pointe'])
@@ -1705,14 +1809,14 @@ function drawOptions(){
  }else if(tabWorld===2){
  row('Surface','top',inks,'swatches');row('Après ton passage','lit',neons,'swatches');row('Relief','rock',inks,'swatches')
  row('Lumière','light',['Douce','Naturelle','Vive'])
- if(scene.land<6)row('Soleil ou lune','sun',['Masquer','Afficher'])
+ if(scene.land<6||scene.land>=12)row('Astre','sun',['Masquer','Afficher'])
  }else{
  const title=document.createElement('b');title.textContent='Garde jusqu’à trois décors sur cet appareil.';root.append(title)
  slots.forEach((slot,k)=>{
  let line=document.createElement('section');line.style.marginTop='9px'
  let read=document.createElement('button'),write=document.createElement('button')
  read.textContent=(k+1)+' · '+(slot?landNames[slot.land]+(slot.day?' ☀':' ☾'):'Vide')
- read.disabled=!slot;read.onclick=()=>{scene={...slot};applyWorld();drawOptions()}
+ read.disabled=!slot;read.onclick=()=>{focusWorld={};scene={...slot};applyWorld();drawOptions()}
  write.textContent=slot?'Remplacer':'Mémoriser'
  write.onclick=()=>{slots[k]={...scene};persistWorld();drawOptions()}
  line.append(read,write);root.append(line)
@@ -1732,7 +1836,7 @@ function bindHome(){
  $('goWorld').onclick=()=>{$('home').close();tabWorld=0;drawOptions();$('world').showModal()}
  $('world').onclose=()=>{scene={...savedScene};applyWorld();showMenu()}
  $('discard').onclick=()=>$('world').close()
- $('saveWorld').onclick=()=>{savedScene={...scene};persistWorld();$('world').close()}
+ $('saveWorld').onclick=()=>{if(!pr.buy(basket()))return;savedScene={...scene};persistWorld();$('world').close()}
  $('shuffleWorld').onclick=()=>{
  const pick=a=>a[Math.floor(Math.random()*a.length)]
  scene={...scene,day:pick([0,1]),land:pick([0,1,2,3,4,5]),top:pick(inks.slice(0,7)),rock:pick(inks),lit:pick(neons),shape:pick([0,1,2,3]),finish:pick([0,1,2,3]),pattern:pick([0,1,2,3]),weather:pick([0,1,2,3,4])};applyWorld();drawOptions()
@@ -1883,7 +1987,7 @@ function scenery(redraw=false){
  }
 }
 
- if(scene.land<6){
+ if(scene.land<6||scene.land>=12){
    c.setTransform(ratio,0,0,ratio,0,0);paintSky(c,W,H)
  }
  if(!document.getElementById('vista')){a.id='vista';document.body.prepend(a)}else{let old=document.getElementById('vista');old.width=a.width;old.height=a.height;old.getContext('2d').drawImage(a,0,0)}
@@ -2069,7 +2173,7 @@ const priceOf=i=>[30,60,110,200][rank(i)]
 const grades=['Classique','Rare','Épique','Légendaire']
 
 const pr=(()=>{
-const tones=['#ff6358','#ffc14f','#94da65','#4ad9ae','#55c4fa','#5579df','#a587ff','#ff8cc9','#ede6cf','#9e6949','#435272']
+const tones=['#ff6358','#ffc14f','#94da65','#4ad9ae','#55c4fa','#5579df','#a587ff','#ff8cc9','#ede6cf','#9e6949','#435272','#ef3345','#ffe239','#205ef1']
 const skins=['#ffddac','#edb17a','#b97855','#835046','#553738','#ffebda']
 const tribes='Aube Braise Mousse Onde Givre Nuit Iris Pivoine Lune Terre Éclipse Nova'.split(' ')
 const names='Néo Lia Sora Tao Nami Milo Yuna Kai Sol Noa Jin Alba Kimi Lou Rune'.split(' ')
@@ -2199,20 +2303,21 @@ function render(t,air,dress){
 }
 const labels=['Coupe de cheveux','Couleur des cheveux','Couleur de la tenue','Teint','Accessoire de tête','Couleur des détails','Style de tenue']
 const styleNames=['Simple','Jupe','Armure','Veste','Robe','Écharpe','Gilet','Garde','Kimono','Ninja','Parka']
-const tintNames=['Corail','Or','Lime','Menthe','Azur','Océan','Iris','Rose','Crème','Brun','Nuit']
+const tintNames=['Corail','Or','Lime','Menthe','Azur','Océan','Iris','Rose','Crème','Brun','Nuit','Rouge','Jaune','Bleu']
 const orderUI=[0,1,3,6,2,4,5]
+function freeTint(k,v){return k===3||([1,2,5].includes(k)&&v>=11)}
 function quote(){
- const previous=get(current),changes=draft.filter((v,k)=>v!==previous[k]).length
+ const previous=get(current),changes=draft.filter((v,k)=>v!==previous[k]&&!freeTint(k,v)).length,edited=draft.some((v,k)=>v!==previous[k])
  const unlock=acc.owned.includes(current)?0:priceOf(current)
- return {changes,unlock,total:unlock+changes*3}
+ return {edited,changes,unlock,total:unlock+changes*3}
 }
 function show(){
- const {changes,unlock,total}=quote()
+ const {edited,changes,unlock,total}=quote()
  $('portrait').textContent=heroName(current)+' · '+tribes[Math.floor(current/15)]+'  ✦ '+acc.pts
- const verb=unlock?'Débloquer':changes?'Enregistrer':'Porter'
- $('wear').textContent=acc.pts<total?'Il manque '+(total-acc.pts)+' pts':verb+(total?' · '+total+' pts':' ce personnage')
+ const verb=unlock?'Débloquer':edited?'Enregistrer':'Porter'
+ $('wear').textContent=acc.pts<total?'Il manque '+(total-acc.pts)+' pts':verb+(total?' · '+total+' pts':edited?' · Gratuit':' ce personnage')
  $('wear').disabled=acc.pts<total
- $('cost').textContent=[grades[rank(current)],unlock?unlock+' pts':'',changes?changes+' × 3 pts':mode?'3 pts par élément':'',changes?'Total '+total+' pts':''].filter(Boolean).join(' · ')
+ $('cost').textContent=[grades[rank(current)],unlock?unlock+' pts':'',changes?changes+' × 3 pts':mode?'Prix par changement':'',changes?'Total '+total+' pts':''].filter(Boolean).join(' · ')
  $('wear').title='Total : '+total+' points'
  refresh()
 }
@@ -2239,14 +2344,14 @@ function ui(){
  orderUI.forEach((v,j)=>menu.add(new Option(labels[v],j+1,false,j===mode-1)))
  menu.onchange=()=>{mode=+menu.value;ui()};$('tools').append(menu)
  button('tools','›',()=>{mode=mode%7+1;ui()}).ariaLabel='Réglage suivant'
- for(let i=0;i<[15,11,11,6,21,11,11][k];i++){
+ for(let i=0;i<[15,14,14,6,21,14,11][k];i++){
  let opt=[...draft];opt[k]=i
  let b=button('rack','',()=>{draft=opt;ui()})
  let label=k===4?hats[i]:k===6?styleNames[i]:k===0?'N° '+(i+1):k===3?'Ton '+(i+1):tintNames[i]
  if([1,2,3,5].includes(k)){
  let sample=document.createElement('i');sample.style.background=(k===3?skins:tones)[i];b.append(sample)
  }else{let img=new Image();img.src=draw(opt).toDataURL();img.alt='';b.append(img)}
- let text=document.createElement('span');text.textContent=label;b.append(text)
+ let text=document.createElement('span');text.textContent=label;b.append(text);let fee=document.createElement('small');fee.textContent=get(current)[k]===i?'Actuel':freeTint(k,i)?'Gratuit':'3 pts';b.append(fee)
  b.classList.toggle('picked',draft[k]===i);b.setAttribute('aria-pressed',draft[k]===i)
  }
  button('tabs','Annuler',()=>{draft=get(current);ui()}).ariaLabel='Annuler les modifications'
@@ -2261,7 +2366,11 @@ $('wear').onclick=()=>{
  acc.id=current;acc.mods[current]=[...draft];save();$('look').close()
 }
 $('look').addEventListener('close',()=>{current=acc.id;draft=get(acc.id);refresh()})
-return {balance:()=>acc.pts,change,render,open(){current=acc.id;page=Math.floor(current/15);draft=get(current);mode=0;ui()}}
+return {has:key=>!!acc.world?.includes(key),buy(items){
+ const total=items.reduce((sum,x)=>sum+x.price,0)
+ if(acc.pts<total)return false
+ acc.world=[...new Set([...(acc.world||[]),...items.map(x=>x.key)])];acc.pts-=total;save();return true
+},balance:()=>acc.pts,change,render,open(){current=acc.id;page=Math.floor(current/15);draft=get(current);mode=0;ui()}}
 })()
 function openStudio(){pr.open()}
 function renderPixel(...args){pr.render(...args)}
