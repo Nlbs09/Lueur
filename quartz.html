@@ -2214,9 +2214,10 @@ forms.lock=new T.SphereGeometry(1,24,16)
  }
  forms.lock.computeVertexNormals()
 }
+forms.smile=new T.TorusGeometry(1,.21,8,18,Math.PI)
 const pigments=new Map(),icons=new Map()
 function figure([hair,hue,suit,face,hat,trim,gear],id){
- const root=new T.Group(),head=new T.Group(),limbs=[],boots=[],eyes=[]
+ const root=new T.Group(),head=new T.Group(),limbs=[],boots=[],eyes=[],elbows=[],knees=[]
  root.add(head);head.position.y=.721
  const h=tones[hue],b=tones[suit],f=skins[face],a=tones[trim],ink='#182039',ivory='#fff4db'
  const dark=v=>'#'+new T.Color(v).multiplyScalar(.35).getHexString()
@@ -2239,6 +2240,8 @@ function figure([hair,hue,suit,face,hat,trim,gear],id){
  const leg=new T.Group();root.add(leg);boots.push(leg);parent=leg
  leg.position.set(u*.083,.255,0)
  piece(ink,0,-.093,0,.065,.132,.068)
+ const knee=new T.Group();knee.position.y=-.12;leg.add(knee);knees.push(knee)
+ const shin=new T.Group();shin.position.y=.12;knee.add(shin);parent=shin
  piece(night,0,-.251,.027,.077,.037,.105,0,'shoe')
  piece(bb,0,-.234,.027,.078,.097,.106,0,'shoe')
  piece(bb,0,-.155,0,.073,.053,.077,0,'band')
@@ -2247,6 +2250,9 @@ function figure([hair,hue,suit,face,hat,trim,gear],id){
  const arm=new T.Group();root.add(arm);limbs.push(arm);parent=arm
  arm.position.set(u*.151,.419,0)
  piece(b,0,-.066,0,.073,.117,.081)
+ const elbow=new T.Group();elbow.position.y=-.089;arm.add(elbow);elbows.push(elbow)
+ const lower=new T.Group();lower.position.y=.089;elbow.add(lower);parent=lower
+ piece(b,0,-.106,0,.061,.053,.066)
  piece(bb,0,-.132,0,.063,.029,.068,0,'band')
  piece(a,0,-.136,0,.064,.01,.069,0,'band')
  piece(ink,0,-.178,.01,.052,.059,.055)
@@ -2269,7 +2275,8 @@ function figure([hair,hue,suit,face,hat,trim,gear],id){
  piece(scarf,0,.489,.006,.224,.069,.189,.115)
  piece(scarf,.014,.464,.1,.181,.045,.098,-.14)
  const tail=new T.Group();root.add(tail);tail.position.set(.13,.47,-.103);parent=tail
- piece(scarf,.162,-.05,0,.199,.051,.041,-.34,'lock')
+ piece(scarf,.155,-.046,0,.19,.046,.039,-.32)
+ piece(gold,.296,-.094,.008,.009,.031,.024,-.32)
  piece(dark(scarf),.117,-.092,-.025,.148,.037,.035,-.67)
  parent=root
  piece(bb,0,.449,.201,.049,.05,.016)
@@ -2290,7 +2297,9 @@ function figure([hair,hue,suit,face,hat,trim,gear],id){
  piece(h,u*.225,.04-length*.026,.079,.055,.098+length*.042,.088,-u*.17,'lock')
  if(length===2)piece(h,u*.258,-.097,-.058,.064,.183,.092,u*.18,'lock')
  })
- piece(dark(f),0,-.118,.207,.022,.005,.006)
+ const smile=piece(dark(f),0,-.101,.217,.024,.016,.018,Math.PI,'smile')
+ both(u=>piece(f,u*.114,-.089,.196,.03,.01,.006))
+
  piece(h,0,.133,-.025,.282,.159,.229)
  const strand=(x,y,w,l,rot,z=.157)=>piece(h,x,y,z,w,l,.081,rot,'lock')
  if(style===0){strand(-.076,.155,.132,.193,-.99);strand(.126,.149,.093,.145,.47);strand(-.183,.141,.073,.136,-.58,.105)}
@@ -2325,7 +2334,13 @@ function figure([hair,hue,suit,face,hat,trim,gear],id){
  if(id%5===3||id===179)halo(neon,.39,.154,.117)
  jewel(neon,0,id%5===4?-.14:.107,.244,.034)
  }
- return {root,head,limbs,boots,eyes,tail,cloth}
+ const body=new T.Group()
+ for(const child of [...root.children])if(!boots.includes(child))body.add(child)
+ root.add(body)
+ const glints=new T.Group();root.add(glints);parent=glints
+ for(let j=0;j<7;j++)jewel(j%2?ivory:gold,0,0,0,.018)
+ glints.visible=false
+ return {root,head,limbs,boots,eyes,tail,cloth,body,glints,elbows,knees,smile}
 }
 const studio=new T.Scene(),lens=new T.OrthographicCamera(-.501,.501,.601,-.601,.01,8)
 lens.position.set(0,.82,3);lens.lookAt(0,.554,0)
@@ -2341,24 +2356,81 @@ function portraitURL(values,id=current){
  if(icons.size>=200)icons.delete(icons.keys().next().value)
  icons.set(hash,url);return url
 }
-let doll
+const rim=new T.DirectionalLight(0xffdfac,1.9)
+ rim.position.set(1,2,-3);studio.add(rim)
+const edge=new T.DirectionalLight(0xffe6bc,1.45)
+edge.position.set(-3,2,-5);edge.visible=false;s.add(edge)
+let doll,selectedAt=0,lastFigure=-1,lastFrame=0,yaw=0
+$('look').addEventListener('close',()=>{lastFigure=-1;edge.visible=false})
 function refresh(){
  if(doll)s.remove(doll.root)
- doll=figure(draft,current);s.add(doll.root)
+ if(lastFigure!==current||!$('look').open)selectedAt=performance.now()/1000
+ lastFigure=current;doll=figure(draft,current);s.add(doll.root)
 }
 refresh()
+
 function render(t,air,dress){
  for(const child of hero.children)if(child!==companion)child.visible=false
- const {root,head,limbs,boots,eyes,tail,cloth}=doll,scale=hero.scale.x*.99,breathe=.008*Math.sin(t*2.7),lift=dress?0:air
+ const {root,head,limbs,boots,eyes,tail,cloth,body,glints,elbows,knees,smile}=doll
+ edge.visible=dress
+ const dt=Math.max(0,Math.min(.07,t-lastFrame));lastFrame=t
+ const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
+ const pulse=(x,d)=>Math.sin(Math.PI*clamp(x/d))
+ const a=dress?null:flight, reduced=calm.matches,amp=reduced?0:1
+ const phase=a?clamp((t-a.start)/a.duration):1
+ const age=a?t-a.end:99
+ const hop=a?.raft?air:Math.sin(phase*Math.PI)
+ const jump=amp*hop*(a?.jump?1:.66),step=jump*stride
+ const land=amp*(dress?0:compression/.065)
+ const clock=t+current*.73,idle=amp*(1-jump)*(1-land)
+ const breath=Math.sin(clock*2.7)*idle, sway=Math.sin(clock*1.65)*idle
+ const time=dress?(t-selectedAt+7)%7:9
+ const hello=amp*smooth(time/.33)*(1-smooth((time-1.23)/.4))
+ const finish=win&&!dress?t-Math.max(win/1000,a?.end||0):10
+ const cheer=amp*smooth((finish-.06)/.32)*(1-smooth((finish-1.25)/.54))
+ const bounce=amp*pulse(finish-.12,.62)
+ const spin=amp*smooth((finish-.12)/.65)*Math.PI*2
+ const direction=a?Math.sign(a.dx-a.dz):0
+ const target=dress?-.12+.44*Math.sin((t-selectedAt)*.97)*amp:direction*.56*(1-smooth(age/.74))*amp-.09
+ yaw+=(target-yaw)*(1-Math.exp(-dt*15))
  root.position.copy(hero.position);root.quaternion.copy(C.quaternion)
- root.rotateX(dress?.09:.26);root.rotateY(dress?-.18+.37*Math.sin(t*.89):-.14+.08*Math.sin(t*1.7))
- root.rotateZ(.012*Math.sin(t*2)+lift*.083*Math.sin(t*9))
- root.scale.set(scale*(1+compression),scale*(1+breathe-compression),scale)
- for(let eye of eyes)eye.scale.y=1-.93*Math.pow(Math.max(0,Math.cos(t*1.72)),220)
- tail.rotation.z=.14*Math.sin(t*3)+lift*.58;tail.rotation.y=.23*Math.sin(t*2.7)
- cloth.rotation.x=-.31-lift*.43+breathe*4
- head.rotation.z=.034*Math.sin(t*1.9);head.position.y=.721+breathe
- for(let k=0;k<2;k++){const sign=k?1:-1;limbs[k].rotation.z=sign*(.29+lift*.46+breathe*3);boots[k].rotation.x=sign*lift*.54;limbs[k].rotation.x=-sign*lift*.5}
+ root.position.y+=bounce*.168
+ root.rotateX((dress?.075:.235)+.072*land+.068*jump)
+ root.rotateY(yaw+spin+(a?.portal?amp*phase*Math.PI*2:0))
+ root.rotateZ(.019*sway-.09*direction*jump-.045*hello)
+ const scale=hero.scale.x*.99
+ root.scale.set(scale*(1+.035*land),scale*(1-.032*land),scale)
+ body.position.y=breath*.009-.026*land+.012*cheer
+ body.rotation.y=step*.22+.042*sway
+ body.rotation.z=-.048*hello-.038*step
+ const glance=Math.sin(clock*.84)
+ head.rotation.y=.17*glance**5*idle+.1*direction*jump-.12*hello
+ head.rotation.x=.034*breath+.12*land-.1*jump-.08*cheer
+ head.rotation.z=.041*sway+.105*hello+.07*cheer
+ head.position.y=.721+.005*breath
+ smile.scale.x=.025+.013*(cheer+hello)
+ const blink=amp*Math.pow(Math.max(0,Math.cos(clock*1.71+.55*Math.sin(clock*.91))),180)
+ for(const eye of eyes)eye.scale.y=1-.94*blink
+ tail.rotation.z=.15*amp*Math.sin(clock*3)+.58*jump+.33*land+.53*cheer
+ tail.rotation.y=.26*amp*Math.sin(clock*2.7)-.38*step
+ cloth.rotation.x=-.31-.38*jump+.045*breath-.18*cheer
+ for(let k=0;k<2;k++){
+ const u=k?1:-1,wave=k?hello:0
+ limbs[k].rotation.z=u*(.26+.54*jump+.034*breath+.16*land+1.93*cheer+1.58*wave)
+ limbs[k].rotation.x=-u*step*.85-.13*wave
+ elbows[k].rotation.z=wave*(.72+.47*Math.sin(time*16))+u*cheer*.16
+ elbows[k].rotation.x=-.12-.29*jump-.14*land
+ boots[k].rotation.x=u*step*.85-.24*jump-.19*land-.16*bounce
+ boots[k].rotation.z=u*.075*bounce
+ knees[k].rotation.x=.33*land+.62*jump+.37*bounce
+ }
+ const sparkle=dress?time-.17:finish-.26
+ glints.visible=!reduced&&sparkle>0&&sparkle<1.04
+ if(glints.visible)glints.children.forEach((star,j)=>{
+ const v=clamp((sparkle-j*.044)/.77),angle=j*2.4+v*.54,r=.31+.23*v
+ star.position.set(Math.sin(angle)*r,.47+v*.64+.11*Math.cos(angle*3),Math.cos(angle)*r)
+ star.rotation.y=v*6;star.scale.setScalar(.024*Math.sin(Math.PI*v));star.scale.y*=1.8
+ })
 }
 const labels=['Coupe de cheveux','Couleur des cheveux','Couleur de la tenue','Teint','Accessoire de tête','Couleur des détails','Style de tenue']
 const styleNames=['Simple','Jupe','Armure','Veste','Robe','Écharpe','Gilet','Garde','Kimono','Ninja','Parka']
