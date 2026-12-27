@@ -2174,10 +2174,10 @@ const grades=['Classique','Rare','Épique','Légendaire']
 
 const pr=(()=>{
 const tones=['#ff6358','#ffc14f','#94da65','#4ad9ae','#55c4fa','#5579df','#a587ff','#ff8cc9','#ede6cf','#9e6949','#435272','#ef3345','#ffe239','#205ef1']
-const skins=['#ffddac','#edb17a','#b97855','#835046','#553738','#ffebda']
+const skins=['#dfbc81','#bd805e','#aabcca','#777d90','#51465b','#f6e8cd']
 const tribes='Aube Braise Mousse Onde Givre Nuit Iris Pivoine Lune Terre Éclipse Nova'.split(' ')
 const names='Néo Lia Sora Tao Nami Milo Yuna Kai Sol Noa Jin Alba Kimi Lou Rune'.split(' ')
-const hats=['Libre','Casquette','Bonnet','Couronne','Oreilles','Mage','Bandeau','Casque','Feuille','Cornes','Béret','Halo','Nœud','Plume','Visière','Ourson','Feutre','Audio','Samouraï','Dragon','Fleurs']
+const hats=['Aucun',...['I','II','III','IV'].flatMap(n=>['Halo','Cornes','Diadème','Ailes','Orbe'].map(x=>x+' '+n))]
 let acc={pts:0,id:0,owned:[0,31,62,93,124,155],mods:{}}
 try{Object.assign(acc,JSON.parse(localStorage.quartz1_wallet||'{}'))}catch{}
 const save=()=>{try{localStorage.quartz1_wallet=JSON.stringify(acc)}catch{}$('edit').dataset.score='✦ '+acc.pts}
@@ -2199,151 +2199,107 @@ const nova=[
 const defaults=i=>i>=165?nova[i-165]:[i%15,(i*7+Math.floor(i/15))%11,Math.floor(i/15),i%6,(i%15+Math.floor(i/15)*2)%15,(i*7+3)%11,i%7]
 const get=i=>[...(acc.mods[i]||defaults(i))]
 let current=acc.id, draft=get(current), page=0, mode=0
-const forms={oval:new T.SphereGeometry(1,24,16),cone:new T.ConeGeometry(1,2,24),band:new T.CylinderGeometry(.76,1,2,32),ring:new T.TorusGeometry(1,.095,10,40),gem:new T.OctahedronGeometry(1)}
-function lathe(points){
- return new T.LatheGeometry(points.map(([y,x])=>new T.Vector2(x,y)),32)
-}
-forms.tunic=lathe([[0,0],[0,.86],[.035,.97],[.12,1],[.58,.76],[.8,.85],[.9,.76],[.97,.45],[1,0]])
-forms.shoe=lathe([[0,0],[0,.88],[.1,1],[.4,.99],[.65,.91],[.92,.59],[1,0]])
-forms.lock=new T.SphereGeometry(1,24,16)
-{
- const p=forms.lock.attributes.position
- for(let i=0;i<p.count;i++){
- let x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=(1-y)/2
- p.setXYZ(i,x*(1-.64*t)+.64*t*t,y,z*(1-.55*t)+.26*Math.sin(t*3))
- }
- forms.lock.computeVertexNormals()
-}
-forms.smile=new T.TorusGeometry(1,.21,8,18,Math.PI)
+const forms={orb:new T.SphereGeometry(1,24,16),spire:new T.ConeGeometry(1,2,6),gem:new T.OctahedronGeometry(1),circle:new T.TorusGeometry(1,.024,8,48),bar:new T.BoxGeometry(2,2,2),boot:new T.CylinderGeometry(.76,1,2,10)}
 const pigments=new Map(),icons=new Map()
-function figure([hair,hue,suit,face,hat,trim,gear],id){
- const root=new T.Group(),head=new T.Group(),limbs=[],boots=[],eyes=[],elbows=[],knees=[]
- root.add(head);head.position.y=.721
- const h=tones[hue],b=tones[suit],f=skins[face],a=tones[trim],ink='#182039',ivory='#fff4db'
- const dark=v=>'#'+new T.Color(v).multiplyScalar(.35).getHexString()
- const hb=dark(h),bb=dark(b)
- let parent=root
- function piece(col,x,y,z,w,l,d,angle=0,type='oval'){
- if(!pigments.has(col))pigments.set(col,new T.MeshStandardMaterial({color:col,roughness:.78,metalness:.02,emissive:col,emissiveIntensity:.085}))
- const m=new T.Mesh(forms[type],pigments.get(col));parent.add(m);m.position.set(x,y,z);m.scale.set(w,l,d);m.rotation.z=angle;return m
+function silk(key,rows,open=0,fold=0,slope=0){
+ if(forms[key])return key
+ const vertices=[],indices=[],n=48
+ rows.forEach(([y,width,depth,back=0,tip=0],j)=>{
+ for(let i=0;i<=n;i++){
+ const a=open+(Math.PI-open)*2*i/n,side=Math.sin(a),front=Math.cos(a),flute=1+fold*Math.cos(a*8)
+ vertices.push(side*width*flute,y+tip*Math.abs(side)+slope*side*(1-j/(rows.length-1)),front*depth*flute+back)
+ if(j&&i){const k=j*(n+1)+i;indices.push(k-n-2,k-n-1,k,k-n-2,k,k-1)}
+ }
+ })
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals()
+ forms[key]=geo;return key
+}
+const robe=silk('robe',[[0,.184,.128],[.23,.116,.085],[.35,.105,.087],[.49,.157,.102],[.54,.069,.061]],0,.025)
+const mantle=silk('mantle',[[0,.223,.165,0,.052],[.086,.199,.139],[.165,.099,.098]],0,.02,-.029)
+const mask=silk('mask',[[0,.029,.035],[.058,.105,.084],[.183,.126,.107],[.248,.064,.071],[.258,0,0]],0,0)
+function figure([cut,hue,suit,face,hat,trim,gear],id){
+ const root=new T.Group(),body=new T.Group(),head=new T.Group(),cape=new T.Group(),arms=[],legs=[]
+ root.add(body);body.add(head,cape);head.position.y=.719;cape.position.y=.706
+ const mix=(x,y,k)=>'#'+new T.Color(x).lerp(new T.Color(y),k).getHexString()
+ const ink='#0b101c',coal='#151c2d',steel='#768597',metal=skins[face],light=mix(tones[trim],'#fff9e6',.52)
+ const deep=mix(ink,tones[suit],.095),cloth=mix(coal,tones[suit],.245),hood=mix(coal,tones[hue],.235)
+ const accent=mix(tones[trim],metal,.34),lining=mix(ink,tones[hue],.075)
+ let parent=body
+ function part(shape,color,x,y,z,w=1,h=1,d=1,angle=0,finish=0){
+ const key=color+':'+finish
+ if(!pigments.has(key))pigments.set(key,finish===2?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:finish?.34:.86,metalness:finish?.56:.03,emissive:color,emissiveIntensity:.09}))
+ const m=new T.Mesh(forms[shape],pigments.get(key));m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.z=angle;parent.add(m);return m
  }
  const both=fn=>{for(const u of [-1,1])fn(u)}
- const jewel=(color,x,y,z,size)=>piece(color,x,y,z,size,size*1.35,size,0,'gem')
- const band=(color,y,w,l,d)=>piece(color,0,y,0,w,l,d,0,'band')
- const halo=(color,y,w,d)=>{let o=piece(color,0,y,0,w,d,w);o.geometry=forms.ring;o.scale.set(w,w,d);o.rotation.x=Math.PI/2;return o}
-
- const long=[1,4,8].includes(gear),night=dark(ink),gold='#ffcf80'
- const hem=long?.16:.225
- const cloth=piece(bb,0,.395,-.118,.25,.304,.121,-.15)
- cloth.rotation.x=-.31
+ const gem=(x,y,z,w,h,col=accent)=>part('gem',col,x,y,z,w,h,w*.51,0,1)
+ const ring=(y,r,col,tilt)=>{const m=part('circle',col,0,y,0,r,r,r,0,1);m.rotation.x=tilt;return m}
+ const cutType=cut%5,tier=Math.floor(cut/5),length=[.53,.61,.49,.59,.65,.56,.47,.62,.58,.54,.66][gear]
+ const spread=[.259,.24,.221,.28,.298,.243,.23,.266,.226,.24,.287][gear]
+ const slit=.48+(gear%4)*.155
+ const fabric=silk('c'+gear,[[-length,spread,.192,-.12,.032],[-length+.018,spread-.006,.188,-.117,.032],[-.29,.201,.154,-.058],[-.085,.183,.118,-.025],[0,.124,.092]],slit,.047,(gear%3-1)*.067)
+ parent=cape;part(fabric,deep,0,0,0)
+ const seam=silk('s'+gear,[[-length+.013,spread,.193,-.119,.032],[-length+.022,spread-.003,.19,-.118,.032],[-length+.023,spread-.003,.19,-.118,.032]],slit,.047,(gear%3-1)*.067)
+ part(seam,accent,0,0,0,1.012,1,1.012,0,1)
+ parent=body
  both(u=>{
- const leg=new T.Group();root.add(leg);boots.push(leg);parent=leg
- leg.position.set(u*.083,.255,0)
- piece(ink,0,-.093,0,.065,.132,.068)
- const knee=new T.Group();knee.position.y=-.12;leg.add(knee);knees.push(knee)
- const shin=new T.Group();shin.position.y=.12;knee.add(shin);parent=shin
- piece(night,0,-.251,.027,.077,.037,.105,0,'shoe')
- piece(bb,0,-.234,.027,.078,.097,.106,0,'shoe')
- piece(bb,0,-.155,0,.073,.053,.077,0,'band')
- piece(a,0,-.119,0,.065,.012,.073,0,'band')
- piece(gold,u*.032,-.147,.071,.012,.012,.01)
- const arm=new T.Group();root.add(arm);limbs.push(arm);parent=arm
- arm.position.set(u*.151,.419,0)
- piece(b,0,-.066,0,.073,.117,.081)
- const elbow=new T.Group();elbow.position.y=-.089;arm.add(elbow);elbows.push(elbow)
- const lower=new T.Group();lower.position.y=.089;elbow.add(lower);parent=lower
- piece(b,0,-.106,0,.061,.053,.066)
- piece(bb,0,-.132,0,.063,.029,.068,0,'band')
- piece(a,0,-.136,0,.064,.01,.069,0,'band')
- piece(ink,0,-.178,.01,.052,.059,.055)
- piece(ink,-u*.035,-.171,.047,.022,.035,.025)
- parent=root
+ const leg=new T.Group();root.add(leg);legs.push(leg);leg.position.set(u*.068,.351,0);parent=leg
+ part('boot',ink,0,-.159,0,.052,.16,.056)
+ part('boot',coal,0,-.237,.003,.055,.086,.061)
+ part('boot',metal,0,-.163,0,.048,.009,.054,0,1)
+ part('boot',ink,0,-.318,.023,.061,.032,.098)
+ const arm=new T.Group();body.add(arm);arms.push(arm);parent=arm;arm.position.set(u*.147,.607,.012)
+ part('boot',deep,0,-.106,0,.052,.125,.061)
+ part('boot',lining,0,-.212,0,.049,.043,.054)
+ part('boot',metal,0,-.238,0,.05,.007,.055,0,1)
+ part('orb',ink,0,-.272,.013,.038,.058,.045)
  })
- const width=long?.213:.186
- piece(b,0,hem,0,width,.495-hem,.14,0,'tunic')
- piece(bb,0,hem+.016,0,width*.995,.012,.142,0,'band')
- piece(gear===9?ink:bb,0,.327,0,.168,.026,.13,0,'band')
- jewel(gold,0,.326,.136,.019)
- if([2,7].includes(gear))both(u=>{piece(gear===2?a:bb,u*.169,.421,.018,.091,.063,.105);piece(gold,u*.169,.405,.115,.014,.014,.014)})
- if([3,6,9].includes(gear))both(u=>piece(gear===6?bb:a,u*.057,.369,.126,.017,.101,.014,u*(gear===9?.49:.13)))
- if(gear===4)both(u=>piece(a,u*.087,.278,.124,.042,.101,.024,-u*.48))
- if(gear===8)piece(a,0,.373,.132,.024,.125,.021,-.94)
- if(gear===5)piece(a,.14,.322,.145,.045,.147,.027,.29)
- if(gear===10)both(u=>piece(ivory,u*.17,.27,.078,.073,.04,.063))
- const scarf=gear===10?ivory:gear===9?ink:a
- piece(dark(scarf),0,.462,0,.219,.066,.186,-.075)
- piece(scarf,0,.489,.006,.224,.069,.189,.115)
- piece(scarf,.014,.464,.1,.181,.045,.098,-.14)
- const tail=new T.Group();root.add(tail);tail.position.set(.13,.47,-.103);parent=tail
- piece(scarf,.155,-.046,0,.19,.046,.039,-.32)
- piece(gold,.296,-.094,.008,.009,.031,.024,-.32)
- piece(dark(scarf),.117,-.092,-.025,.148,.037,.035,-.67)
- parent=root
- piece(bb,0,.449,.201,.049,.05,.016)
- jewel(gold,0,.45,.216,.038)
- jewel(ivory,0,.455,.238,.018)
- parent=head
- const length=Math.floor(hair/5),style=hair%5
- piece(hb,0,-length*.034,-.047,.286,.245+length*.043,.225)
- both(u=>piece(f,u*.233,-.034,.006,.052,.059,.046))
- piece(f,0,0,.018,.258,.224,.224)
+ parent=body
+ part(robe,deep,0,.174,0)
+ part('boot',ink,0,.462,0,.126,.034,.105)
+ part('bar',metal,0,.465,.104,.033,.014,.006,0,1)
+ const sash=part('bar',cloth,0,.332,.119,.052,.155,.009,-.058);sash.rotation.x=-.14
+ gem(.009,.293,.143,.012,.042)
+ if(gear%3===2)both(u=>part('bar',metal,u*.06,.529,.099,.008,.075,.009,u*.57,1))
+ if(gear%3===1)part('bar',lining,0,.531,.114,.029,.14,.012,-.98)
+ part(mantle,cloth,0,.536,0)
+ part(mantle,deep,0,.574,0,.94,.87,.96)
+ part('orb',lining,0,.697,0,.153,.057,.133,-.13)
  both(u=>{
- const eye=new T.Group();head.add(eye);eyes.push(eye);parent=eye;eye.position.set(u*.093,-.035,.225);eye.rotation.y=u*.34
- piece(night,0,0,0,.026,.043,.015)
- piece(ink,0,-.012,.01,.021,.027,.009)
- piece('#ffffff',-.007,.015,.015,.008,.01,.006)
- parent=head
- piece(hb,u*.096,.029,.225,.038,.007,.008,u*.09)
- piece(h,u*.225,.04-length*.026,.079,.055,.098+length*.042,.088,-u*.17,'lock')
- if(length===2)piece(h,u*.258,-.097,-.058,.064,.183,.092,u*.18,'lock')
+ part('bar',metal,u*.084,.584+u*.013,.136,.004,.087,.005,-u*1.17+.14,1)
+ if([2,6,7,10].includes(gear))part('gem',metal,u*.183,.626,.024,.062,.047,.107,u*.31,1)
  })
- const smile=piece(dark(f),0,-.101,.217,.024,.016,.018,Math.PI,'smile')
- both(u=>piece(f,u*.114,-.089,.196,.03,.01,.006))
-
- piece(h,0,.133,-.025,.282,.159,.229)
- const strand=(x,y,w,l,rot,z=.157)=>piece(h,x,y,z,w,l,.081,rot,'lock')
- if(style===0){strand(-.076,.155,.132,.193,-.99);strand(.126,.149,.093,.145,.47);strand(-.183,.141,.073,.136,-.58,.105)}
- if(style===1)both(u=>strand(u*.115,.15,.117,.158,u*.84))
- if(style===2)for(let k=-2;k<=2;k++)strand(k*.085,.15+.019*Math.cos(k),.087,.105,.17*k,.166-.016*k*k)
- if(style===3)for(let k=-2;k<=2;k++)strand(k*.081,.182-.015*k*k,.089,.129,2.52,.149-.012*k*k)
- if(style===4){strand(-.009,.143,.106,.227,-1.34);strand(.148,.15,.086,.129,.45,.125)}
- if(length===1)piece(h,.13,.224,-.095,.123,.123,.118)
- if(length===2)both(u=>piece(h,u*.248,.132,-.071,.099,.098,.105))
- switch(hat){
- case 1:case 10:piece(b,hat===10?-.048:0,.215,0,.295,.131,.262,.14);piece(a,.034,.17,.184,.245,.023,.162);break
- case 2:piece(b,0,.218,0,.293,.165,.252);band(a,.17,.302,.034,.263);piece(a,0,.376,0,.065,.065,.065);break
- case 3:band(a,.257,.206,.041,.173);for(let k=-1;k<2;k++)piece(a,k*.138,.31,.117,.069,k?.077:.105,.05,-k*.22,'cone');jewel(ivory,0,.273,.178,.04);break
- case 4:case 15:both(u=>{piece(b,u*.205,.231,0,.094,.12,.081,-u*.33,hat===4?'cone':'oval');piece(a,u*.205,.231,.047,.05,.058,.039)});break
- case 5:case 16:piece(b,0,.208,0,.35,.03,.321);piece(b,0,.304,0,.236,.114,.219,.12,hat===5?'cone':'band');band(a,.25,.222,.026,.209);break
- case 6:band(a,.142,.289,.034,.247);both(u=>piece(a,-.276,.14+u*.036,0,.089,.034,.045,-u*.48));break
- case 7:piece(b,0,.147,0,.31,.188,.261);band(a,.098,.312,.023,.266);both(u=>piece(bb,u*.27,.013,.043,.053,.104,.119));break
- case 8:both(u=>piece(a,u*.06,.308,0,.093,.036,.042,u*.55));break
- case 9:case 19:case 18:both(u=>piece(a,u*.24,.235,.025,.069,.148,.072,-u*.42,'cone'));if(hat===18||hat===19){band(b,.163,.29,.037,.246);jewel(a,0,.199,.254,.067)}break
- case 11:halo(a,.34,.213,.186);break
- case 12:both(u=>piece(a,.148+u*.061,.179,.172,.07,.049,.043,u*.31));piece(b,.148,.179,.218,.035,.035,.035);break
- case 13:piece(a,-.219,.243,.087,.045,.153,.04,.44);break
- case 14:piece(ink,0,-.013,.228,.255,.065,.045);piece(a,0,-.013,.269,.19,.014,.009);break
- case 17:both(u=>{piece(ink,u*.275,-.012,0,.054,.103,.112);piece(a,u*.31,-.012,0,.029,.074,.081)});piece(b,0,.025,0,.289,.282,.112,0,'ring');break
- case 20:for(let k=-2;k<=2;k++){piece(a,k*.103,.176-.015*k*k,.199-.02*k*k,.058,.053,.048);piece(ivory,k*.103,.176-.015*k*k,.242-.02*k*k,.019,.02,.018)}break
+ gem(0,.554,.165,.037,.061,metal)
+ const core=part('gem',light,0,.554,.184,.016,.034,.011,0,2)
+ parent=head
+ const width=.167+tier*.011,peak=[.339,.31,.361,.316,.349][cutType]
+ const hoodMesh=silk('hood'+cut,[[-.024,width,.136,-.021,.028],[.085,width*.963,.149,-.021],[.205,width*.91,.15,-.015],[.269,width*.72,.126,-.021],[peak-.022,width*(cutType%2?.46:.23),.061,-.028],[peak,.001,.001,-.043]],0,.014,(cutType-2)*.012)
+ part(hoodMesh,hood,0,0,0)
+ part(mask,metal,0,.008,.081,1.08,1.016,.86,0,1)
+ part(mask,'#070c16',0,.013,.094,1,.97,.87)
+ both(u=>{
+ const angle=u*(.71+.075*cutType)
+ part('gem',lining,u*.076,.221,.158,.029,.118,.043,angle)
+ part('gem',hood,u*.083,.237,.153,.042,.124,.046,angle)
+ part('gem',lining,u*.129,.102,.107,.041,.14,.058,-u*.13)
+ part('gem',light,u*.048,.142,.19,.031,.006,.007,u*.13,2)
+ if(tier)part('gem',metal,u*.14,.072,.16,.007,.062,.008,-u*.13,1)
+ if(tier===2)gem(u*.166,.013,.101,.012,.049)
+ })
+ gem(0,.213,.194,.012,.031,metal)
+ if(hat){
+ const mode=(hat-1)%5,level=Math.floor((hat-1)/5)
+ if(mode===0)ring(.356,.119+.016*level,accent,1.48-level*.12)
+ if(mode===1)both(u=>part('spire',metal,u*.152,.268,.024,.032,.092+level*.019,.035,-u*(.29+level*.13),1))
+ if(mode===2)for(let k=-level-1;k<=level+1;k++)gem(k*.04,.299-Math.abs(k)*.018,.113,.019,.083-Math.abs(k)*.012,metal)
+ if(mode===3)both(u=>{for(let k=0;k<=level;k++)part('gem',k%2?accent:metal,u*(.163+k*.014),.192-k*.025,.064,.026,.097,.022,-u*(.47+k*.19),1)})
+ if(mode===4){ring(.166,.231+level*.013,metal,.1).position.z=-.143;gem(0,.395+level*.013,-.141,.017,.041)}
  }
- if(id>=165){
- const neon=[a,'#89faff','#ffab58','#e8aaff','#ff687a'][id%5]
- both(u=>{jewel(neon,u*.255,-.108,.099,.034);if(id%5===2)jewel(neon,u*.303,.13,0,.055)})
- if(id%5===0||id%5===4)piece(ink,0,-.141,.163,.202,.078,.076)
- if(id%5===1)piece(neon,0,.074,.228,.21,.014,.022)
- if(id%5===3||id===179)halo(neon,.39,.154,.117)
- jewel(neon,0,id%5===4?-.14:.107,.244,.034)
- }
- const body=new T.Group()
- for(const child of [...root.children])if(!boots.includes(child))body.add(child)
- root.add(body)
- const glints=new T.Group();root.add(glints);parent=glints
- for(let j=0;j<7;j++)jewel(j%2?ivory:gold,0,0,0,.018)
- glints.visible=false
- return {root,head,limbs,boots,eyes,tail,cloth,body,glints,elbows,knees,smile}
+ if(id>=165){both(u=>{gem(u*.19,.036,.054,.014,.066,accent);gem(u*.19,-.042,.054,.007,.015,light)});if(id%5===4)ring(.369,.098,light,1.44)}
+ return {root,body,head,cape,arms,legs,core}
 }
-const studio=new T.Scene(),lens=new T.OrthographicCamera(-.501,.501,.601,-.601,.01,8)
-lens.position.set(0,.82,3);lens.lookAt(0,.554,0)
+const studio=new T.Scene(),lens=new T.OrthographicCamera(-.509,.509,.611,-.611,.01,8)
+lens.position.set(0,.82,3);lens.lookAt(0,.568,0)
 const key=new T.DirectionalLight(0xfff1de,2.1);key.position.set(-3,6,5)
 studio.add(key,new T.HemisphereLight(0xf6fbff,0xb7bdde,1.94))
 let photo
@@ -2358,7 +2314,7 @@ function portraitURL(values,id=current){
 }
 const rim=new T.DirectionalLight(0xffdfac,1.9)
  rim.position.set(1,2,-3);studio.add(rim)
-const edge=new T.DirectionalLight(0xffe6bc,1.45)
+const edge=new T.DirectionalLight(0xbdeaff,2.4)
 edge.position.set(-3,2,-5);edge.visible=false;s.add(edge)
 let doll,selectedAt=0,lastFigure=-1,lastFrame=0,yaw=0
 $('look').addEventListener('close',()=>{lastFigure=-1;edge.visible=false})
@@ -2369,71 +2325,40 @@ function refresh(){
 }
 refresh()
 
+
 function render(t,air,dress){
  for(const child of hero.children)if(child!==companion)child.visible=false
- const {root,head,limbs,boots,eyes,tail,cloth,body,glints,elbows,knees,smile}=doll
+ const {root,body,head,cape,arms,legs,core}=doll
  edge.visible=dress
  const dt=Math.max(0,Math.min(.07,t-lastFrame));lastFrame=t
- const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
- const pulse=(x,d)=>Math.sin(Math.PI*clamp(x/d))
- const a=dress?null:flight, reduced=calm.matches,amp=reduced?0:1
- const phase=a?clamp((t-a.start)/a.duration):1
- const age=a?t-a.end:99
- const hop=a?.raft?air:Math.sin(phase*Math.PI)
- const jump=amp*hop*(a?.jump?1:.66),step=jump*stride
+ const a=dress?null:flight,amp=calm.matches?0:1
+ const phase=a?Math.max(0,Math.min(1,(t-a.start)/a.duration)):1
+ const hop=amp*(a?.raft?air:Math.sin(phase*Math.PI)),step=hop*stride
  const land=amp*(dress?0:compression/.065)
- const clock=t+current*.73,idle=amp*(1-jump)*(1-land)
- const breath=Math.sin(clock*2.7)*idle, sway=Math.sin(clock*1.65)*idle
- const time=dress?(t-selectedAt+7)%7:9
- const hello=amp*smooth(time/.33)*(1-smooth((time-1.23)/.4))
- const finish=win&&!dress?t-Math.max(win/1000,a?.end||0):10
- const cheer=amp*smooth((finish-.06)/.32)*(1-smooth((finish-1.25)/.54))
- const bounce=amp*pulse(finish-.12,.62)
- const spin=amp*smooth((finish-.12)/.65)*Math.PI*2
- const direction=a?Math.sign(a.dx-a.dz):0
- const target=dress?-.12+.44*Math.sin((t-selectedAt)*.97)*amp:direction*.56*(1-smooth(age/.74))*amp-.09
+ const breath=Math.sin(t*2.15+current*.7)*amp
+ const dir=a?Math.sign(a.dx-a.dz):0
+ const target=dress?-.14+.39*Math.sin((t-selectedAt)*.64)*amp:dir*.64*Math.exp(-Math.max(0,t-(a?.end||0))*2.4)*amp-.09
  yaw+=(target-yaw)*(1-Math.exp(-dt*15))
  root.position.copy(hero.position);root.quaternion.copy(C.quaternion)
- root.position.y+=bounce*.168
- root.rotateX((dress?.075:.235)+.072*land+.068*jump)
- root.rotateY(yaw+spin+(a?.portal?amp*phase*Math.PI*2:0))
- root.rotateZ(.019*sway-.09*direction*jump-.045*hello)
- const scale=hero.scale.x*.99
- root.scale.set(scale*(1+.035*land),scale*(1-.032*land),scale)
- body.position.y=breath*.009-.026*land+.012*cheer
- body.rotation.y=step*.22+.042*sway
- body.rotation.z=-.048*hello-.038*step
- const glance=Math.sin(clock*.84)
- head.rotation.y=.17*glance**5*idle+.1*direction*jump-.12*hello
- head.rotation.x=.034*breath+.12*land-.1*jump-.08*cheer
- head.rotation.z=.041*sway+.105*hello+.07*cheer
- head.position.y=.721+.005*breath
- smile.scale.x=.025+.013*(cheer+hello)
- const blink=amp*Math.pow(Math.max(0,Math.cos(clock*1.71+.55*Math.sin(clock*.91))),180)
- for(const eye of eyes)eye.scale.y=1-.94*blink
- tail.rotation.z=.15*amp*Math.sin(clock*3)+.58*jump+.33*land+.53*cheer
- tail.rotation.y=.26*amp*Math.sin(clock*2.7)-.38*step
- cloth.rotation.x=-.31-.38*jump+.045*breath-.18*cheer
+ root.rotateX((dress?.061:.205)+.067*land+.075*hop)
+ root.rotateY(yaw)
+ root.scale.setScalar(hero.scale.x*.99)
+ body.position.y=breath*.005-.029*land
+ body.rotation.y=step*.125
+ head.rotation.y=.095*Math.sin(t*.9)*amp+.12*dir*hop
+ head.rotation.x=.021*breath+.094*land-.071*hop
+ cape.rotation.x=.08+.054*breath+.51*hop+.12*land
+ cape.rotation.z=.049*Math.sin(t*1.72)*amp-.08*step
+ core.scale.y=.034+.003*breath
  for(let k=0;k<2;k++){
- const u=k?1:-1,wave=k?hello:0
- limbs[k].rotation.z=u*(.26+.54*jump+.034*breath+.16*land+1.93*cheer+1.58*wave)
- limbs[k].rotation.x=-u*step*.85-.13*wave
- elbows[k].rotation.z=wave*(.72+.47*Math.sin(time*16))+u*cheer*.16
- elbows[k].rotation.x=-.12-.29*jump-.14*land
- boots[k].rotation.x=u*step*.85-.24*jump-.19*land-.16*bounce
- boots[k].rotation.z=u*.075*bounce
- knees[k].rotation.x=.33*land+.62*jump+.37*bounce
+ const u=k?1:-1
+ arms[k].rotation.z=u*(.126+.24*hop+.015*breath+.061*land)
+ arms[k].rotation.x=-u*step*.58-.111
+ legs[k].rotation.x=u*step*.62-.15*hop
  }
- const sparkle=dress?time-.17:finish-.26
- glints.visible=!reduced&&sparkle>0&&sparkle<1.04
- if(glints.visible)glints.children.forEach((star,j)=>{
- const v=clamp((sparkle-j*.044)/.77),angle=j*2.4+v*.54,r=.31+.23*v
- star.position.set(Math.sin(angle)*r,.47+v*.64+.11*Math.cos(angle*3),Math.cos(angle)*r)
- star.rotation.y=v*6;star.scale.setScalar(.024*Math.sin(Math.PI*v));star.scale.y*=1.8
- })
 }
-const labels=['Coupe de cheveux','Couleur des cheveux','Couleur de la tenue','Teint','Accessoire de tête','Couleur des détails','Style de tenue']
-const styleNames=['Simple','Jupe','Armure','Veste','Robe','Écharpe','Gilet','Garde','Kimono','Ninja','Parka']
+const labels=['Capuche','Couleur de la capuche','Couleur de la tenue','Métal du masque','Ornement','Lueur','Coupe du manteau']
+const styleNames=['Veilleur','Errant','Sentinelle','Oracle','Pèlerin','Sillage','Garde','Régent','Nomade','Éclipse','Exil']
 const tintNames=['Corail','Or','Lime','Menthe','Azur','Océan','Iris','Rose','Crème','Brun','Nuit','Rouge','Jaune','Bleu']
 const orderUI=[0,1,3,6,2,4,5]
 function freeTint(k,v){return k===3||([1,2,5].includes(k)&&v>=11)}
@@ -2478,7 +2403,7 @@ function ui(){
  for(let i=0;i<[15,14,14,6,21,14,11][k];i++){
  let opt=[...draft];opt[k]=i
  let b=button('rack','',()=>{draft=opt;ui()})
- let label=k===4?hats[i]:k===6?styleNames[i]:k===0?'N° '+(i+1):k===3?'Ton '+(i+1):tintNames[i]
+ let label=k===4?hats[i]:k===6?styleNames[i]:k===0?'N° '+(i+1):k===3?['Or','Cuivre','Argent','Acier','Obsidienne','Ivoire'][i]:tintNames[i]
  if([1,2,3,5].includes(k)){
  let sample=document.createElement('i');sample.style.background=(k===3?skins:tones)[i];b.append(sample)
  }else{let img=new Image();img.src=portraitURL(opt);img.alt='';b.append(img)}
