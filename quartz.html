@@ -3188,28 +3188,28 @@ function render(t,air,dress){
  const target=dress?(angle??(-.08+.25*Math.sin((t-selectedAt)*.64)*amp)):dir*.64*Math.exp(-Math.max(0,t-(a?.end||0))*2.4)*amp-.09
  yaw+=(target-yaw)*(1-Math.exp(-dt*15))
  root.position.copy(hero.position);root.quaternion.copy(C.quaternion)
- root.rotateZ(-dir*(.107*reach+.058*push+.055*glide)+.032*stride*land)
+ root.rotateZ(-dir*(.132*reach+.068*push+.055*glide)+.032*stride*land)
  root.rotateX((dress?.01:.035)+.045*land+.058*hop)
  root.rotateY(yaw)
  root.scale.setScalar(hero.scale.x*.99)
- body.position.y=breath*.005-.044*land+.016*walk+.009*glide
- body.rotation.y=step*.18;body.rotation.z=.043*step+.021*glide
+ body.position.y=breath*.005-.044*land+.027*walk+.009*glide
+ body.rotation.y=step*.211;body.rotation.z=.051*step+.021*glide
  head.rotation.y=.075*Math.sin(t*.9)*amp+.17*dir*hop-.125*step
  head.rotation.x=.017*breath+.038*land-.061*hop-.036*push
 
  head.rotation.z=.022*breath-.049*step+dir*.053*push
  if(scarf){
- scarf.rotation.z=.18+.035*breath-.32*dir*reach+.12*stride*settle
- scarf.rotation.x=-.063-.33*reach-.102*glide-.155*settle
+ scarf.rotation.z=.18+.035*breath-.391*dir*reach+.12*stride*settle
+ scarf.rotation.x=-.063-.398*reach-.102*glide-.155*settle
  }
  const blink=amp*Math.pow(Math.max(0,Math.cos(t*1.48+.38*Math.sin(t*.7))),220)
  for(const eye of eyes)eye.scale.y=eye.userData.rest*(1-.9*blink)
   for(let k=0;k<2;k++){
  const u=k?1:-1
- arms[k].rotation.z=u*(.126+(a?.jump?.82:.31)*hop+.015*breath+.12*land+.22*glide)
- arms[k].rotation.x=-u*step*.89-.111+.24*push+.095*settle
- legs[k].rotation.x=u*step*.91-.106*hop+.18*push
- legs[k].position.y=.218+.041*reach*(u===stride?1:.36)-.012*land
+ arms[k].rotation.z=u*(.126+(a?.jump?.88:.375)*hop+.015*breath+.12*land+.22*glide)
+ arms[k].rotation.x=-u*step*1.04-.111+.24*push+.095*settle
+ legs[k].rotation.x=u*step*1.055-.106*hop+.18*push
+ legs[k].position.y=.218+.056*reach*(u===stride?1:.36)-.012*land
  legs[k].rotation.z=u*(.09*land+.058*reach)
  }
 }
