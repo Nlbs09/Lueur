@@ -190,7 +190,7 @@ header nav button svg,#dockBar button svg,#elevation svg{height:20px;width:20px}
 @media(max-height:540px){#brand svg{width:95px;height:19px}#look #atelier #rack{max-height:34dvh}}
 @media(max-width:360px){#brand svg{width:112px;height:22px}#look #atelier #tabs button{font-size:11px;padding:0 5px}}
 
-#look #atelier #rack button.locked img{filter:grayscale(.85) brightness(.78);opacity:.84}
+#look #atelier #rack button.locked img{filter:grayscale(.54) brightness(.86);opacity:.93}
 #look #atelier #rack button.locked{position:relative;color:#c3cecd}
 #look #atelier #rack button.locked:before{content:'';position:absolute;right:5px;top:7px;width:7px;height:6px;background:#b9c9cc;z-index:1}
 #look #atelier #rack button.locked:after{content:'';position:absolute;right:6px;top:3px;width:3px;height:4px;border:1px solid #b9c9cc}
@@ -1526,8 +1526,8 @@ function frame(now){
  mark.scale.setScalar(training?1.27+.12*Math.sin(t*4):1+.045*Math.sin(t*2))
  if(win&&!done&&!document.querySelector('dialog[open]')&&now-win>2600){if(training){finishLesson()}else if(n===sequence.at(-1)){done=true;$('msg').innerHTML='Les vingt-quatre chapitres brillent.<br>Touche le ciel pour rejouer.'}else{n=nextIndex(n);start()}}
  if(dressing){
- let pos=new T.Vector3(innerWidth/innerHeight>=1.2?.46:0,innerWidth/innerHeight>=1.2?.05:.58,0).unproject(C),scale=(C.top-C.bottom)*.21
- hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.y-=scale*.46;hero.rotation.y=.78+.14*Math.sin(t*.65)
+ let pos=new T.Vector3(innerWidth/innerHeight>=1.2?.46:0,innerWidth/innerHeight>=1.2?.05:.58,0).unproject(C),scale=(C.top-C.bottom)*(innerWidth/innerHeight>=1.2?.37:.275)
+ hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.add(new T.Vector3(0,-scale*.54,0).applyQuaternion(C.quaternion));hero.rotation.y=.78+.14*Math.sin(t*.65)
  }
  companion.visible=prefs.pet>0
  companion.position.set(.475+.05*Math.sin(t*1.4),.55+.065*Math.sin(t*2),.08*Math.sin(t))
@@ -2200,59 +2200,104 @@ const defaults=i=>i>=165?nova[i-165]:[i%15,(i*7+Math.floor(i/15))%11,Math.floor(
 const get=i=>[...(acc.mods[i]||defaults(i))]
 let current=acc.id, draft=get(current), page=0, mode=0
 const forms={oval:new T.SphereGeometry(1,24,16),cone:new T.ConeGeometry(1,2,24),band:new T.CylinderGeometry(.76,1,2,32),ring:new T.TorusGeometry(1,.095,10,40),gem:new T.OctahedronGeometry(1)}
+function lathe(points){
+ return new T.LatheGeometry(points.map(([y,x])=>new T.Vector2(x,y)),32)
+}
+forms.tunic=lathe([[0,0],[0,.86],[.035,.97],[.12,1],[.58,.76],[.8,.85],[.9,.76],[.97,.45],[1,0]])
+forms.shoe=lathe([[0,0],[0,.88],[.1,1],[.4,.99],[.65,.91],[.92,.59],[1,0]])
+forms.lock=new T.SphereGeometry(1,24,16)
+{
+ const p=forms.lock.attributes.position
+ for(let i=0;i<p.count;i++){
+ let x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=(1-y)/2
+ p.setXYZ(i,x*(1-.64*t)+.64*t*t,y,z*(1-.55*t)+.26*Math.sin(t*3))
+ }
+ forms.lock.computeVertexNormals()
+}
 const pigments=new Map(),icons=new Map()
 function figure([hair,hue,suit,face,hat,trim,gear],id){
- const root=new T.Group(),head=new T.Group(),limbs=[],boots=[]
- root.add(head);head.position.y=.653
+ const root=new T.Group(),head=new T.Group(),limbs=[],boots=[],eyes=[]
+ root.add(head);head.position.y=.721
  const h=tones[hue],b=tones[suit],f=skins[face],a=tones[trim],ink='#182039',ivory='#fff4db'
  const dark=v=>'#'+new T.Color(v).multiplyScalar(.35).getHexString()
  const hb=dark(h),bb=dark(b)
  let parent=root
  function piece(col,x,y,z,w,l,d,angle=0,type='oval'){
- if(!pigments.has(col))pigments.set(col,new T.MeshStandardMaterial({color:col,roughness:.6,metalness:.035,emissive:col,emissiveIntensity:.13}))
+ if(!pigments.has(col))pigments.set(col,new T.MeshStandardMaterial({color:col,roughness:.78,metalness:.02,emissive:col,emissiveIntensity:.085}))
  const m=new T.Mesh(forms[type],pigments.get(col));parent.add(m);m.position.set(x,y,z);m.scale.set(w,l,d);m.rotation.z=angle;return m
  }
  const both=fn=>{for(const u of [-1,1])fn(u)}
  const jewel=(color,x,y,z,size)=>piece(color,x,y,z,size,size*1.35,size,0,'gem')
  const band=(color,y,w,l,d)=>piece(color,0,y,0,w,l,d,0,'band')
  const halo=(color,y,w,d)=>{let o=piece(color,0,y,0,w,d,w);o.geometry=forms.ring;o.scale.set(w,w,d);o.rotation.x=Math.PI/2;return o}
- const long=[1,4,8].includes(gear)
- piece(bb,0,.305,-.092,.207,.217,.117)
+
+ const long=[1,4,8].includes(gear),night=dark(ink),gold='#ffcf80'
+ const hem=long?.16:.225
+ const cloth=piece(bb,0,.395,-.118,.25,.304,.121,-.15)
+ cloth.rotation.x=-.31
  both(u=>{
- piece(ink,u*.09,.138,0,.071,.11,.075)
- boots.push(piece(bb,u*.092,.065,.028,.084,.064,.109))
- piece(a,u*.092,.102,.018,.079,.023,.086)
- limbs.push(piece(b,u*.185,.337,0,.066,.127,.078,u*.29))
- piece(f,u*.216,.231,.018,.051,.056,.059)
+ const leg=new T.Group();root.add(leg);boots.push(leg);parent=leg
+ leg.position.set(u*.083,.255,0)
+ piece(ink,0,-.093,0,.065,.132,.068)
+ piece(night,0,-.251,.027,.077,.037,.105,0,'shoe')
+ piece(bb,0,-.234,.027,.078,.097,.106,0,'shoe')
+ piece(bb,0,-.155,0,.073,.053,.077,0,'band')
+ piece(a,0,-.119,0,.065,.012,.073,0,'band')
+ piece(gold,u*.032,-.147,.071,.012,.012,.01)
+ const arm=new T.Group();root.add(arm);limbs.push(arm);parent=arm
+ arm.position.set(u*.151,.419,0)
+ piece(b,0,-.066,0,.073,.117,.081)
+ piece(bb,0,-.132,0,.063,.029,.068,0,'band')
+ piece(a,0,-.136,0,.064,.01,.069,0,'band')
+ piece(ink,0,-.178,.01,.052,.059,.055)
+ piece(ink,-u*.035,-.171,.047,.022,.035,.025)
+ parent=root
  })
- band(b,long?.302:.325,long?.237:.182,long?.144:.098,.136)
- piece(b,0,.39,0,.184,.128,.139)
- band(gear===0?bb:a,long?.17:.237,long?.238:.184,.017,.14)
- if([2,7].includes(gear))both(u=>{piece(gear===2?a:bb,u*.183,.412,.018,.09,.067,.105);piece(ivory,u*.105,.344,.108,.021,.021,.021)})
- if([3,6,9].includes(gear))both(u=>piece(gear===6?bb:a,u*.057,.342,.135,.021,.112,.014,u*(gear===9?.49:.13)))
- if(gear===4)both(u=>piece(a,u*.087,.278,.134,.042,.101,.024,-u*.48))
- if(gear===8)piece(a,0,.354,.14,.026,.153,.021,-.94)
- if(gear===5)piece(a,.14,.306,.145,.045,.147,.027,.29)
+ const width=long?.213:.186
+ piece(b,0,hem,0,width,.495-hem,.14,0,'tunic')
+ piece(bb,0,hem+.016,0,width*.995,.012,.142,0,'band')
+ piece(gear===9?ink:bb,0,.327,0,.168,.026,.13,0,'band')
+ jewel(gold,0,.326,.136,.019)
+ if([2,7].includes(gear))both(u=>{piece(gear===2?a:bb,u*.169,.421,.018,.091,.063,.105);piece(gold,u*.169,.405,.115,.014,.014,.014)})
+ if([3,6,9].includes(gear))both(u=>piece(gear===6?bb:a,u*.057,.369,.126,.017,.101,.014,u*(gear===9?.49:.13)))
+ if(gear===4)both(u=>piece(a,u*.087,.278,.124,.042,.101,.024,-u*.48))
+ if(gear===8)piece(a,0,.373,.132,.024,.125,.021,-.94)
+ if(gear===5)piece(a,.14,.322,.145,.045,.147,.027,.29)
  if(gear===10)both(u=>piece(ivory,u*.17,.27,.078,.073,.04,.063))
- piece(gear===10?ivory:gear===9?ink:a,0,.462,0,.209,gear===5?.077:.047,.174)
- jewel(gear===7?a:ivory,0,.417,.168,.034)
+ const scarf=gear===10?ivory:gear===9?ink:a
+ piece(dark(scarf),0,.462,0,.219,.066,.186,-.075)
+ piece(scarf,0,.489,.006,.224,.069,.189,.115)
+ piece(scarf,.014,.464,.1,.181,.045,.098,-.14)
+ const tail=new T.Group();root.add(tail);tail.position.set(.13,.47,-.103);parent=tail
+ piece(scarf,.162,-.05,0,.199,.051,.041,-.34,'lock')
+ piece(dark(scarf),.117,-.092,-.025,.148,.037,.035,-.67)
+ parent=root
+ piece(bb,0,.449,.201,.049,.05,.016)
+ jewel(gold,0,.45,.216,.038)
+ jewel(ivory,0,.455,.238,.018)
  parent=head
  const length=Math.floor(hair/5),style=hair%5
  piece(hb,0,-length*.034,-.047,.286,.245+length*.043,.225)
  both(u=>piece(f,u*.233,-.034,.006,.052,.059,.046))
  piece(f,0,0,.018,.258,.224,.224)
  both(u=>{
- piece(ink,u*.094,-.033,.225,.021,.041,.013)
- piece('#ffffff',u*.094-.005,-.019,.238,.006,.009,.005)
- piece(h,u*.225,.04-length*.026,.079,.055,.098+length*.042,.088,-u*.17)
- if(length===2)piece(h,u*.258,-.097,-.058,.064,.183,.092,u*.18)
+ const eye=new T.Group();head.add(eye);eyes.push(eye);parent=eye;eye.position.set(u*.093,-.035,.225);eye.rotation.y=u*.34
+ piece(night,0,0,0,.026,.043,.015)
+ piece(ink,0,-.012,.01,.021,.027,.009)
+ piece('#ffffff',-.007,.015,.015,.008,.01,.006)
+ parent=head
+ piece(hb,u*.096,.029,.225,.038,.007,.008,u*.09)
+ piece(h,u*.225,.04-length*.026,.079,.055,.098+length*.042,.088,-u*.17,'lock')
+ if(length===2)piece(h,u*.258,-.097,-.058,.064,.183,.092,u*.18,'lock')
  })
- piece(h,0,.127,-.017,.279,.157,.234)
- if(style===0)piece(h,-.044,.138,.169,.193,.077,.081,.32)
- if(style===1)both(u=>piece(h,u*.107,.134,.169,.14,.068,.071,-u*.56))
- if(style===2)for(let k=-2;k<=2;k++)piece(h,k*.085,.119+.023*Math.cos(k),.163-.017*k*k,.069,.095,.075,-.28)
- if(style===3)for(let k=-2;k<=2;k++)piece(h,k*.086,.181-.015*k*k,.115,.067,.129,.114,-.55,'cone')
- if(style===4)piece(h,0,.134,.155,.224,.083,.086)
+ piece(dark(f),0,-.118,.207,.022,.005,.006)
+ piece(h,0,.133,-.025,.282,.159,.229)
+ const strand=(x,y,w,l,rot,z=.157)=>piece(h,x,y,z,w,l,.081,rot,'lock')
+ if(style===0){strand(-.076,.155,.132,.193,-.99);strand(.126,.149,.093,.145,.47);strand(-.183,.141,.073,.136,-.58,.105)}
+ if(style===1)both(u=>strand(u*.115,.15,.117,.158,u*.84))
+ if(style===2)for(let k=-2;k<=2;k++)strand(k*.085,.15+.019*Math.cos(k),.087,.105,.17*k,.166-.016*k*k)
+ if(style===3)for(let k=-2;k<=2;k++)strand(k*.081,.182-.015*k*k,.089,.129,2.52,.149-.012*k*k)
+ if(style===4){strand(-.009,.143,.106,.227,-1.34);strand(.148,.15,.086,.129,.45,.125)}
  if(length===1)piece(h,.13,.224,-.095,.123,.123,.118)
  if(length===2)both(u=>piece(h,u*.248,.132,-.071,.099,.098,.105))
  switch(hat){
@@ -2280,10 +2325,10 @@ function figure([hair,hue,suit,face,hat,trim,gear],id){
  if(id%5===3||id===179)halo(neon,.39,.154,.117)
  jewel(neon,0,id%5===4?-.14:.107,.244,.034)
  }
- return {root,head,limbs,boots}
+ return {root,head,limbs,boots,eyes,tail,cloth}
 }
-const studio=new T.Scene(),lens=new T.OrthographicCamera(-.52,.52,.624,-.624,.01,8)
-lens.position.set(0,.82,3);lens.lookAt(0,.576,0)
+const studio=new T.Scene(),lens=new T.OrthographicCamera(-.501,.501,.601,-.601,.01,8)
+lens.position.set(0,.82,3);lens.lookAt(0,.554,0)
 const key=new T.DirectionalLight(0xfff1de,2.1);key.position.set(-3,6,5)
 studio.add(key,new T.HemisphereLight(0xf6fbff,0xb7bdde,1.94))
 let photo
@@ -2304,13 +2349,16 @@ function refresh(){
 refresh()
 function render(t,air,dress){
  for(const child of hero.children)if(child!==companion)child.visible=false
- const {root,head,limbs,boots}=doll,scale=hero.scale.x*.99,breathe=.008*Math.sin(t*2.7),lift=dress?0:air
+ const {root,head,limbs,boots,eyes,tail,cloth}=doll,scale=hero.scale.x*.99,breathe=.008*Math.sin(t*2.7),lift=dress?0:air
  root.position.copy(hero.position);root.quaternion.copy(C.quaternion)
- root.rotateX(dress?.09:.26);root.rotateY(dress?-.21+.25*Math.sin(t*.89):-.14+.08*Math.sin(t*1.7))
+ root.rotateX(dress?.09:.26);root.rotateY(dress?-.18+.37*Math.sin(t*.89):-.14+.08*Math.sin(t*1.7))
  root.rotateZ(.012*Math.sin(t*2)+lift*.083*Math.sin(t*9))
  root.scale.set(scale*(1+compression),scale*(1+breathe-compression),scale)
- head.rotation.z=.034*Math.sin(t*1.9);head.position.y=.653+breathe
- for(let k=0;k<2;k++){const sign=k?1:-1;limbs[k].rotation.z=sign*(.29+lift*.46+breathe*3);boots[k].position.z=.028+sign*lift*.084}
+ for(let eye of eyes)eye.scale.y=1-.93*Math.pow(Math.max(0,Math.cos(t*1.72)),220)
+ tail.rotation.z=.14*Math.sin(t*3)+lift*.58;tail.rotation.y=.23*Math.sin(t*2.7)
+ cloth.rotation.x=-.31-lift*.43+breathe*4
+ head.rotation.z=.034*Math.sin(t*1.9);head.position.y=.721+breathe
+ for(let k=0;k<2;k++){const sign=k?1:-1;limbs[k].rotation.z=sign*(.29+lift*.46+breathe*3);boots[k].rotation.x=sign*lift*.54;limbs[k].rotation.x=-sign*lift*.5}
 }
 const labels=['Coupe de cheveux','Couleur des cheveux','Couleur de la tenue','Teint','Accessoire de tête','Couleur des détails','Style de tenue']
 const styleNames=['Simple','Jupe','Armure','Veste','Robe','Écharpe','Gilet','Garde','Kimono','Ninja','Parka']
