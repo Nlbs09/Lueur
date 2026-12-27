@@ -880,7 +880,7 @@ function floatTiles(t,p){
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
  let phase=t*1.12+i.x*.67+i.z*.81
  i.lift=calm.matches?0:.043*Math.sin(phase)+.013*Math.sin(phase*1.42)-.115*press
- driftShale(i,t,age)
+ driftShale(i,t,age);if(i.turbines)for(const motor of i.turbines)motor.scale.y=calm.matches?.48:.5+.095*Math.sin(6*t+motor.position.x*8)
  i.float.position.y=i.lift;fall(i,t,p)
  if(i.line)i.line.material.opacity=(i.active?.30:.10)+Math.max(0,press)*.48
  if(i.chev)i.chev.visible=!i.active
@@ -1363,7 +1363,7 @@ if(i.flip||i.phase||i.bend){
  if(i.phase===2){let moon=mesh(badge,moonGeo,hue,0,0,0,true);moon.rotation.x=-Math.PI/2;moon.rotation.z=Math.PI*.38}
 }
 i.dot=orb(board,i.x,.012,i.z,.061,.009,.061,0xc0ffdf,true)
-i.float=new T.Group()
+inlay(i);i.float=new T.Group()
 for(let o of board.children.slice(first))if(!i.trail?.includes(o))i.float.add(o)
 board.add(i.float)
  }
@@ -1783,13 +1783,109 @@ function traceInk(o,size){
  const line=new T.Mesh(o.geometry,new T.MeshBasicMaterial({color:0x151519,side:T.BackSide}))
  line.scale.set(1+size,1+size*3,1+size);o.add(line);return line
 }
+const inlayMaps=new Map(),inlayPlane=new T.PlaneGeometry(.899,.899)
+function inlay(i){
+ if(i.dock)return
+ const style=i.raft?'rail':i===end?'goal':i.kind||(i.spin?'portal':i.token?'lock':i.badge||i.chev||i.label?'rune':'stone')
+ const variant=Math.abs(7*i.x+3*i.z+n)%5
+ const key=style+variant
+ if(!inlayMaps.has(key)){
+ const cv=document.createElement('canvas');cv.width=cv.height=256
+ const c=cv.getContext('2d');c.lineCap=c.lineJoin='round'
+ let seed=variant*1237+33
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ function path(pts,w=2,col='#292932'){
+ c.beginPath();for(let [x,y] of pts)c.lineTo(x,y);c.lineWidth=w;c.strokeStyle=col;c.stroke()
+ }
+ function arc(x,y,r,w,col,from=0,to=Math.PI*2){
+ c.beginPath();c.arc(x,y,r,from,to);c.strokeStyle=col;c.lineWidth=w;c.stroke()
+ }
+ for(let j=0;j<90;j++){
+ const x=12+232*rnd(),y=12+232*rnd()
+ c.fillStyle=j%3?'#13151731':'#ffffff8a';c.fillRect(x,y,1+rnd()*3,1+rnd())
+ }
+ c.translate(128,128)
+ for(let k=0;k<4;k++){
+ c.rotate(Math.PI/2)
+ path([[-94,-117],[-40,-117]],1.8,'#25223160')
+ path([[34,-116],[92,-116]],2,'#ffffffa8')
+ if(style==='rail'){
+ path([[-93,-112],[-57,-112],[-44,-98],[44,-98],[57,-112],[93,-112]],5,'#132f38')
+ for(let j=-1;j<=1;j++)path([[j*18-4,-105],[j*18+4,-117]],6,'#65f9dc')
+ arc(97,97,5,4,'#102b31')
+ }else if(style==='crack'){
+ const a=19+31*rnd()
+ path([[a,-126],[a+9,-98],[a-17,-89],[a-9,-67],[2,-29]],4,'#623d26')
+ path([[a-17,-89],[a-41,-82],[a-52,-94]],2.6,'#603822')
+ path([[a-14,-89],[a-6,-68]],2.4,'#ffb94e')
+ }else if(style==='mine'||style==='switch'||style==='wave'){
+ for(let j=-2;j<=2;j++)path([[j*16-4,-114],[j*16+3,-103]],5,'#302b37b0')
+ arc(0,0,85,3,'#22263099',.18,1.39)
+ }else if(style==='portal'||style==='goal'||style==='lock'||style==='star'||style==='rune'){
+ const color=style==='goal'?'#ad7828':style==='portal'?'#604098':style==='star'?'#854cae':'#33444d'
+ arc(0,0,89,2.4,color,.17,1.39)
+ path([[-7,-88],[0,-99],[7,-88],[0,-79],[-7,-88]],3,color)
+ for(let j=1;j<=3;j++)path([[j*9,-96],[j*9,-101]],1.8,color)
+ }else{
+ for(let j=0;j<3;j++)path([[-92+j*8,105],[-88+j*8,111]],1.8,'#28293699')
+ if(k===variant%4)path([[-14,-124],[-7,-112],[4,-115],[13,-105]],2,'#21212587')
+ }
+ }
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;inlayMaps.set(key,tex)
+ }
+ const detail=new T.Mesh(inlayPlane,new T.MeshBasicMaterial({map:inlayMaps.get(key),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
+ detail.rotation.x=-Math.PI/2
+ if(i.raft){
+ i.deck.add(detail);detail.position.y=.003
+ const rim=mesh(i.deck,slab,0x102e35,0,-.214,0,true);rim.scale.set(.84,.24,.84)
+ i.turbines=[]
+ for(let side of [-1,1])for(let dir of [-1,1]){
+ const x=.29*side,z=.29*dir
+ const pod=mesh(i.deck,screeGeo,0x243b45,x,-.246,z,true);pod.scale.set(.113,.094,.113)
+ const motor=mesh(i.deck,facet,0x70ffe5,x,-.332,z,true);motor.scale.set(.33,.56,.33);i.turbines.push(motor)
+ }
+ }else{
+ board.add(detail);detail.position.set(i.x,.004,i.z)
+ }
+ i.inlay=detail
+}
+function shelfDetails(i,edges,rand){
+ const [dx,dz]=edges[0]
+ const points=[],colors=[]
+ function face(a,b,c,col){
+ const rgb=new T.Color(col)
+ for(const p of [a,b,c]){points.push(...p);colors.push(rgb.r,rgb.g,rgb.b)}
+ }
+ function pos(u,y,r){return [dx*r+dz*u,y,dz*r+dx*u]}
+ const shift=(rand()-.5)*.37
+ for(let j=0;j<4;j++){
+ const u=shift+j*.056-.085,d=.066+rand()*.16
+ const a=pos(u,-.19,.44),b=pos(u+.052,-.19,.44),tip=pos(u+.027,-.19-d,.467-d*.42)
+ const mid=pos(u+.031,-.23,.475)
+ face(a,mid,tip,0x566258);face(b,mid,tip,0x84917a)
+ }
+ for(let j=0;j<5;j++){
+ const u=shift+(rand()-.5)*.18,h=.06+rand()*.089
+ face(pos(u-.021,-.088,.442),pos(u+.019,-.088,.442),pos(u+rand()*.107-.055,h,.472),j%2?0x5c776a:0x81947b)
+ }
+ if((i.x+i.z+n)%3===0){
+ for(let j=0;j<2;j++){
+ const x=-shift-.148+j*.069,y=-.337-j*.056
+ const a=pos(x-.041,y,.362),b=pos(x+.04,y,.362),c=pos(x,y+.059,.397),mid=pos(x,y,.442),d=pos(x-.027,y-.113,.337)
+ face(a,mid,c,0xffefbf);face(b,mid,c,0xedd19a);face(a,mid,d,0xc09859);face(b,mid,d,0xe6b871)
+ }
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.userData.island=true
+ i.shelf=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));i.rockAnchor.add(i.shelf)
+}
+
 const screeGeo=new T.DodecahedronGeometry(1,0)
 const chipPose=new T.Object3D()
 function buildCliff(i,base){
  let seed=((n+1)*7919+i.x*8737+i.z*2411+97)>>>0
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const verts=[],colors=[],lines=[],V=T.Vector3,N=16
- const height=.65+rand()*.32,leanX=(rand()-.5)*.24,leanZ=(rand()-.5)*.24
+ const height=.77+rand()*.34,leanX=(rand()-.5)*.24,leanZ=(rand()-.5)*.24
  const offsets=Array.from({length:N},(_,k)=>{
  const a=k*2*Math.PI/N+(rand()-.5)*.112,x=Math.cos(a),z=Math.sin(a)
  const r=1/Math.pow(x**5*Math.sign(x)+z**5*Math.sign(z),.2)
@@ -1834,7 +1930,7 @@ function buildCliff(i,base){
  const sides=[[1,0],[0,1],[-1,0],[0,-1]].filter(([x,z])=>!cells.some(p=>p.x===i.x+x&&p.z===i.z+z))
  if(!sides.length)return
  const front=sides.filter(([x,z])=>x+z>0)
- const edges=front.length?front:sides
+ const edges=front.length?front:sides;i.rockAnchor=base;if(front.length)shelfDetails(i,edges,rand)
  const chips=[]
  for(let j=0;j<9;j++){
  const [x,z]=edges[j%edges.length],offset=(rand()-.5)*.74
@@ -1847,6 +1943,7 @@ function buildCliff(i,base){
  }
  const rubble=new T.InstancedMesh(screeGeo,new T.MeshStandardMaterial({flatShading:true,roughness:1}),chips.length)
  rubble.frustumCulled=false;rubble.position.set(i.x,0,i.z);rubble.count=0;board.add(rubble)
+ for(let j=0;j<chips.length;j++)rubble.setColorAt(j,new T.Color().setScalar(.65+rand()*.92))
  i.debris={rubble,chips}
 }
 function driftShale(i,t,age){
@@ -1908,7 +2005,7 @@ function paintTile(i){
  i.pen.geometry=rock.geometry
 i.etching.visible=!shape&&!scene.pattern
  rock.position.y=0;rock.scale.setScalar(1)
- i.strata.visible=!shape
+ i.strata.visible=!shape;if(i.shelf)i.shelf.visible=!shape
  i.pen.scale.y=shape?1.078:1.021
  if(rock.material.vertexColors!==!shape){rock.material.vertexColors=!shape;rock.material.needsUpdate=true}
  rock.material.emissive.setHex(0)
@@ -1918,7 +2015,7 @@ i.etching.visible=!shape&&!scene.pattern
  chips.emissive.copy(chips.color).multiplyScalar(.13)
  }
  rock.material.color.set(scene.rock)
- if(!shape)rock.material.color.multiplyScalar(1.19)
+ if(!shape)rock.material.color.multiplyScalar(1.32)
  rock.material.roughness=[.77,.18,.27,.54][scene.finish];rock.material.metalness=[.04,.46,.08,.2][scene.finish]
  let mat=i.top.material
  mat.color.set(i.active?scene.lit:scene.top)
