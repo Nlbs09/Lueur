@@ -1818,6 +1818,33 @@ const decks=[paperCap,new T.CylinderGeometry(.495,.495,.094,48),new T.CylinderGe
 decks.push(decks[1],decks[4],decks[3],decks[2],new T.CylinderGeometry(.476,.48,.094,12),polishedBlock(.094,.067))
 const pathMarks=decks.map((_,k)=>[1,2,4,6,7,9,10].includes(k)?new T.RingGeometry(k===4?.37:.36,k===4?.393:.383,k===4||k===7?6:48).rotateX(-Math.PI/2):engraving)
 const deckBox=new T.BoxGeometry(1,1,1),pearl=new T.SphereGeometry(1,14,9)
+const rimPrints=new Map()
+function rimPrint(k){
+ if(rimPrints.has(k))return rimPrints.get(k)
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256
+ const c=canvas.getContext('2d');c.translate(128,128);c.lineCap='round';c.lineJoin='round'
+ function ink(col,w=3){c.fillStyle=c.strokeStyle=col;c.lineWidth=w}
+ function arc(r,a,b){c.beginPath();c.arc(0,0,r,a,b);c.stroke()}
+ function dot(x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ function stroke(d){c.stroke(new Path2D(d))}
+ if(k===6){
+ ink('#849bd89c',3)
+ for(let j=0;j<2;j++){stroke('M-44 97 Q-18 105 3 98 C22 91 12 78 3 85 Q-2 90 5 91 M-25 110 Q3 113 27 101');dot(38,97,3);c.rotate(Math.PI)}
+ }else if(k===7){
+ ink('#96521799',3)
+ for(let j=0;j<6;j++){stroke('M-35 93 H35 M-10 93 L-5 84 H5 L10 93');c.rotate(Math.PI/3)}
+ }else if(k===8){
+ ink('#ffe4a3',4)
+ for(let j=0;j<4;j++){stroke('M52 99 H99 V52 M76 88 H88 V76 H76 V88 M52 88 H64 V64 H88 V52');c.rotate(Math.PI/2)}
+ }else if(k===9){
+ for(let j=0;j<10;j++){ink('#257699aa');arc(82,.05,.47);ink('#ffffff');dot(83,0,4);dot(75,0,2);c.rotate(Math.PI/5)}
+ }else if(k===10){
+ for(let j=0;j<3;j++){ink('#557c388c',3);arc(98,.1,1.56);ink('#41642dbb');stroke('M-14 97 Q0 70 15 86 Q9 100 -14 97 M-14 97 L5 87');c.rotate(2*Math.PI/3)}
+ }else if(k===11){
+ for(let j=0;j<4;j++){ink(j%2?'#66fff8':'#ff77bf',5);stroke('M-60 102 H46 L60 88 H89 V59 L102 46');dot(-74,102,3);dot(89,88,5);c.rotate(Math.PI/2)}
+ }
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;rimPrints.set(k,tex);return tex
+}
 function construction(i,k){
  if(i.structure){i.float.remove(i.structure);i.structure.traverse(o=>{if(o.material)o.material.dispose()})}
  const group=i.structure=new T.Group();group.position.set(i.x,0,i.z);i.float.add(group)
@@ -1832,6 +1859,18 @@ function construction(i,k){
  const hoop=(r,t,y,col)=>{const o=add(cachedShape('r'+r+':'+t,()=>new T.TorusGeometry(r,t,6,40)),col,0,y,0,1,1,1,true);o.rotation.x=Math.PI/2;return o}
  const seed=Math.abs(Math.sin(i.x*31+i.z*113+n*39))
  const exposed=!cells.some(p=>p.x===i.x+1&&p.z===i.z)||!cells.some(p=>p.x===i.x&&p.z===i.z+1)
+ if(k>=6){
+ const decal=add(cachedShape('rimPlane',()=>new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)),0xffffff,0,.001,0,1,1,1,true)
+ Object.assign(decal.material,{map:rimPrint(k),transparent:true,depthWrite:false})
+ if(exposed&&k===6)for(let j of [-1,1])i.dancers.push(add(pearl,0xb3d6ff,j*.23,-.52,.17,.032,.066,.032))
+ if(exposed&&k===8)for(let v of [-1,1]){
+ block(0x563339,.394,-.183,v*.397,.014,.15,.014)
+ add(pearl,0xffbb60,.394,-.28,v*.397,.047,.069,.047,true)}
+ if(exposed&&k===10)for(let j=0;j<2;j++){
+ const x=.21+j*.1,z=.32-j*.09
+ block(0xffefd8,x,-.009,z,.023,.13,.023)
+ add(pearl,j?0xe56940:0xf9ac4b,x,.057,z,.058,.035,.058)}
+ }
  if(k===1){
  cyl(40,'stone',-.139,.42,.092,.335)
  cyl(40,0x1b1933,-.24,.236,.065,.185)
@@ -1928,6 +1967,7 @@ function livingBoard(i,t,age){
  const a=calm.matches?0:Math.sin(t*1.62+i.x+2*i.z)
  if(i.realm===1)for(const o of i.dancers){o.rotation.y=.28+a*.19;o.position.y=-.369+.039*a}
  if(i.realm===2)for(const o of i.dancers)o.rotation.x=-.2-.058*a-(i.active?.125:0)
+ if(i.realm===6)i.dancers.forEach((o,j)=>{const u=calm.matches?.4:(t*.61+j*.5+i.x*.23+i.z*.37+20)%1;o.position.y=-.34-u*u*.52;o.scale.setScalar(.041*Math.sin(Math.PI*u));o.scale.y*=1.7})
  if(i.realm===7)i.dancers.forEach((o,j)=>{o.scale.y=.131+.055*a*Math.cos(j*2);o.position.y=-.396-o.scale.y*.64})
  if(i.realm===9)for(let o of i.dancers)o.rotation.z=.189*a
  if(i.realm===5)for(const o of i.dancers){o.position.x=a*.029;o.scale.y=.106+.009*a}
