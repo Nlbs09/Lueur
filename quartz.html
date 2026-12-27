@@ -1133,11 +1133,11 @@ function backLabel(){
 function updateScore(){
  if(training){$('points').hidden=true;return}
  $('points').hidden=false
- let base=completed.includes(order[n])?5:15,bonus=pairEarned(path)?3:0
+ let base=completed.includes(order[n])?5:12,bonus=pairEarned(path)?3:0
  $('points').textContent=win?'Bilan · '+riskState.result:'Victoire +'+base+(bonus?'  ·  Duo +3':'')+(riskState.paid?'  ·  Perdu −'+riskState.paid:'')
 }
 function scoreWin(){
- const base=completed.includes(order[n])?5:15,bonus=pairEarned(path)?3:0
+ const base=completed.includes(order[n])?5:12,bonus=pairEarned(path)?3:0
  const net=base+bonus-riskState.paid+(riskState.secret||0)
  riskState.result=(net>0?'+':'')+net+' pts'
  pr.change(base+bonus,bonus?'Victoire + duo':'Victoire')
@@ -2006,7 +2006,7 @@ $('rulesBtn').onclick=()=>{
  $('lesson').textContent=chapters[Math.floor(n/6)]+' · '+(n%6+1)
  
  let rows=currentRules()
- rows.unshift(['points','Les points','Première victoire +15 · Rejouer +5 · Duo violet ou secret +3. '+(review(n)||n<3?'Aucune perte ici.':'Mine, dalle rouge, impasse ou reconstruction : −7. Une pénalité par pas, maximum −21 par tentative. Autres retours gratuits.'),'#ffdb93','M4 12h16M12 4v16'])
+ rows.unshift(['points','Les points','Première victoire +12 · Rejouer +5 · Duo violet ou secret +3. '+(review(n)||n<3?'Aucune perte ici.':'Mine, dalle rouge, impasse ou reconstruction : −7. Une pénalité par pas, maximum −21 par tentative. Autres retours gratuits.'),'#ffdb93','M4 12h16M12 4v16'])
 
  rows.push(['walk','Déplacement','Touche une dalle ou glisse depuis ton personnage. Trois cases maximum par geste. Un portail ou une traversée compte pour deux cases.','#94ffe0','M4 5h16v14H4ZM12 10a2 2 0 1 0 .01 0'])
  if(prefs.guided!==false)rows.push(['guide','Contour vert','Tu peux aller ici au prochain pas. Ce repère ne garantit pas de réussir. Le bouton ? donne un indice.','#94ffe0','M3 3h18v18H3Z'])
@@ -2071,7 +2071,7 @@ const grades=['Classique','Rare','Épique','Légendaire']
 const pr=(()=>{
 const tones=['#ff6358','#ffc14f','#94da65','#4ad9ae','#55c4fa','#5579df','#a587ff','#ff8cc9','#ede6cf','#9e6949','#435272']
 const skins=['#ffddac','#edb17a','#b97855','#835046','#553738','#ffebda']
-const tribes='Aube Braise Mousse Onde Givre Nuit Iris Pivoine Lune Terre Éclipse'.split(' ')
+const tribes='Aube Braise Mousse Onde Givre Nuit Iris Pivoine Lune Terre Éclipse Nova'.split(' ')
 const names='Néo Lia Sora Tao Nami Milo Yuna Kai Sol Noa Jin Alba Kimi Lou Rune'.split(' ')
 const hats=['Libre','Casquette','Bonnet','Couronne','Oreilles','Mage','Bandeau','Casque','Feuille','Cornes','Béret','Halo','Nœud','Plume','Visière','Ourson','Feutre','Audio','Samouraï','Dragon','Fleurs']
 let acc={pts:0,id:0,owned:[0,31,62,93,124,155],mods:{}}
@@ -2086,7 +2086,13 @@ function change(amount,why){
  flash(why+' · '+(diff>0?'+':'')+diff+' pts',diff<0?'loss':'safe')
 }
 
-const defaults=i=>[i%15,(i*7+Math.floor(i/15))%11,Math.floor(i/15),i%6,(i%15+Math.floor(i/15)*2)%15,(i*7+3)%11,i%7]
+const novaNames='Nyx Orion Silex Vega Kael Nox Yuki Onyx Zéphyr Lyra Céleste Akio Sélène Flint Atlas'.split(' ')
+const heroName=i=>i>=165?novaNames[i-165]:names.at(i%15)
+const nova=[
+ [12,10,10,2,6,3,9],[7,8,5,4,17,4,10],[4,0,9,3,19,1,7],[1,6,10,0,11,7,8],[9,10,10,1,18,0,9],
+ [10,8,10,5,14,6,3],[6,4,8,1,8,3,8],[8,10,5,4,7,4,7],[13,3,10,3,13,2,10],[3,7,6,0,12,8,5],
+ [11,5,8,2,3,1,4],[5,0,10,1,16,1,8],[2,8,6,5,20,7,4],[14,9,0,3,9,1,2],[12,8,10,4,19,4,7]]
+const defaults=i=>i>=165?nova[i-165]:[i%15,(i*7+Math.floor(i/15))%11,Math.floor(i/15),i%6,(i%15+Math.floor(i/15)*2)%15,(i*7+3)%11,i%7]
 const get=i=>[...(acc.mods[i]||defaults(i))]
 function draw([hair,hue,suit,face,hat,trim,gear]){
  const cv=document.createElement('canvas');cv.width=20;cv.height=24
@@ -2153,6 +2159,17 @@ if(tier>=2){
  }
 }
 
+if(character>=165){
+ const neon=[a,'#89faff','#ffab58','#e8aaff','#ff687a'][character%5]
+ switch(character%5){
+ case 0: r(5,11,10,3,ink);pair(6,11,3,1,neon);r(9,13,2,1,a);pair(3,14,3,2,neon);break
+ case 1: pair(2,7,2,5,ink);pair(2,8,1,3,neon);r(5,9,10,2,ink);r(6,9,8,1,neon);r(8,9,2,1,w);r(9,16,2,2,neon);break
+ case 2: pair(2,2,2,6,sa);pair(2,1,1,3,neon);pair(3,5,2,3,a);pair(5,10,1,3,ink);pair(5,12,2,1,neon);break
+ case 3: pair(2,4,1,4,neon);pair(1,5,3,1,w);pair(3,15,2,5,sa);pair(3,14,2,2,neon);r(9,15,2,3,w);break
+ case 4: pair(3,8,2,6,ink);pair(4,8,1,5,neon);r(6,12,8,2,ink);r(8,12,4,1,neon);pair(4,16,2,2,a);break
+ }
+ if(character===179){r(9,1,2,4,w);r(8,2,4,2,neon);pair(1,6,1,2,neon);pair(2,7,1,2,w)}
+}
  const im=c.getImageData(0,0,20,24).data
  for(let j=0;j<480;j++)if(im[4*j+3])for(let d of [-1,1,-20,20])if(!im[4*(j+d)+3])r((j+d)%20,Math.floor((j+d)/20),1,1,ink)
  return cv
@@ -2184,30 +2201,37 @@ const labels=['Coupe de cheveux','Couleur des cheveux','Couleur de la tenue','Te
 const styleNames=['Simple','Jupe','Armure','Veste','Robe','Écharpe','Gilet','Garde','Kimono','Ninja','Parka']
 const tintNames=['Corail','Or','Lime','Menthe','Azur','Océan','Iris','Rose','Crème','Brun','Nuit']
 const orderUI=[0,1,3,6,2,4,5]
+function quote(){
+ const previous=get(current),changes=draft.filter((v,k)=>v!==previous[k]).length
+ const unlock=acc.owned.includes(current)?0:priceOf(current)
+ return {changes,unlock,total:unlock+changes*3}
+}
 function show(){
- let own=acc.owned.includes(current),price=priceOf(current)
- $('portrait').textContent=names[current%15]+' · '+tribes[Math.floor(current/15)]+'  ✦ '+acc.pts
- $('wear').textContent=own?(mode?'Enregistrer et porter':'Porter ce personnage'):acc.pts>=price?'Débloquer et porter · '+price+' pts':'Il manque '+(price-acc.pts)+' pts'
- $('wear').disabled=!own&&acc.pts<price
- $('cost').textContent=grades[rank(current)]+' · '+(own?(mode?'Modifications gratuites':'Dans ta collection'):'Aperçu en couleur · '+price+' pts')
- $('wear').title=own?'Porter':'Prix : '+price+' points'
+ const {changes,unlock,total}=quote()
+ $('portrait').textContent=heroName(current)+' · '+tribes[Math.floor(current/15)]+'  ✦ '+acc.pts
+ const verb=unlock?'Débloquer':changes?'Enregistrer':'Porter'
+ $('wear').textContent=acc.pts<total?'Il manque '+(total-acc.pts)+' pts':verb+(total?' · '+total+' pts':' ce personnage')
+ $('wear').disabled=acc.pts<total
+ $('cost').textContent=[grades[rank(current)],unlock?unlock+' pts':'',changes?changes+' × 3 pts':mode?'3 pts par élément':'',changes?'Total '+total+' pts':''].filter(Boolean).join(' · ')
+ $('wear').title='Total : '+total+' points'
  refresh()
 }
 function ui(){
  for(let id of ['tabs','rack','tools'])$(id).replaceChildren()
- ;['Persos '+acc.owned.length+'/165','Modifier'].forEach((label,k)=>button('tabs',label,()=>{mode=k;ui()}).classList.toggle('picked',mode===k))
+ ;['Persos '+acc.owned.length+'/180','Modifier'].forEach((label,k)=>button('tabs',label,()=>{mode=k;ui()}).classList.toggle('picked',mode===k))
  if(!mode){
+ button('tabs','✦ Nova',()=>{page=11;ui()}).classList.toggle('picked',page===11)
  for(let i=page*15;i<page*15+15;i++){
  let b=button('rack','',()=>{current=i;draft=get(i);ui()})
- let img=new Image();img.src=draw(get(i),i).toDataURL();img.alt=names[i%15]
+ let img=new Image();img.src=draw(get(i),i).toDataURL();img.alt=heroName(i)
  b.classList.toggle('locked',!acc.owned.includes(i));b.dataset.tier=rank(i)
- b.ariaLabel=names[i%15]+' · '+grades[rank(i)]+' · '+(acc.owned.includes(i)?'Acquis':priceOf(i)+' points')
+ b.ariaLabel=heroName(i)+' · '+grades[rank(i)]+' · '+(acc.owned.includes(i)?'Acquis':priceOf(i)+' points')
  b.append(img,acc.owned.includes(i)?i===acc.id?'Porté':'Acquis':'✦ '+(priceOf(i)))
  b.classList.toggle('picked',i===current)
  }
- button('tools','‹',()=>{page=(page+10)%11;ui()}).ariaLabel='Page précédente'
- button('tools',tribes[page]+' · '+(page+1)+'/11',()=>{page=Math.floor(acc.id/15);ui()})
- button('tools','›',()=>{page=(page+1)%11;ui()}).ariaLabel='Page suivante'
+ button('tools','‹',()=>{page=(page+11)%12;ui()}).ariaLabel='Page précédente'
+ button('tools',tribes[page]+' · '+(page+1)+'/12',()=>{page=Math.floor(acc.id/15);ui()})
+ button('tools','›',()=>{page=(page+1)%12;ui()}).ariaLabel='Page suivante'
  }else{
  let k=orderUI[mode-1]
  button('tools','‹',()=>{mode=(mode+5)%7+1;ui()}).ariaLabel='Réglage précédent'
@@ -2230,11 +2254,10 @@ function ui(){
  show()
 }
 $('wear').onclick=()=>{
- if(!acc.owned.includes(current)){
- let cost=priceOf(current)
- if(acc.pts<cost)return
- acc.pts-=cost;acc.owned.push(current)
- }
+ const {total,unlock}=quote()
+ if(acc.pts<total)return
+ acc.pts-=total
+ if(unlock)acc.owned.push(current)
  acc.id=current;acc.mods[current]=[...draft];save();$('look').close()
 }
 $('look').addEventListener('close',()=>{current=acc.id;draft=get(acc.id);refresh()})
