@@ -440,6 +440,16 @@ body #look #turn{display:flex;align-items:center;gap:4px;touch-action:none;curso
 body #look #turn button{width:33px!important;height:31px!important;padding:0!important;font-size:19px!important;touch-action:manipulation}
 body #look #atelier #rack button[data-tier="3"]:not(.picked){background:linear-gradient(145deg,#fff8d9,#e7c889)!important}
 body #look #atelier #rack button[data-tier="2"]:not(.picked){background:linear-gradient(145deg,#faf7ff,#d6c9eb)!important}
+</style><style>
+body #look #atelier #rack button,body #world #realmGrid .realm,body #home button{transition:transform .18s ease,box-shadow .18s ease}
+body #look #atelier #rack button:active,body #world #realmGrid .realm:active,body #home button:active{transform:scale(.96)}
+body #look #atelier #rack button[data-tier="1"]{border-bottom:3px solid #509b99!important}
+body #look #atelier #rack button[data-tier="2"]{border-bottom:3px solid #9470be!important}
+body #look #atelier #rack button[data-tier="3"]{border-bottom:3px solid #bc8126!important}
+body #world #optionsWorld #realmGrid button.chosen,body #look #atelier #rack button.picked{position:relative}
+body #world #optionsWorld #realmGrid button.chosen:after,body #look #atelier #rack button.picked:after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;background:#ffbd55;border:1px solid #453930;transform:rotate(45deg);border-radius:1px;pointer-events:none}
+body #home #opening h1:before{content:"";display:inline-block;width:.22em;height:.22em;border:.024em solid #201f22;border-radius:12%;background:conic-gradient(#eba143 25%,#bd7134 0 50%,#ffbe61 0 75%,#ffe4a3 0);transform:rotate(45deg);vertical-align:.24em;margin-right:.21em}
+@media(prefers-reduced-motion:reduce){body #look #atelier #rack button,body #world #realmGrid .realm,body #home button{transition:none}}
 </style><output id="payout" role="status"></output><output id="gain"></output><button id="lab">Menu</button><footer><p id="msg">Chargement…</p><div id="dockBar"><button id="back" aria-label="Annuler"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 7h1v1h-1z"/></svg></button><button id="redo" aria-label="Rétablir"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M5 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/></svg></button><button id="restart" aria-label="Recommencer"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/></svg></button><button id="help" aria-label="Indice"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:#ffcd79" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 0h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M6 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M6 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 5h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M5 5h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 6h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 6h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 7h1v1h-1z"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M0 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/></svg></button></div></footer>
 <dialog id="journal"><h2>Carnet céleste</h2><canvas id="chart" width="640" height="124" style="position:static;background:none"></canvas><div id="stats"></div>
 <div><button id="today"></button><button id="surprise">Au hasard</button></div>
@@ -803,6 +813,13 @@ function animateTraveler(t,air,dressing){
 const keyOffset=new T.Vector3(-4,8,2.4)
 const facet=new T.OctahedronGeometry(.2),arc=new T.TorusGeometry(.23,.021,8,36,Math.PI*1.52),shank=new T.CylinderGeometry(.035,.035,.28,10)
 let gem=mesh(s,facet,0xffce84);gem.scale.y=1.6;gem.material.emissive.setHex(0x96511b);gem.material.roughness=.12;gem.material.metalness=.35
+const belt=new T.Group();gem.add(belt)
+for(const v of [-1,1]){
+ const band=mesh(belt,new T.TorusGeometry(.181,.005,5,4),0xfff1bc,0,v*.022,0,true)
+ band.rotation.x=Math.PI/2
+}
+const gleam=mesh(gem,facet,0xfffbea,0,0,0,true)
+gleam.scale.set(.059,.134,.059)
 const shards=new T.Group();gem.add(shards)
 for(let j=0;j<6;j++){
  let a=j*Math.PI/3,q=mesh(shards,facet,j%2?0xffdda3:0xfff1d6,.31*Math.cos(a),0,.31*Math.sin(a),true)
@@ -834,6 +851,10 @@ function sparkle(t,dressing){
  gem.scale.set(size,size*1.5,size)
  gem.position.y=end.lift+.43+.027*Math.sin(t*1.7)+u*.14
  gem.rotation.y=.38*t
+ const sweep=calm.matches?.5:(t*.42)%1
+ gleam.position.set(.024+.14*sweep,.176-.14*sweep,.005)
+ gleam.scale.setScalar(.055*Math.sin(sweep*Math.PI))
+ belt.scale.setScalar(ready?1.04:1)
 
  glints.forEach((star,k)=>{
  const v=calm.matches?.46:(t*.53+k*.34)%1
@@ -1835,7 +1856,22 @@ function rimPrint(k){
  function arc(r,a,b){c.beginPath();c.arc(0,0,r,a,b);c.stroke()}
  function dot(x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
  function stroke(d){c.stroke(new Path2D(d))}
- if(k===6){
+ if(k===0){
+ ink('#62646180',2.4)
+ for(let j=0;j<2;j++){stroke('M-97 66 L-97 87 Q-97 97 -87 97 H-55 M-84 75 L-76 83 L-84 91 L-92 83 Z');dot(-45,97,2.4);c.rotate(Math.PI)}
+ }else if(k===1){
+ for(let j=0;j<3;j++){ink('#83ecea',3);arc(103,.09,1.3);arc(96,.3,.76);dot(103,0,4);ink('#ffd39a',3);arc(103,1.44,1.64);c.rotate(2*Math.PI/3)}
+ }else if(k===2){
+ for(let j=0;j<3;j++){ink('#376b657a',2.5);stroke('M-32 81 Q-13 57 3 84 Q-11 92 -32 81 M-22 80 L3 84');ink('#ffffffdc');dot(13,83,4);dot(23,80,2);c.rotate(2*Math.PI/3)}
+ }else if(k===3){
+ ink('#9b572994',3.3)
+ for(let j=0;j<4;j++){stroke('M35 102 H78 V90 H66 V76 H89 V102 H103 V37');dot(47,93,3);c.rotate(Math.PI/2)}
+ }else if(k===4){
+ for(let j=0;j<6;j++){ink('#578fc992',3);stroke('M0 113 V89 M-9 101 L0 94 L9 101 M-33 86 L-15 96');ink('#fff');dot(0,109,3);c.rotate(Math.PI/3)}
+ }else if(k===5){
+ for(let j=0;j<2;j++){for(let x of [-91,-47,0,47,91]){ink('#825233');dot(x,92,4.2);ink('#ffe7ad');dot(x-1,91,2.6)}
+ ink('#8f542060',2);stroke('M-91 74 Q-98 45 -92 30 T-92 -28 M-80 17 Q-88 38 -80 62 M47 76 Q40 66 47 33');c.rotate(Math.PI)}
+ }else if(k===6){
  ink('#849bd89c',3)
  for(let j=0;j<2;j++){stroke('M-44 97 Q-18 105 3 98 C22 91 12 78 3 85 Q-2 90 5 91 M-25 110 Q3 113 27 101');dot(38,97,3);c.rotate(Math.PI)}
  }else if(k===7){
@@ -1867,7 +1903,7 @@ function construction(i,k){
  const hoop=(r,t,y,col)=>{const o=add(cachedShape('r'+r+':'+t,()=>new T.TorusGeometry(r,t,6,40)),col,0,y,0,1,1,1,true);o.rotation.x=Math.PI/2;return o}
  const seed=Math.abs(Math.sin(i.x*31+i.z*113+n*39))
  const exposed=!cells.some(p=>p.x===i.x+1&&p.z===i.z)||!cells.some(p=>p.x===i.x&&p.z===i.z+1)
- if(k>=6){
+ {
  const decal=add(cachedShape('rimPlane',()=>new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)),0xffffff,0,.001,0,1,1,1,true)
  Object.assign(decal.material,{map:rimPrint(k),transparent:true,depthWrite:false})
  if(exposed&&k===6)for(let j of [-1,1])i.dancers.push(add(pearl,0xb3d6ff,j*.23,-.52,.17,.032,.066,.032))
@@ -1957,7 +1993,7 @@ function dressBoard(i){
  const k=scene.realm||0
  if(i.realm!==k)construction(i,k)
  i.rock.visible=!k||!!scene.shape
- i.structure.visible=!!k&&!scene.shape
+ i.structure.visible=!scene.shape
  if(i.debris)i.debris.rubble.visible=!k
  for(const m of i.under){m.material.color.set(scene.rock);m.material.emissive.set(scene.rock)}
  i.top.geometry=i.capOutline.geometry=decks[k]
@@ -2429,6 +2465,12 @@ function horizonArt(c,W,H){
  function polygon(a,col){c.beginPath();for(const [x,y] of a)c.lineTo(x,y);c.closePath();c.fillStyle=col;c.fill()}
  function ellipse(x,y,rx,ry,col,r=0){c.beginPath();c.ellipse(x,y,rx,ry,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
  function line(a,col,w=2){c.beginPath();for(const [x,y] of a)c.lineTo(x,y);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+ if(k!==9&&k!==11){
+ for(let j=0;j<3;j++){
+ const x=W*[.12,.68,.94][j],y=H*[.36,.127,.427][j],w=Math.min(W,H)*(.048+.011*j)
+ line([[x-w,y],[x+w,y]],'#ffffff6b',3)
+ line([[x-w*.42,y+9],[x+w*.48,y+9]],'#ffffff75',2)
+ }}
  if(scene.sun){
  const z=scene.sun-2,x=W*(z<0?.816:.17+.16*(z%5)),y=H*(z<0?.218:.163+.032*(z%4)),r=Math.min(W*.076,H*.077)*(z<0?1:.71+.16*Math.floor(z/5))
  ellipse(x,y,r*1.14,r*1.14,'#ffffff25')
@@ -2876,6 +2918,8 @@ function figure([cut,hue,suit,face,hat,trim,gear],id){
  }
  const both=fn=>{for(const u of [-1,1])fn(u)}
  const plain=gear===0,base=plain?f:b
+ const seam=blend(base,.34)
+
  both(u=>{
  const leg=new T.Group();root.add(leg);legs.push(leg);leg.position.set(u*.109,.218,0);parent=leg
  piece('square',plain?f:gear%2?ink:b,0,-.103,.009,.101,.112,.116,0,.009)
@@ -2888,6 +2932,18 @@ function figure([cut,hue,suit,face,hat,trim,gear],id){
  })
  parent=body
  piece('square',base,0,.302,0,.204,.189,.154)
+ both(u=>{
+ parent=legs[u===1?1:0]
+ piece('square',plain?'#d7d4ca':a,0,-.196,.012,.097,.012,.11,0,.003)
+ })
+ parent=body
+ if(rank(id)<2){
+ piece('square',plain?seam:h,0,.291,-.159,.117,.106,.045,0,.006)
+ piece('square',plain?'#e1ded6':a,0,.334,-.201,.114,.044,.014,0,.004)
+ piece('gem',ink,0,.297,-.219,.018,.024,.008,0,0)
+ }else{
+ both(u=>piece('gem',a,u*.097,.231,-.214,.028,.054,.009,0,.003))
+ }
  if(plain){
  piece('square',f,0,.182,.032,.199,.051,.098,0,0)
  piece('square',f,-.09,.314,.149,.047,.042,.007,-.055,.0035)
@@ -2922,6 +2978,7 @@ function figure([cut,hue,suit,face,hat,trim,gear],id){
 
  both(u=>{
  const eye=piece('round',ink,u*eyeX,-.083,.225,.022,style===1?.018:.023,.017,0,0);eyes.push(eye)
+ parent=eye;piece('round',white,-.24,.31,.89,.19,.19,.13,0,0);parent=head
  if(cut>=5&&cut<10)piece('round',h,u*.218,-.122,.208,.035,.01,.014,0,0)
  if(cut>=10)piece('puff',h,u*.238,.167,.2,.04,.011,.021,-u*.3,.003)
  })
