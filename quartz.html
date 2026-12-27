@@ -381,7 +381,7 @@ body #menu #levels b.recap{color:#89531b!important}
 body #menu #levels button.solved,body #journal button.selected{background:#b3dfcf!important}
 body #menu #levels button.perfect{box-shadow:inset 0 -4px #dca144!important}
 body #menu #levels button.active,body #journal button#today{background:#161619!important;color:#fff!important}
-body #look #atelier #rack button.locked img{opacity:.79}
+body #look #atelier #rack button.locked img{opacity:.9}
 body #world #optionsWorld .land button.chosen{box-shadow:inset 0 0 0 3px #ffd483!important}
 body #optionsWorld .swatches button{border:1px solid #28282a!important}
 body #optionsWorld .swatches button.chosen{outline:2px solid #17171a;outline-offset:1px}
@@ -2900,10 +2900,18 @@ function paint(color){
  }
  return pigments.get(color)
 }
-for(let j=0;j<5;j++){
+// Same superellipsoid as softBox, in local face coordinates
+function faceDepth(kind,x,y){
+ const p=2/({square:.47,puff:.68,brick:.36}[kind])
+ return .232*Math.max(0,1-Math.abs(x/.338)**p-Math.abs(y/.305)**p)**(1/p)
+}
+for(const kind of ['square','puff','brick'])for(let j=0;j<5;j++){
  const path=[]
- for(let i=0;i<=24;i++){let x=i/12-1;path.push(new T.Vector3(x*.174,-.145+[.023,0,-.013,.028,.012][j]*(1-x*x)+(j===3?.025*x:0),.237-.009*x*x))}
- forms['mouth'+j]=new T.TubeGeometry(new T.CatmullRomCurve3(path),28,.0057,8,false)
+ for(let i=0;i<=32;i++){
+ const t=i/16-1,x=.163*t,y=-.151+[.021,0,-.015,.026,.012][j]*(1-t*t)+(j===3?.021*t:0)
+ path.push(new T.Vector3(x,y,faceDepth(kind,x,y)+.006))
+ }
+ forms['mouth'+kind+j]=new T.TubeGeometry(new T.CatmullRomCurve3(path),36,.008,8,false)
 }
 function figure([cut,hue,suit,face,hat,trim,gear],id){
  const root=new T.Group(),body=new T.Group(),head=new T.Group(),arms=[],legs=[],eyes=[]
@@ -2969,43 +2977,49 @@ function figure([cut,hue,suit,face,hat,trim,gear],id){
  parent=head
  const style=cut%5,kind=cut<5?'square':cut<10?'puff':'brick'
  piece(kind,f,0,0,.025,.338,.305,.232,0,.011);const features=new T.Group();head.add(features);features.position.z=.025;parent=features
- const eyeX=[.208,.169,.193,.188,.207][style]
-
- const graphite=blend(ink,.3)
- if(!hat&&kind==='square'){
- for(let j=0;j<3;j++)piece('puff',graphite,-.245+j*.022,.136+j*.009,.207+j*.004,.003,.017,.004,-.48,0)
- }
-
+ const eyeX=hat===14?.156:[.193,.166,.183,.178,.192][style]
  both(u=>{
- const eye=piece('round',ink,u*eyeX,-.083,.225,.022,style===1?.018:.023,.017,0,0);eyes.push(eye)
- parent=eye;piece('round',white,-.24,.31,.89,.19,.19,.13,0,0);parent=head
- if(cut>=5&&cut<10)piece('round',h,u*.218,-.122,.208,.035,.01,.014,0,0)
- if(cut>=10)piece('puff',h,u*.238,.167,.2,.04,.011,.021,-u*.3,.003)
+ const x=u*eyeX,y=-.065
+ parent=features
+ const eye=piece('round',ink,x,y,faceDepth(kind,x,y)+.005,.026,style===1?.022:.027,.017,0,0)
+ eyes.push(eye);eye.userData.rest=eye.scale.y
+ parent=eye;piece('round',white,-.24,.31,.89,.18,.18,.13,0,0)
+ parent=features
+ if(cut>=5&&cut<10&&hat!==14)piece('round',h,u*.218,-.122,faceDepth(kind,.218,-.122)+.002,.029,.008,.01,0,0)
+ if(cut>=10&&!hat)piece('puff',h,u*.227,.16,faceDepth(kind,.227,.16)+.003,.036,.01,.014,-u*.3,.003)
  })
- piece('mouth'+style,ink,.006,0,kind==='puff'?-.008:0,1,1,1,0,0)
- both(u=>piece('round',ink,.006+u*.174,-.145+(style===3?.025*u:0),kind==='puff'?.22:.228,.0058,.0058,.0058,0,0))
- parent=head;const cap=(c)=>piece('square',c,0,.25,0,.344,.112,.235)
+ piece('mouth'+kind+style,ink,0,0,0,1,1,1,0,0)
+ both(u=>{const y=-.151+(style===3?.021*u:0)
+ piece('round',ink,u*.163,y,faceDepth(kind,.163,y)+.006,.008,.008,.008,0,0)})
+ parent=head
+ const cap=c=>piece('square',c,0,.255,.022,.354,.117,.255)
  switch(hat){
- case 1:cap(h);piece('puff',h,.041,.203,.183,.291,.021,.141,-.05);break
- case 2:cap(h);piece('square',a,0,.206,0,.349,.052,.242);break
+ case 1:
+ cap(h)
+ piece('puff',h,0,.168,.247,.302,.024,.13,0,.007).rotation.x=-.07
+ piece('round',a,0,.375,.022,.032,.014,.032,0,.004)
+ piece('gem',ink,0,.254,.28,.036,.043,.01,0,0)
+ piece('gem',a,0,.254,.29,.023,.028,.007,0,0)
+ break
+ case 2:cap(h);piece('square',a,0,.179,.022,.362,.049,.264);break
  case 3:for(let k=-1;k<=1;k++)piece('cone',a,k*.097,.351,0,.072,k?.079:.104,.058,-k*.31);piece('square',a,0,.302,0,.17,.036,.105);break
  case 4:both(u=>piece('cone',h,u*.214,.295,0,.078,.115,.074,-u*.28));break
- case 5:piece('cone',h,-.053,.348,0,.165,.135,.129,.19);piece('round',ink,-.04,.278,0,.296,.025,.199);break
- case 6:piece('square',h,0,.139,0,.344,.037,.236,-.045);break
+ case 5:piece('cone',h,-.053,.348,0,.165,.135,.129,.19);piece('round',ink,0,.246,.021,.365,.025,.278);break
+ case 6:piece('square',h,0,.148,.025,.35,.037,.246,-.045);break
  case 7:cap(ink);both(u=>piece('puff',h,u*.319,.08,0,.048,.155,.151));break
  case 8:piece('puff',ink,0,.339,0,.007,.064,.007,-.1,0);both(u=>piece('round',h,u*.063,.389,0,.081,.033,.036,u*.41,.007));break
  case 9:both(u=>piece('cone',ink,u*.236,.312,0,.063,.112,.06,-u*.4));break
- case 10:piece('puff',h,-.053,.283,0,.32,.089,.23,.12);piece('square',ink,-.064,.375,0,.013,.024,.016);break
+ case 10:piece('puff',h,-.036,.281,.026,.35,.102,.257,.12);piece('square',ink,-.064,.375,0,.013,.024,.016);break
  case 11:piece('ring',a,0,.398,0,.187,.187,.145,0,.002).rotation.x=1.44;break
  case 12:both(u=>piece('square',h,.193+u*.054,.259,.166,.057,.051,.036,u*.39));piece('puff',a,.193,.259,.206,.026,.025,.014);break
  case 13:piece('round',h,-.223,.313,.048,.046,.16,.026,.52);break
- case 14:both(u=>piece('square',ink,u*.162,-.081,.267,.133,.066,.028));piece('puff',ink,0,-.063,.279,.055,.009,.008,0,0);break
+ case 14:both(u=>{piece('ring',ink,u*.156,-.063,.282,.094,.069,.154,0,0);piece('square',ink,u*.305,-.052,.181,.009,.009,.113,0,0).rotation.y=-u*.49});piece('puff',ink,0,-.047,.284,.069,.008,.008,0,0);break
  case 15:both(u=>piece('round',h,u*.239,.265,0,.092,.089,.088));break
- case 16:piece('square',h,0,.315,0,.21,.103,.188);piece('puff',ink,0,.272,0,.379,.021,.265);break
+ case 16:piece('square',h,0,.315,0,.21,.103,.188);piece('puff',ink,0,.232,.021,.386,.023,.302);break
  case 17:piece('square',ink,0,.069,-.167,.366,.269,.044);both(u=>piece('puff',h,u*.343,0,.002,.058,.103,.122));break
- case 18:cap(h);piece('gem',a,0,.264,.245,.044,.094,.02);break
+ case 18:cap(h);piece('gem',a,0,.264,.282,.044,.094,.02);break
  case 19:cap(ink);both(u=>piece('cone',h,u*.231,.336,0,.063,.124,.069,-u*.52));break
- case 20:for(let k=-2;k<=2;k++)piece('round',k%2?h:a,k*.106,.274-.01*k*k,.122,.069,.069,.07);break
+ case 20:for(let k=-2;k<=2;k++)piece('round',k%2?h:a,k*.106,.254-.01*k*k,.208,.069,.069,.07);break
  }
  const tier=rank(id),gold=tier===3?'#ffc367':'#beb1f2',gems=['#76ede4','#ff8297','#8da2ff','#ffbf6b'],jewel=gems[Math.floor(id/15)%4]
  if(tier){
@@ -3029,15 +3043,15 @@ function figure([cut,hue,suit,face,hat,trim,gear],id){
  parent=head
  both(u=>{piece('gem',gold,u*.306,.15,.125,.043,.115,.04,-u*.35,.005)
  piece('gem',jewel,u*.306,.15,.16,.026,.067,.022,-u*.35,0)})
- piece('gem',gold,0,.113,.236,.065,.084,.013,0,.004)
- piece('gem',jewel,0,.113,.253,.039,.057,.011,0,0)
+ piece('gem',gold,0,.098,.276,.055,.066,.013,0,.004)
+ piece('gem',jewel,0,.098,.293,.034,.046,.011,0,0)
  }
  parent=head
  }
  if(id>=165)piece('gem',a,-.101,.3-.718,.16,.032,.048,.022,0,.005)
  return {root,body,head,arms,legs,eyes}
 }
-const studio=new T.Scene(),lens=new T.OrthographicCamera(-.509,.509,.611,-.611,.01,8)
+const studio=new T.Scene(),lens=new T.OrthographicCamera(-.535,.535,.642,-.642,.01,8)
 lens.position.set(0,.82,3);lens.lookAt(0,.568,0)
 const key=new T.DirectionalLight(0xfff1de,2.1);key.position.set(-3,6,5)
 studio.add(key,new T.HemisphereLight(0xf6fbff,0xb7bdde,1.94))
@@ -3045,8 +3059,8 @@ let photo
 function portraitURL(values,id=current){
  const hash=id+':'+values.join(',')
  if(icons.has(hash))return icons.get(hash)
- if(!photo){photo=new T.WebGLRenderer({alpha:true,antialias:true});photo.setSize(120,144,false)}
- const {root}=figure(values,id);root.rotation.y=-.19;studio.add(root)
+ if(!photo){photo=new T.WebGLRenderer({alpha:true,antialias:true});photo.setSize(160,192,false)}
+ const {root}=figure(values,id);root.rotation.y=-.09;studio.add(root)
  photo.render(studio,lens);const url=photo.domElement.toDataURL();studio.remove(root)
  if(icons.size>=200)icons.delete(icons.keys().next().value)
  icons.set(hash,url);return url
@@ -3089,10 +3103,10 @@ function render(t,air,dress){
  const land=amp*(dress?0:compression/.065)
  const breath=Math.sin(t*2.15+current*.7)*amp
  const dir=a?Math.sign(a.dx-a.dz):0
- const target=dress?(angle??(-.14+.39*Math.sin((t-selectedAt)*.64)*amp)):dir*.64*Math.exp(-Math.max(0,t-(a?.end||0))*2.4)*amp-.09
+ const target=dress?(angle??(-.08+.25*Math.sin((t-selectedAt)*.64)*amp)):dir*.64*Math.exp(-Math.max(0,t-(a?.end||0))*2.4)*amp-.09
  yaw+=(target-yaw)*(1-Math.exp(-dt*15))
  root.position.copy(hero.position);root.quaternion.copy(C.quaternion)
- root.rotateX((dress?.021:.116)+.067*land+.075*hop)
+ root.rotateX((dress?.01:.046)+.067*land+.075*hop)
  root.rotateY(yaw)
  root.scale.setScalar(hero.scale.x*.99)
  body.position.y=breath*.005-.029*land
@@ -3102,7 +3116,7 @@ function render(t,air,dress){
 
  head.rotation.z=.022*breath+step*.055
  const blink=amp*Math.pow(Math.max(0,Math.cos(t*1.48+.38*Math.sin(t*.7))),220)
- for(const eye of eyes)eye.scale.y=(current%5===1?.018:.023)*(1-.9*blink)
+ for(const eye of eyes)eye.scale.y=eye.userData.rest*(1-.9*blink)
   for(let k=0;k<2;k++){
  const u=k?1:-1
  arms[k].rotation.z=u*(.126+.24*hop+.015*breath+.061*land)
