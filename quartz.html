@@ -463,7 +463,7 @@ body #menu #mapLand button.stop{position:absolute!important;transform:translate(
 body #menu #mapLand button.cleared{background:#a1e2c6!important;box-shadow:0 5px #528b79,0 10px 12px #16344240!important}
 body #menu #mapLand button[aria-pressed=true]{background:#183743!important;color:white!important;outline:3px solid #ffdfa3!important;outline-offset:3px}
 #mapLand button.stop span{position:absolute;right:-6px;top:-7px;border-radius:12px;padding:1px 5px;background:#ffe1a0;color:#423224;font-size:13px}
-#travelerPin{position:absolute;pointer-events:none;transform:translate(-50%,-88%);width:clamp(42px,8.5vh,68px);z-index:4;filter:drop-shadow(0 5px 3px #12283b42)}
+#travelerPin{position:absolute;pointer-events:none;transform:translate(-50%,-128%);width:clamp(42px,8.5vh,68px);z-index:4;filter:drop-shadow(0 5px 3px #12283b42)}
 #travelerPin img{width:100%;display:block}
 #mapFoot{justify-content:center;flex-wrap:wrap}
 body #lostTile{background:#fffaf0!important;color:#182934!important;text-align:center;padding:24px!important;border-radius:24px!important;width:min(330px,85vw)!important}
@@ -566,7 +566,9 @@ function recap(){
  if(group===4){pair();if(level%2)runes();else keys();if(level===3||level===5)stars()}
 }
 
-const sentiers=["RRDL","RDRDLL","RRDLLDRR","RDRURDDLLL","DDRUURDDRDL","RRDLDRDLLLUR","DRURDRUUULDLUL","LDLLURULURRDRURD","LURULLDLULDDDRURDR","LLUURDRURRDLDRDDLULD","RRDLDRDDLULDLUURULULDD","LURULUURDRURDRURDDLDLULDDR","DRURDRRULURULLDLUL","UULDLULLDRDLDDRURURD","UURDRDLDLDRRURDRUULURU","UURRDLDRDDLULDLLURULUURD","UURDRURRDLDLLDLDRRURDRRULU","DLUURULURULLDDLUULLDRDLDRDLDRR","RULLDLULDDDRURDRURDD","DDLULDLLURURRURULLDLUL","URURDDLDRDLLULDLUURULURR","LDRDLLULDLLURULUURDRDRURRU","UULDLULDDRRDRDLLULDLLURULUUR","DLLDDRURDRURDRUULLURRUULDLULDLUL","DDLULURURULLDLULDDRD","RRDLDRDDLULDLLURULUURD","RDLDRRUURRDLDRDDLULDLULD","RDRURURDDLDRDLLULDLLURULUU","RUURRDLDRDDLULDLULDLUURURULL","RURDRUULLLDLDLUURULUURDRURDRURDD","DLULDLULDDRDLDRRUURDD","URURDDLDRDLLULDLUURULUR","LDRDLDDRURDRURDRUULULDLUU","ULLDRDRRUURRDLDRDDLULDLULDL","URDDLDRDLLULDLLURULUURDRURDDL","RRULURULLLDRDLDLLURULURULURRDRURD","LDDRURURD|LDRDLLLURU","LDDRURDRUU|RDDLULULDDR","RULURRRDLDR|RDLDRDLLLURU","LDLUUURDRURD|RDLDRDLLLURUL","URULURRRDLDRD|LDRDLDRRRULURU","DLULLDRDLDRRURD|DRURDDDLULDLLURU","RULURR|RDLDRRU|DLULDDR","LLUURDR|LLDDRRU|LDRDLLUU","ULDLUURR|LLDDRURD|DDRRULUR","RULURRDD|LDDRURDRU|RDDLULULD","LUURDRDRU|DDRURDRUU|RDLDRRUURD","LUURDRDRUU|RDLDRRRULUR|LDDRURURDDL","RULUURDRURDD|LDRDLDRRRULUR","DLULDDDRURDRU|LDLULDDDRURDRU","DLULDLUUURDRUR|LDRDLDRRRULURUL","DLULDLUUURDRURD|RDLDDRURDRRULURU","URRDLDLDRRURUURD|RDLLULLDRDLDRRURD","DLULLDRDLDRRURDRUU|RRDLDRDLLULDLUUURDR","LUURDRURD|LLDDRURDR|RDDLULDLU","UURDRURDD|LLDDRURDRU|RDDLULULDD","LUURDRURDD|LDDRURURDD|LDDRURDRUUL","LLDDRURDRUU|LDLULDDRRRU|LDRDLLLURUL","DLULDLUURRR|RDLDDRURUURD|LDRDDLULDLUU","LDLULDDDRURDR|DRDLDRRRULURU|RDLDDRURDRUUL","DRUULURULLDLULDDRDLDRR","DRDRUULURULLDLULDDRDLDRR","LULULDDRDLDRRURDRRULURUULD","DDLULDLULDLUURULURRDDRUURRDL","RURRULLLDLULDDRDLDDRURDRURDRUU","DLULDDRDLDDRURDRUULURUURRDLDRDLDRD","RDLDRDLDRRURDRUULURULLD","LDRRURDRRULURUULDLULDLULD","RULURRRDLDRDDLULDLULDLUURUL","LURRDRURDRUULURULLLDRDLLUULDD","ULDLLURULUUURRDLDRDRURULURRDDDL","DLUURULURULLDDLDRDDLULDLUURULUURRDL","ULDDRDLDRRURDRUULURULLDD","RURRULLLDLULDDRDLDRRURDRRU","DDLLURULLDDLLURULUURDRURDRUR","LDLULURULLDDDRDLDRRURDRRULURUU","RULLDLULDLUURULUURDRURDRURDDDLUL","RULURULLDLULDDDRURDDRRDLLLULDLLURULU","RRULLULDDLLURULUURDRURDRD","RDLLULDLLURULUURDRURDRURDDL","DDRDLDRRURDRRULULLULURRDRURDD","RDLLULDLULDDRRDLLDDRURDRURDRUUL","RDRURDDLLLULDLUURULUURDRURDRURDDL","DDRRULUULUURDRURDRURRDLDRDLDRDLLLUULU","LLDRDLDDRURUURURDDLDRDLL","LLDLUUURDRURDRURDDLDRDLLUL","LLURULUURDRURRRDDLULDLDRDRUR","ULULDLDDRURDRRUUULURULLDLULLDR","LUURDRURDRURDDLLLDDLULDDRRRURDRU","URDDLLDLLURURULLDLULDDRDLDDRURDRURDR","DLULDLULDLUURURDRRRUULDLU","DDLULDLULDLUURULURRRDLDRRUR","RDLDRDDLULDLLLUURDRURUULDLULD","URRRUULDLULDLULDDRDLDDRURDRUURD","DLLDRRDLLLULDLUUURDRURRURULLDLULD","URULLDDDRRURDRUULURRRDLDRDLDRDLLULDLU","DDLULDLULDLUURULURRRDLDRRUU","RDLDRRRULURRRDLDRDDLULDLULDLU","ULDDLUULUURDRURDRURDDLDRDDLULDL","LUURDRURRRDDLULDLDLLDDRURDRURDRUU","DLULDLULDLUUURDRURDRRULURULLDLULLDR","LDLLURUULDLULDDRDLDDRURDRURDRRULURUUULL","LURUUULDLULDLULDDRDLDRRRU","ULLDRDLLUULLDRDLDDRURDRURDR","LDDLLURULUURDRURDRURDDLDLDRRU","LDRRURDRRULURUUULDDLDLULDLUUURD","DRRRURDRUUULURULLDDLUULLDRDLDRDRU","LLLURRURDRUULLLDLULLDRDLDRDLDRRURDRUR","ULDLLLUURDRURRUULDLULDLULD","ULDDLLURULLLDRDLDDRURDRURDRU","RDRURDDLDRDDLULDLLLUURULUURDRD","DLLLULDLUURULUURDRURDRURDDDLDLUL","UULDLLURULURRDRURRDLDRDLDRDLLLULDL","RURDDLLLULDLLURULURULURRDDDRRULURRDRUU","ULDLULDDDRURRD","URDRRULURULLDLU","URDRURRDLDRDLLUL","DRUUULDLULLDRDLDR","URDRURRDLDRDLLULDL","RURDRUUULDLULLDRDLD","LULLDRDLDRRURDRU","LURUULDLULLDRDLDR","RDLDRDLLULDLUUURDR","ULDLUUURDRURRDLDRDL","RRULURULLDDLDLUURULU","DLULDLULDDRDLDRRURDRU","RULLDDRR|DRURDDLL","ULDDRRUU|RDLLULDDR","RDLDRRUUR|DDLULDLUU","LLUURDRUR|DDLULDLUUR","LLUURDRURD|RDDLULDLUU","DDRUURDDRU|RDDLULDLUUR","DRURDDDLULDLLURULU","DRURDRRULURULLDLULD","DLULDLULDDRDLDRRURDR","LURULURULLDLULDDRRDDL","RURULLDLULDDRDLDRRURDR","LDRDLDRDLLULDLUURULURRD","RDLDDRURDRRULURULLD","URDRDRUULURULLDLULDD","RULLDLULDDRDLDRRURDRU","DRDRUULURULLDLULDDRDLD","RDLLULDLUURULURRDRURDDL","LDRRURDRUULURULLDLULDDRR"]
+const sentiers=["RULURU","URRDLDRD","DLLDDRURDD","RDLLDRRDLLL","UURDDDRRULURU","UURRRDLLDRRDLLL","RRRULLLUURDRUR","RULURULURULLDDD","DDDLLLLURRRUULD","RULUURDRURRDLDRD","RRRDLLLLDDRURRRDL","LURULUUURRRDLLDRRD","UUUUULLDRDDDDLUUU","LDRRDLLDRRDLDRDLLU","LURRRULLLUURDRURDR","LLLURRRRULLLURRRULL","LURRULLUURDRURRRDLLD","RULLUUURDDRUURRDLDRDL","URDRURRDLDRDLLLLURR","LDLLLUURDRURRRULLLLL","URRULLUURDRURRDLDRDD","RULLURRULLURRULLLDDDD","UULLDRDLDRDRDLLULDLUUU","ULDLULDLDRRRRDDLULDLULDLUU","DRRRURRDLDRDLLULDLULD","LLLLDRRRRRDDLULDLULDLU","RDLDLUULLLDRRDLLDRRRRR","RRRDDLULLLDDDRUURDDRRUL","LURULLLLDDDDRUUURDDRRDLL","DLULDDRDLDRDLDRRUURULURRD","RULLLURRRULLLULURRDRURD","DLLLURRULLURRRULLURRULLL","ULLLURRRUUULDDLLURUURRUL","LLLLURRRRRUUULLLDRRDLLLLU","RRDLDRDDLULUULDDDRDRRDLLLU","UUULDLULLLDDDRUURDRRDLLDLLDRRR","RULLDLUURRR|LLLDDDRRULURRDD","UURRDLDRDLLDRR|LDRDDLULDLUUR","DLUURRRRDLLDRR|DLLLDRRRDLLLL","DRRRULLULURRDRU|RRDLDRDLDRDLL","LUULDDDDDRUURD|DDRUURRDLDRDLLL","ULDLLLUUURDDRURRU|DLULDDRRDLLDR","LURRULLUURDR|RRDLLDRR|RRDLLDRRDLLL","DLLDDDDRUUUR|LDDRURDRU|RDLLDRRDLLDR","URRULLUURDRU|DDDDRUUUU|RRRDLLLDRRRR","UUURRRDLLDRR|DRDLDRRUUU|DDDDRRULURUU","DLLDDDRRULUR|DDRUURDDRUU|DDDRRRULLURR","RULUURDRURDD|RRDLLLDLDRRURRD|RRRDLLLDRRDL","RRULLLURRRULLLURRR|RDLDRRRRULLUR","RRULLUUUURRDLDDRU|DDLUULDDDRRDDDL","RRULLURRULLURRU|DRRDLDRDLLLURULUU","DDDLDRDLDRRUUUUUU|DLULDDRRRDDLULLD","LDRDLLUUUUURRDLDR|RRDLLLLDDRURRRDLL","LLULDDRRDLLDRRRUU|LDDDRRRRUULDLLURUR","DDDDRRULURUU|LLDRRDLLDRR|RRDLLDRRDLDR","UUUURRDLDDRU|LLDDRURDRRUU|DDLUULLLDDRU","RRULLLUURDRR|DRRDLLDDRURD|RRDLLDRDLDRR","RRDLLDRRDLDR|LLDRRDLLDRRRU|DRURRDLDRDLL","LUUURRDLDRDD|RRRRDLLLLDRRRR|LLDRDLDRRUUR","LURRULLUURDR|DLULLDRDLDDRURURDD|RDLDRDLDRDLL","LULDDRRDLLDRRDDDDLLLLURRRUULDLLURUL","DDDDDLLLLURRRULLLURRRULLLUUUURDDDRRU","UULLUUURDDRUURRRRDLLLDDDDRRRULURULLD","RULLLLLURRRRRUUULDDLUULLLLDRRRDLLLDDD","UULDLULDLULDDRRRRDLLLLDRRRDLLLDRRRRUUR","ULLLLDRRRDLLLDDDDDRRRRUUULDDLLURULURRRU","RDDDDDDLLLLLURRRRULLLLUUUURRDLDDRRRU","RRRULLLLURRRRULLLLURRRRULLLLLDDDDDRDL","RRDLLLLLDRRRRRDLLLLLDRRRDLLLLDRRRRRRU","DDRUURDDRUURDDRUUUUUULDLULDLULDDRRRRDL","RUUULLDRDLDLUUULDDDDDDDRRRRULLLURRRULLL","DDLULDLLURULLDDLUUUUURRRRRRRDLLLLLLDRRRRRRD","URDDRUURRDLDRDLLLLDRRRRDLLLLDRRRRDDLU","LLURRURUUUULDLULDLULDDRRRRDLDLULLDRDLD","LLLLDRDLDRRRRDLLLLDDDRRRRRULLLLURRRRUU","LLLLLDLUURRRRRRUULDLLLLLURRRRULLLLURRRR","LLLUUURRRRRDLLLLDRRRRDLDRDLLLDLLDRRRURDR","URRRRDLLDRRDDDDDDLUUULURULLULDDRDLDRRDLLD","RRRRDLLLLLULDDDDDRUUURRRRRDLLLLDRRRRDL","DDLULDLLLURRULLURRRRRUUULDDLLLLUURDRRUL","UULDLULDLULDDRRRRDLLLLDDDDRRRULLUURDRUR","DLULDDRRDDLULDLUUUULURRRRULLLLLDDDDDDRUU","RRRULLLURRRULURULLDDLUUURRRULLLURRRULLLLD","RRRRRDLLLLLLLDRDLDDRURDRRRRRULLURRULLLLLDRRDL","RRRRULLLLURRRRULURULLDDLLLURRULLLDDDRDD","DDDDDLUUULDLUURRULLLDDDDRRDLLDRRRRDLLLLD","RRDLDRDLLLLDRRRRDLLLLDRRRRDLLLLDRRRRDLLL","RULURULLDLULDDRRDLLDRRRRDLLLLDRRDLLDDRURD","RDLLLLURRULLURRULLURRRRRRRDLLLLDDRURRRDLLD","ULLDLULURRRRULLLURRRULLLURRRULLLLLDRDLDRDLD","RRRDLLLDRRRDLLLLDDDRUURRRDLLDRRDLLLLDDRU","LLURRRRRULLLLLURRRRRRUUULLDRDLLLLLUURDRUR","RRRDLLLLULDDDDDDRUUUURRRRDLLLDRRRDDLULLDR","LLLLLLURRRRRRULLLLLLURRRRRRULLLLLLUURDRRRR","ULDDRRRRRRUUUUUULLLDRRDLLDDRURDDLLLUULLURRU","RULLDLULDLULDDRRRRRRDLLLLLLDRRRRRRDLLLLLLDRR","UUUUURRRRRRDLLLLLDRRDLLDDRURDRRRULLUURRDL","RRRRRDLLLLDRRRRDLLLLLLLDRRRRRRDLLLLLLDRRRR","UURDDRUURRRRDLLLDRRRDLLLDRRRDDDLLURULLDLUU","RRRULLLLURRRRULLLLUURDRURDRUULLLLURRRRRDDDD","DDRRUURRRRDLLLDRRRDLLLLLLDRRRRRRDDLULDLULDLL","DLDRDLLDRRDDDDLLLLLURRRRUULDLLLURRULLUUUURRDLDDR","UURRRRRDLLLLDDRURRRDDDLUULDLDRDRRDDLULDLUU","UUUUULDDDLUUULDLULDDRRDLLDRRRRDLLLDRRRDLLLL","DRRRRULLLURRRULLLLLLUUUURDDDRRRRRULLLLURRRR","URRRRRRDLLLLLDDDDRUUURRRRDLLLDRRRDLLLDRRRDLL","UURDRURRRDLLDRRDLLDRRDDDDLULDLLLURRULLURRRRDL","DDDDLLLLLURRRRULLLLURRRRULLLLUURDRRRULLURRRULL","LURULUUUUURRRRRRDLLDRRDLLLUULLDRDLDRRRRRDLL","DLULDDRRDLLDDRURDRRRRRULLLLURULURRRURDDDLULD","RRRULLLLURRRRULLLLLURRRRRULLLLLURRRRRULLLLLL","UUUURDDDDRUUUURRRDLLDRRDDDDDLULDLULDLUURRRRUL","LLUURDRRURDDRUUULLURRULLURRULLLDLULDDRRDLLDRRD","RRRDLLLDRRRDLLLLLLDRRRRRRDLLDRRDDLULDLUUULDDDLLURU","UUURDRURRDLDRDLLLUR","DDRUURDDRRULURULLURR","UURDDDRUUURRRDLLDDRR","ULLDRDLLLLUUURDDRUURR","URRRRDLLLDRRRDLLLDRDRU","RRRDLLLLDRRRDLLLLDRRRRR","DDDRURDRUULLURRULLLLUURDR","UUURRRRRDLLLLDDRURRRDLLDRR","DDRRDLLLULDLUUUUURDDDRUUUR","LDRRRULULLUUUURRRDLLDDRURDD","RRRULLLURRRULLURRULLURRULLLD","RDLDRDLLDRRDDLULDLLURULURULUURDR","RRRDLLLDDRURDRU|DDDLUULDDDRRDLL","DDLDRRUUURRDLDDRU|RRDLLDRRDDLULD","UUUURRDLDRDLDRD|RRDLLDRRDLLDRRDL","LDRRUULLUUURRDLDR|RDLLLLDRRRDLLLD","DDLLURULUURDRU|RDLDRRUURDDDLLLDRRR","URRRRDLLLDLDRRURDRU|RRDDDDLLLLURRRUULL","LURRRULLLLDDLUUUUUURDDDRRRRULLLUURDRR","LURULLDDLUUUUUUURRRRRDLLLLDDDRRULURRRD","DDDDLLLLURRRULLLURRRULLLURRRULULDLUURR","RRDLLLULDDRRDLLDDDDRRRRULLLUURDRRULUURD","UUUUUURRDLDRDLDRRDLLDRRRUUULUUURRRDLLDRR","RRDLLLLDRRRRDLLLLLDRRRRRDLLLLLDRRDLLDRRRUURR","ULDDRRUURRRDDDLUULDDLLLDDDRUURDDRUURRDDLU","DDLLLLLURRRRUULDLLLURRULLURULUURDRURRRDLLD","LLURRRRRULLLLLURRRRRULLLLLURRRRRULLURRULLL","DLLDRRDLLDDRURDRRRRULLLURRRULLLURRRULLLURRR","RRRRRULLLLURRRRULLLLLURRRRRULLLLLUURDRRRRULL","LURRRRRRULLLLLLLURRRRRRRUUULDDLLLLLLURRRRRULLLLL"]
+const sommets={"23":[],"35":[],"47":[19,33],"59":[],"71":[12,23,34,41],"83":[11,20,33,43],"101":[2,20,44,47],"113":[26,4,29,43],"125":[6,16,22,29],"131":[7,17,30,37]}
+function sommet(){if(!training)for(let k of sommets[n]||[])cells[k].arrow=cells[k+1]}
 const leap=(a,b)=>a.across?.includes(b)
 const near=(a,b)=>leap(a,b)||Math.abs(a.x-b.x)+Math.abs(a.z-b.z)==1
 let cells,end,path,n=0,win=0,done=false,tip,move=-1000,from
@@ -1022,7 +1024,7 @@ function floatTiles(t,p){
  const here=i===p
  i.chev.visible=!i.active||here
  i.chev.scale.setScalar(here?.7:1)
- i.pointer.position.z=prefs.reduced?0:.029*Math.sin(3*t)
+ i.pointer.position.z=calm.matches?0:.029*Math.sin(3*t)
  i.chev.position.x=i.x+(here?.46:0)*Math.sin(i.chev.rotation.y)
  i.chev.position.z=i.z+(here?.46:0)*Math.cos(i.chev.rotation.y)
  i.chev.position.y=here?.095:.044
@@ -1157,14 +1159,14 @@ let redoSteps=[],quiet=false
 function storeRun(){
  if(training)return
  try{
-  const k='quartz1_atlas_run_'+order[n]
+  const k='quartz1_peak_run_'+order[n]
   if(win||cells.some(i=>i.broken)||path.length===1&&!mistakes&&!hints&&!redoSteps.length&&!cells.some(i=>i.spent))localStorage.removeItem(k)
   else localStorage.setItem(k,JSON.stringify({wear:cells.map(i=>i.spent||0),riskState,p:path.map(i=>cells.indexOf(i)),r:redoSteps.map(i=>cells.indexOf(i)),mistakes,hints}))
  }catch{}
 }
 function restoreRun(){
  try{
-  const data=JSON.parse(localStorage.getItem('quartz1_atlas_run_'+order[n]))
+  const data=JSON.parse(localStorage.getItem('quartz1_peak_run_'+order[n]))
   if(!data)return
   if(data.riskState)riskState=data.riskState
   if(data.wear)cells.forEach((i,j)=>{if(i.kind==='crack')i.spent=Math.min(durability(i),Math.max(0,data.wear[j]||0))})
@@ -1454,7 +1456,7 @@ function start(reset=false){clearCollapse();clearTimeout(flash.timeout);$("gain"
  board.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(training?'RRRDLLLDRRR':maps[n]);special();carryRule();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  let secretTile=cells.filter(i=>!i.relay&&i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip&&!i.twin&&!i.beat)
- riskSetup(secretTile,reset);specials(secretTile);secretTile=secretTile.filter(i=>!i.kind&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
+ riskSetup(secretTile,reset);specials(secretTile);sommet();secretTile=secretTile.filter(i=>!i.arrow&&!i.kind&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
  for(let i of cells){
  const first=board.children.length;riskArt(i);makeRift(i)
  if(n>=6&&!review(n)&&!training&&i===relic&&!prefs.found){i.secret=mesh(board,starShape,0xffdb9c,i.x,.19,i.z,true);glow(i.secret,0xffc763,.55).material.opacity=.48}
@@ -1583,7 +1585,8 @@ for(let o of board.children.slice(first))if(!i.trail?.includes(o))i.float.add(o)
 board.add(i.float)
  }
  gem.position.set(end.x,.5,end.z);gem.visible=true
- $('num').textContent='CH. '+chapterNo(n)+' · '+chapters[Math.floor(n/6)].toUpperCase()+' · '+String(n%6+1).padStart(2,'0')+' / 06'
+ $('num').classList.toggle('expert',!!sommets[n]&&!training)
+ $('num').textContent=(sommets[n]?'◆ ':'')+'CH. '+chapterNo(n)+' · '+chapters[Math.floor(n/6)].toUpperCase()+' · '+String(n%6+1).padStart(2,'0')+' / 06'
  if(!training)try{localStorage.quartz1_=order[n]}catch{}
  if(!training&&!reset)restoreRun();fit();update()
 }
@@ -1833,6 +1836,7 @@ function activeFrame(t,dressing){
 
 
 function shortHint(){
+ if(!training&&path.length===1&&sommets[n])return 'Sommet · Une seule solution.'+(review(n)?' Sans pénalité.':'')
  if(path.at(-1).relay===1)return 'Une seule case entre A et B. Vise une voisine de B.'
  if(path.at(-2)?.relay===1)return 'Rejoins B maintenant.'
  if(path.length===1&&cells.some(i=>i.relay))return 'Relais turquoise · A, une dalle, puis B.'
@@ -2898,14 +2902,15 @@ function selectStop(j,walk=true){
  const length=Math.abs(from-j)*14
  const frames=Array.from({length:length+1},(_,a)=>{
  const f=a/length
- return {...point(from+(j-from)*f),transform:'translate(-50%,-88%) translateY('+(-10*Math.abs(Math.sin(a*Math.PI/7)))+'px) rotate('+Math.sin(a*Math.PI/7)*7+'deg)'}
+ return {...point(from+(j-from)*f),transform:'translate(-50%,-128%) translateY('+(-10*Math.abs(Math.sin(a*Math.PI/7)))+'px) rotate('+Math.sin(a*Math.PI/7)*7+'deg)'}
  })
  pinMotion=pin.animate(frames,{duration:240+Math.abs(from-j)*205,easing:'ease-in-out'})
  }
  Object.assign(pin.style,point(j))
  landStep=j
  for(const [index,b] of Array.from($('mapLand').querySelectorAll('button')).entries())b.setAttribute('aria-pressed',j===index)
- $('mapState').textContent=(n===k?'Position actuelle':prefs.stars.includes(k)?'Étoile parfaite':completed.includes(order[k])?'Terminé':'À explorer')+'  ·  '+(review(k)?'Révision sans perte':themes[Math.floor(k/6)])
+ $('mapState').classList.toggle('expert',!!sommets[k])
+ $('mapState').textContent=sommets[k]?'◆ Sommet · '+(sentiers[k].length+1+2*sentiers[k].split('|').slice(1).length)+' dalles · solution unique':(n===k?'Position actuelle':prefs.stars.includes(k)?'Étoile parfaite':completed.includes(order[k])?'Terminé':'À explorer')+'  ·  '+(review(k)?'Révision sans perte':themes[Math.floor(k/6)])
  $('embark').textContent=(k===n&&!win?'Reprendre':completed.includes(order[k])?'Rejouer':'Jouer')+' · '+(j+1)+'/6'
 }
 function atlasPage(page){
@@ -2919,11 +2924,11 @@ function atlasPage(page){
  const [u,v]=pts[j],h=(x-u)*.57
  return 'M'+u+' '+v+' C'+(u+h)+' '+v+' '+(x-h)+' '+y+' '+x+' '+y
  })
- const coast=pts.map(([x,y],j)=>'<g transform="translate('+x+' '+y+') rotate('+(12*Math.sin(j+page))+')"><path d="M-60 12Q-76 -13 -25 -21T40 -15Q77 -1 51 24T-19 35Z" fill="#284c62" opacity=".19"/><path d="M-60 6Q-76 -19 -25 -27T40 -21Q77 -7 51 18T-19 29Z" fill="'+(completed.includes(order[levels[j]])?'#699f91':'#c3d2c5')+'" stroke="#f8f2d5" stroke-width="2"/><path d="M-44 4L-32 -11L-22 4Z M26 13L35 -7L47 13Z" fill="#395d5d" opacity=".48"/></g>').join('')
+ const coast=pts.map(([x,y],j)=>'<g transform="translate('+x+' '+y+') rotate('+(12*Math.sin(j+page))+')"><path d="M-60 12Q-76 -13 -25 -21T40 -15Q77 -1 51 24T-19 35Z" fill="#284c62" opacity=".19"/><path d="M-60 6Q-76 -19 -25 -27T40 -21Q77 -7 51 18T-19 29Z" fill="'+(completed.includes(order[levels[j]])?'#407f80':'#395e71')+'" stroke="#98cbd4" stroke-width="1"/><path d="M-44 4L-32 -11L-22 4Z M26 13L35 -7L47 13Z" fill="#395d5d" opacity=".48"/></g>').join('')
  land.innerHTML='<svg viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#f2ffff" opacity=".24">'+Array.from({length:11},(_,i)=>'<path d="M-80 '+(i*41)+'q125 -55 241 0t350 -20"/>').join('')+'</g>'+coast+'<path id="trailMap" d="'+paths.join(' ')+'" stroke="#284754" stroke-width="7" fill="none" opacity=".77"/>'+paths.map(d=>'<path class="segment" d="'+d+'" stroke="#fff5ce" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 7" fill="none"/>').join('')+'</svg>'
  levels.forEach((k,j)=>{
  const b=button('mapLand',String(j+1).padStart(2,'0'),()=>selectStop(j))
- b.className='stop';b.ariaLabel=chapters[Math.floor(k/6)]+' '+(j+1)
+ b.className=sommets[k]?'stop summit':'stop';b.ariaLabel=chapters[Math.floor(k/6)]+' '+(j+1)
  b.style.left=pts[j][0]/4+'%';b.style.top=pts[j][1]/4+'%'
  if(completed.includes(order[k])){b.classList.add('cleared');const label=document.createElement('span');label.textContent=prefs.stars.includes(k)?'★':'✓';b.append(label)}
  })
@@ -3650,4 +3655,24 @@ el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="cu
 }
 })()
 </script>
+<style>
+html body dialog#menu[open]{background:radial-gradient(ellipse at 87% 35%,#49748155,transparent 58%),linear-gradient(155deg,#122234,#254355 56%,#101e31)!important;color:#eff8ff!important}
+html body dialog#menu #mapHead strong{font:500 24px/1.2 system-ui!important;letter-spacing:-.04em;color:#fff!important}
+html body dialog#menu #mapHead #count,html body dialog#menu #mapPanel #mapSummary{color:#d0e2e8!important;letter-spacing:.07em;font:500 12px system-ui!important}
+html body dialog#menu #mapHead button,html body dialog#menu #mapFoot button,html body dialog#menu #mapNav button,html body dialog#menu #mapNav select{border:1px solid #ffffff30!important;border-radius:16px!important;background:#ffffff0d!important;color:#fff!important;box-shadow:none!important;min-height:44px}
+html body dialog#menu #mapNav select option{background:#193248;color:#fff}
+html body dialog#menu #mapNav button{min-width:44px;font:400 26px/1 system-ui!important}
+html body dialog#menu #mapFoot #embark{background:#f9edda!important;color:#152639!important;min-width:134px}
+html body dialog#menu #mapLand button.stop{border-radius:50%!important;background:#142b3d!important;color:#fff!important;box-shadow:0 6px 16px #08162655!important;border:1px solid #aacfd8!important;font:550 16px system-ui!important;width:clamp(43px,6.6dvh,56px)!important;height:clamp(43px,6.6dvh,56px)!important}
+html body dialog#menu #mapLand button.stop.cleared{background:#316862!important}
+html body dialog#menu #mapLand button.stop.summit{background:#69314a!important;border:2px solid #ffc8a7!important}
+html body dialog#menu #mapLand button.stop.summit:before{content:'';position:absolute;top:-9px;left:calc(50% - 6px);width:12px;height:12px;background:#ffdc9b;transform:rotate(45deg);border:2px solid #69314a;box-sizing:border-box}
+html body dialog#menu #mapLand button.stop[aria-pressed=true]{background:#fce5b5!important;color:#152838!important;outline:1px solid #ffe4ab!important;outline-offset:3px}
+html body dialog#menu #mapState{color:#fff!important;font:500 14px/1.4 system-ui!important}
+html body dialog#menu #mapState.expert{color:#ffda99!important}
+html body dialog#menu #mapLand #travelerPin{transform:translate(-50%,-128%);width:clamp(34px,6.5vh,54px)}
+html body header #num.expert{color:#ffdb9c!important}
+html body #home #choicesHome #playNow:focus-visible{outline:2px solid #f4deaa88;outline-offset:3px}
+@media(max-height:650px){html body dialog#menu #mapPanel{min-height:265px}html body #menu #mapState,html body #menu #mapSummary{padding:4px 0}}
+</style>
 </body></html>
