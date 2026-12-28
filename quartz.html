@@ -1018,7 +1018,14 @@ function floatTiles(t,p){
  livingBoard(i,t,age);if(i.turbines)for(const motor of i.turbines)motor.scale.y=calm.matches?.48:.5+.095*Math.sin(6*t+motor.position.x*8)
  i.float.position.y=i.lift;fall(i,t,p)
  if(i.line)i.line.material.opacity=(i.active?.08:0)+Math.max(0,press)*.48
- if(i.chev)i.chev.visible=!i.active
+ if(i.chev){
+ const here=i===p
+ i.chev.visible=!i.active||here
+ i.chev.scale.setScalar(here?.72:1)
+ i.chev.position.x=i.x+(here?.46:0)*Math.sin(i.chev.rotation.y)
+ i.chev.position.z=i.z+(here?.46:0)*Math.cos(i.chev.rotation.y)
+ i.chev.position.y=here?.095:.044
+}
  if(i.across&&i.line){i.line.material.color.setHex(i.across.includes(p)?0x72ffe6:palette.ice);if(i.across.includes(p))i.line.material.opacity=.8}
  if(i.line&&prefs.guided!==false){
   i.line.material.color.setHex(i.possible?(i.top.material.color.getHSL({}).l<.096?0x60efb5:0x13825e):palette.ice)
@@ -1513,7 +1520,16 @@ if(i.rune){
 }
 if(i.arrow){
  let d=i.arrow
- i.chev=mesh(board,arrowGeo,palette.rose,i.x,.018,i.z,true)
+ i.chev=new T.Group();board.add(i.chev);i.chev.position.set(i.x,.044,i.z)
+ for(const [radius,h,col] of [[.375,0,0xfff8ec],[.345,.005,0x21182e]]){
+ const disc=mesh(i.chev,new T.CircleGeometry(radius,48),col,0,h,0,true);disc.rotation.x=-Math.PI/2
+ }
+ const sign=new T.Shape()
+ sign.moveTo(0,-.303)
+ for(const [x,y] of [[.261,-.042],[.18,.047],[.069,-.066],[.069,.252],[-.069,.252],[-.069,-.066],[-.18,.047],[-.261,-.042]])sign.lineTo(x,y)
+ sign.closePath()
+ const sg=new T.ShapeGeometry(sign);sg.rotateX(-Math.PI/2)
+ mesh(i.chev,sg,0xff86bf,0,.012,0,true)
  i.chev.rotation.y=Math.atan2(d.x-i.x,d.z-i.z)
 }
 if(!i.dock&&!i.raft){
@@ -3571,4 +3587,7 @@ body #gain{display:none!important}
 }
 }
 </style>
-</body></html>
+<style>
+body #menu #mapNav button,body #look #tools button[aria-label],body #look #turn button{font:700 25px/1 system-ui!important;color:#122337!important;background:#dce7ef!important;border:1px solid #71869b!important;min-width:36px;min-height:36px;padding:0!important}
+body #menu #mapNav button:disabled{opacity:.35!important}
+</style></body></html>
