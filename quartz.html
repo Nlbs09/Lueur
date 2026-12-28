@@ -2966,7 +2966,7 @@ function drawArchipelago(pts,levels,page){
  Object.assign(view,{left:0,right:w,top:h,bottom:0});view.updateProjectionMatrix()
  const unit=Math.min(w/375,h/465,1.3)
  const tint=(a,b,v)=>new T.Color(a).lerp(new T.Color(b),v)
- const mint=tint(scene.lit,0xfffcde,.22),stone=tint(scene.rock,0x102039,.82)
+ const mint=tint(scene.lit,0xfffcde,.22),stone=tint(scene.rock,0x142946,.84)
  const key=new T.DirectionalLight(0xffeed4,2.1);key.position.set(-5,9,6)
  const edge=new T.DirectionalLight(0x92d8ff,1.6);edge.position.set(6,4,-3)
  stage.add(key,edge,new T.HemisphereLight(0xe4efff,0x484966,1.55))
@@ -2996,12 +2996,12 @@ function drawArchipelago(pts,levels,page){
  const g=new T.Group();stage.add(g);g.position.copy(v);g.scale.setScalar(unit*(last?1.09:1));g.rotation.x=.58;g.rotation.y=.27+page*.17+j*.48
  groups.push(g)
  const sides=[6,8,7,10,5,8][(scene.shape+page+j)%6]||7
- const col=open?tint(scene.top,scene.lit,.3):tint(scene.rock,0x263953,.62)
+ const col=open?tint(scene.top,scene.lit,.3):tint(scene.rock,0x193452,.83)
  function slice(a,b,height,y,color,flat=false){return add(g,new T.CylinderGeometry(a,b,height,sides),color,0,y,0,flat)}
  slice(45,28,21,-15,stone);slice(32,9,21,-32,tint(stone,0x101d34,.55))
  slice(48,44,6,-5,open?mint:tint(stone,0x8bc2da,.3),true)
  slice(48,50,5,0,col);slice(46,48,3,4,col)
- slice(33,34,2,6,open?mint:stone,true);slice(30,31,2,7,col)
+ slice(33,34,2,6,open?mint:tint(stone,0x68bbd9,.25),true);slice(30,31,2,7,col)
  for(let a=0;a<8;a++){
  const angle=a*Math.PI/4+.2,size=6+4*Math.sin(j+a+page)
  const rock=add(g,new T.DodecahedronGeometry(size),tint(stone,scene.rock,.09*a),Math.sin(angle)*33,-14,Math.cos(angle)*33)
@@ -3016,12 +3016,12 @@ function drawArchipelago(pts,levels,page){
  for(const sign of [-1,1]){
  for(let a=0;a<2;a++){
  const size=(last?1.4:1)*(a?10:17+2*Math.sin(j+page))
- const jewel=add(crown,new T.OctahedronGeometry(1),open?mint:tint(scene.rock,0xa0ddfa,.32),sign*(a?30:37),6+size*.43,a?-19:-6)
+ const jewel=add(crown,new T.OctahedronGeometry(1),open?mint:tint(scene.rock,0x88dafa,.62),sign*(a?30:37),6+size*.43,a?-19:-6)
  jewel.scale.set(5,size,5);jewel.rotation.z=-sign*.19
  }
  }
  if(last){
- const arch=add(crown,new T.TorusGeometry(32,2.4,8,48,Math.PI),open?0xffdd94:0x9caec9,0,7,-13,true)
+ const arch=add(crown,new T.TorusGeometry(32,2.4,8,48,Math.PI),open?0xffdd94:0xffde9d,0,7,-13,true)
  arch.material.transparent=true;arch.material.opacity=.88
  }
  })
@@ -3037,6 +3037,7 @@ function drawArchipelago(pts,levels,page){
  }
  worldMap.paint(performance.now()+40)
 }
+
 
 let crossing=false
 function dressAtlas(el){
@@ -3970,5 +3971,11 @@ html body dialog#menu #mapFoot{gap:9px;display:grid;grid-template-columns:1fr 1.
 html body dialog#menu#menu.crossing #mapFoot{grid-template-columns:1fr}
 html body dialog#menu#menu #mapFoot button{width:100%;height:52px!important;min-width:0!important;letter-spacing:0;font:600 14px system-ui!important;border-radius:18px!important;padding:0 6px!important}
 @media(max-height:650px){html body dialog#menu #mapNav{margin:0}html body dialog#menu #mapSummary{padding:0}html body dialog#menu #mapState{padding:6px 0}html body dialog#menu[open]{padding:6px 13px max(6px,env(safe-area-inset-bottom))!important}}
+</style>
+<style>
+html body dialog#menu #mapLand canvas#map3d{background:transparent!important}
+html body dialog#menu#menu #mapLand button.stop:not(.empty){translate:0 -6px}
+html body dialog#menu#menu #mapLand button.stop.locked svg{display:block;position:static;transform:none;width:17px!important;height:17px!important}
+html body dialog#menu #mapLand button.stop:not(.locked):not([aria-pressed=true]){color:#102031!important;text-shadow:0 1px 3px #ffffff90!important}
 </style>
 </body></html>
