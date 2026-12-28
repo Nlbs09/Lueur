@@ -1,0 +1,13 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Lueur · Portrait</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#374859,#101721);height:100dvh}iframe{border:6px solid #13161a;border-radius:44px;box-shadow:0 20px 70px #0007,0 0 0 1px #7f868e;transform-origin:center;position:absolute}</style>
+<body><script>
+const src='./quartz.html?v=portrait1';
+if(innerWidth<=680||matchMedia('(pointer:coarse)').matches)location.replace(src);
+else{
+ const frame=document.createElement('iframe'),small=location.hash==='#compact';
+ frame.width=small?320:390;frame.height=small?568:844;frame.title='Lueur';frame.src=src;
+ document.body.append(frame);
+ onresize=()=>frame.style.transform='scale('+Math.min(1,(innerHeight-32)/(+frame.height+12),(innerWidth-32)/(+frame.width+12))+')';onresize();
+}
+</script></body></html>
