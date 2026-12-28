@@ -975,6 +975,41 @@ function fit(){
  C.left=mid.x-d*ratio;C.right=mid.x+d*ratio;C.top=mid.y+d;C.bottom=mid.y-d;C.updateProjectionMatrix();zoneFrames();activeFrame(performance.now()/1000,false)
 }
 const glyphs=new Map()
+function enamel(key){
+ const id='enamel'+key
+ if(glyphs.has(id))return glyphs.get(id)
+ const cv=document.createElement('canvas');cv.width=cv.height=256
+ const c=cv.getContext('2d')
+ function tile(inset,r,fill){
+ const x=inset,y=inset,a=256-inset
+ c.beginPath();c.moveTo(x+r,y);c.arcTo(a,y,a,a,r);c.arcTo(a,a,x,a,r);c.arcTo(x,a,x,y,r);c.arcTo(x,y,a,y,r);c.closePath()
+ c.fillStyle=fill;c.fill()
+ }
+ function fade(top,bottom){const g=c.createLinearGradient(64,0,180,256);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
+ c.lineCap=c.lineJoin='round'
+ if(key==='rose'){
+ tile(3,62,'#721736');tile(9,56,fade('#ffb3bb','#ce366a'));tile(14,51,fade('#eb4973','#a80d4c'))
+ }else if(key==='direction'){
+ c.strokeStyle='#fffaf1';c.lineWidth=37;c.shadowColor='#600d34aa';c.shadowBlur=8;c.shadowOffsetY=5
+ c.beginPath();c.moveTo(128,49);c.lineTo(128,203);c.moveTo(54,130);c.lineTo(128,204);c.lineTo(202,130);c.stroke()
+ }else{
+ const first=key==='A'
+ tile(4,77,'#0c3446');tile(12,69,fade('#c2fff0','#38bfbd'))
+ tile(23,59,first?fade('#087972','#074454'):fade('#16445e','#0f203f'))
+ c.fillStyle='#f7fffa';c.font='800 152px system-ui,sans-serif'
+ const m=c.measureText(key)
+ c.fillText(key,128+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,118+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
+ c.fillStyle='#97ffe2'
+ for(const x of first?[128]:[111,145]){c.beginPath();c.arc(x,202,10,0,2*Math.PI);c.fill()}
+ }
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;glyphs.set(id,tex);return tex
+}
+const enamelPlane=new T.PlaneGeometry(.89,.89);enamelPlane.rotateX(-Math.PI/2)
+function inlaid(parent,key,y){
+ const item=mesh(parent,enamelPlane,0xffffff,0,y,0,true)
+ item.material.map=enamel(key);item.material.transparent=true;item.material.depthWrite=false;item.renderOrder=key==='rose'?3:4
+ return item
+}
 function glyph(v,tone='gold'){
  const id=tone+v
  if(!glyphs.has(id)){
@@ -1017,6 +1052,11 @@ function floatTiles(t,p){
  const badge=i.label||i.digit||i.relayTag||i.sign
  badge.scale.setScalar(Math.min(.85,Math.max(.61,26*(C.top-C.bottom)/innerHeight)))
  }
+ if(i.relayTag&&i.relayTag.visible){
+ const pulse=i.relayFocus&&!calm.matches?.5+.5*Math.sin(5*t):0
+ i.relayTag.position.y=.2+.045*pulse
+ i.relayTag.scale.multiplyScalar(1+.085*pulse)
+ }
  let age=t-i.landed
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
  let phase=t*1.12+i.x*.67+i.z*.81
@@ -1028,7 +1068,7 @@ function floatTiles(t,p){
  const here=i===p
  i.chev.visible=!i.active||here
  i.chev.scale.setScalar(here?.7:1)
- i.pointer.position.z=calm.matches?0:.029*Math.sin(3*t)
+ i.pointer.position.z=calm.matches?0:.022*Math.sin(3*t)
  i.chev.position.x=i.x+(here?.46:0)*Math.sin(i.chev.rotation.y)
  i.chev.position.z=i.z+(here?.46:0)*Math.cos(i.chev.rotation.y)
  i.chev.position.y=here?.095:.044
@@ -1509,7 +1549,8 @@ clearCollapse();clearTimeout(flash.timeout);$("gain").textContent="";redoSteps=[
  mesh(i.links,box,0xfface3,0,0,.346,true).scale.set(.045,.018,.213)
 }
 if(i.relay){
- i.relayTag=new T.Sprite(new T.SpriteMaterial({map:glyph(i.relay===1?'A':'B'),transparent:true,depthTest:false,depthWrite:false}))
+ i.relayBase=mesh(board,borderShape(.424,.052),0x108b86,i.x,.035,i.z,true)
+ i.relayTag=new T.Sprite(new T.SpriteMaterial({map:enamel(i.relay===1?'A':'B'),transparent:true,depthTest:false,depthWrite:false}))
  board.add(i.relayTag);i.relayTag.position.set(i.x,.18,i.z);i.relayTag.scale.setScalar(.54);i.relayTag.renderOrder=12
 }
 if(i.beat){
@@ -1545,21 +1586,8 @@ if(i.arrow){
  let d=i.arrow
  i.chev=new T.Group();board.add(i.chev);i.chev.position.set(i.x,.044,i.z)
 
- const pad=new T.Shape()
- pad.moveTo(-.29,-.433)
- pad.lineTo(.29,-.433);pad.quadraticCurveTo(.433,-.433,.433,-.29)
- pad.lineTo(.433,.29);pad.quadraticCurveTo(.433,.433,.29,.433)
- pad.lineTo(-.29,.433);pad.quadraticCurveTo(-.433,.433,-.433,.29)
- pad.lineTo(-.433,-.29);pad.quadraticCurveTo(-.433,-.433,-.29,-.433)
- const tileFace=new T.ShapeGeometry(pad);tileFace.rotateX(-Math.PI/2)
- mesh(i.chev,tileFace,0x68183f,0,0,0,true)
- mesh(i.chev,tileFace,0xd02864,0,.009,0,true).scale.setScalar(.946)
- const sign=new T.Shape()
- sign.moveTo(0,-.353)
- for(const [x,y] of [[.324,-.029],[.215,.08],[.083,-.052],[.083,.315],[-.083,.315],[-.083,-.052],[-.215,.08],[-.324,-.029]])sign.lineTo(x,y)
- sign.closePath()
- const sg=new T.ShapeGeometry(sign);sg.rotateX(-Math.PI/2)
- i.pointer=mesh(i.chev,sg,0xfffcf4,0,.022,0,true)
+ inlaid(i.chev,'rose',0)
+ i.pointer=inlaid(i.chev,'direction',.012)
  i.chev.rotation.y=Math.atan2(d.x-i.x,d.z-i.z)
 }
 if(!i.dock&&!i.raft){
@@ -1616,7 +1644,7 @@ board.add(i.float)
  if(!training&&!reset)restoreRun();fit();update()
 }
 const lessonsUI=[
- ['relay','Relais turquoise','Passe sur A, puis sur une seule dalle intermédiaire et ensuite sur B. Choisis une dalle qui touche les deux lettres.','#83e5d7','M3 16L12 6L21 16'],
+ ['relay','Relais turquoise','Passe sur A, puis sur une seule dalle qui touche les deux lettres. Rejoins B au pas suivant.','#83e5d7','M3 16L12 6L21 16'],
  ['crack','Dalle fissurée','Le temps se cumule sur chaque dalle. Pars pour suspendre son chrono. À zéro, la dalle disparaît et la tentative se termine (−7 pts maximum).','#ffbb63','M15 2L8 11H16L9 22'],
  ['mine','Mine','Marche sur la clé bleue avant la mine rouge. Une coche verte indique que le passage est sûr.','#ff877b','M12 2V22M2 12H22M5 5L19 19M19 5L5 19'],
  ['star','Duo violet','Passe sur les deux étoiles violettes en deux pas consécutifs pour gagner 2 pts à la victoire.','#df9bff','M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z'],
@@ -1682,7 +1710,11 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  mark.visible=false;$('bar').style.width=100*path.length/cells.length+'%'
  let opts=choices(path)
  for(let i of cells){
- i.active=path.includes(i);if(i.relayTag)i.relayTag.visible=!i.active;if(i.secret)i.secret.visible=!i.active
+ i.active=path.includes(i);if(i.relayTag){
+ i.relayBase.visible=i.relayTag.visible=!i.active
+ i.relayFocus=i.relay===2&&(path.at(-1)?.relay===1||path.at(-2)?.relay===1)
+ i.relayBase.material.color.setHex(i.relayFocus?0x00b89c:0x14847e)
+ }if(i.secret)i.secret.visible=!i.active
  i.possible=opts.includes(i)
  if(i.links)i.links.visible=!i.active
  if(i.timer){i.timer.visible=i.digit.visible=!i.active;if(!i.active){let left=i.beat-path.length+1;i.digit.material.map=glyph(left,"timer");i.timer.material.color.setHex(left===1?0x92ffe4:0xffbb75)}}
