@@ -445,7 +445,7 @@ body #chCard[open]{display:flex!important;position:fixed!important;inset:0!impor
 #chCard #chTip{font:14px/1.45 system-ui;max-width:29ch;margin:5px auto}
 body #chCard #chPlay{background:#17171b!important;color:white!important;border-radius:15px!important;width:100%!important;height:45px!important;min-height:40px}
 @media(prefers-reduced-motion:no-preference){#chCard[open]>*{animation:chapterIn .42s ease-out both}@keyframes chapterIn{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}}
-</style><dialog id="chCard" aria-labelledby="chName"><small id="chBefore"></small><b id="chNo"></b><strong id="chName"></strong><b id="chTheme"></b><p id="chTip"></p><button id="chPlay"></button></dialog><dialog id="lostTile"><h2>Dalle effondrée</h2><p id="lostText"></p><button id="retryTile">Réessayer</button><button id="leaveTile">Menu</button></dialog><style>
+</style><dialog id="chCard" aria-labelledby="chName"><small id="chBefore"></small><b id="chNo"></b><div id="chapterIsland" aria-hidden="true"></div><strong id="chName"></strong><b id="chTheme"></b><p id="chTip"></p><button id="chPlay"></button></dialog><dialog id="lostTile"><h2>Dalle effondrée</h2><p id="lostText"></p><button id="retryTile">Réessayer</button><button id="leaveTile">Menu</button></dialog><style>
 body dialog#menu[open]{position:fixed!important;inset:0!important;transform:none!important;display:grid!important;grid-template-rows:auto auto 1fr auto!important;place-items:center!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;padding:max(15px,env(safe-area-inset-top)) 15px max(16px,env(safe-area-inset-bottom))!important;background:radial-gradient(ellipse at 75% 15%,#fce5b569,transparent 51%),linear-gradient(155deg,#d9e7e2,#9cbac1 54%,#527080)!important;color:#18323c!important;overflow:auto!important}
 #mapHead,#mapFoot,#mapNav{display:flex;align-items:center;justify-content:space-between;width:min(94vw,610px);gap:10px}
 #mapHead strong{font:800 21px system-ui;letter-spacing:-.8px}
@@ -1681,6 +1681,8 @@ let lastCard=-1;function chapterCard(prev){
  $('chPlay').textContent=prev==null?'Jouer · 1 / 6':'Entrer dans '+chapters[j]+'  →'
  $('chPlay').onclick=()=>$('chCard').close()
  $('chCard').showModal()
+ if(worldMap)worldMap.travel=null
+ try{drawArchipelago([[200,262]],[n],Math.floor(n/6),true)}catch(e){worldMap=null;$('chapterIsland').hidden=true}
 }
 function currentRules(){return lessonsUI.filter(([id])=>cells.some(i=>i.kind===id|| (id==='straight'?i.bend===1:id==='corner'?i.bend===2:id==='portal'?i.portal&&!i.raft:i[id])))}
 function how(){
@@ -1932,13 +1934,13 @@ function frame(now){
  shadow.material.opacity=.64-.41*air
  contact.visible=shadow.visible&&!dressing
  contact.position.copy(shadow.position);contact.position.y+=.009
- contact.material.opacity=.68*(1-air)**2
+ contact.material.opacity=.86*(1-air)**2
  contact.scale.setScalar(1+compression*2.7)
  sparkle(t,dressing)
  mark.scale.setScalar(training?1.27+.12*Math.sin(t*4):1+.045*Math.sin(t*2))
  if(win&&!training&&!done&&!document.querySelector('dialog[open]')&&now-win>2600){if(n%6===5)endChapter();else{n=nextIndex(n);start()}}
  if(dressing){
- let pos=new T.Vector3(innerWidth/innerHeight>=1.2?.46:0,innerWidth/innerHeight>=1.2?.05:.58,0).unproject(C),scale=(C.top-C.bottom)*(innerWidth/innerHeight>=1.2?.37:.275)
+ let pos=new T.Vector3(innerWidth/innerHeight>=1.2?.46:0,innerWidth/innerHeight>=1.2?.09:.605,0).unproject(C),scale=(C.top-C.bottom)*(innerWidth/innerHeight>=1.2?.34:.237)
  hero.scale.setScalar(scale);hero.position.copy(pos);hero.position.add(new T.Vector3(0,-scale*.54,0).applyQuaternion(C.quaternion));hero.rotation.y=.78+.14*Math.sin(t*.65)
  }
  companion.visible=prefs.pet>0
@@ -1954,7 +1956,7 @@ function frame(now){
   o.position.set(x,y,.16).unproject(C);o.scale.setScalar((C.top-C.bottom)*(.009+.005*(j%3)))
   o.material.opacity=.13+.63*(.5+.5*Math.sin(t*(.67+j*.029)+j))**3
  })
- atmosphere(t);renderFigure(t,air,dressing);if($('menu').open&&worldMap?.paint)worldMap.paint(now);else R.render(s,C);requestAnimationFrame(frame)
+ atmosphere(t);renderFigure(t,air,dressing);if(($('menu').open||$('chCard').open)&&worldMap?.paint)worldMap.paint(now);else R.render(s,C);requestAnimationFrame(frame)
 }
 
 let completed=[],skin=6,hat=4
@@ -2948,8 +2950,8 @@ let cometBtn=button('hats','Comète',()=>{hat=5;styleHero()})
 styleHero()
 $('edit').onclick=()=>{route=[];if(!win||done){openStudio();$("look").showModal()}}
 let worldMap=null
-function drawArchipelago(pts,levels,page){
- const land=$('mapLand')
+function drawArchipelago(pts,levels,page,card=false){
+ const land=$(card?'chapterIsland':'mapLand')
  if(!worldMap){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1))
@@ -2958,30 +2960,31 @@ function drawArchipelago(pts,levels,page){
  worldMap.view.position.z=1000
  }
  const {stage,renderer,view}=worldMap
+ if(worldMap.walker)stage.remove(worldMap.walker.root)
  stage.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});stage.clear()
  land.prepend(renderer.domElement)
  let w=land.clientWidth,h=land.clientHeight
  if(!w||!h)return
  renderer.setSize(w,h,false)
  Object.assign(view,{left:0,right:w,top:h,bottom:0});view.updateProjectionMatrix()
- const unit=Math.min(w/375,h/465,1.3)
+ const unit=card?Math.min(h/134,1.2):Math.min(w/375,h/465,1.3)
  const tint=(a,b,v)=>new T.Color(a).lerp(new T.Color(b),v)
  const mint=tint(scene.lit,0xfffcde,.22),stone=tint(scene.rock,0x142946,.84)
  const key=new T.DirectionalLight(0xffeed4,2.1);key.position.set(-5,9,6)
  const edge=new T.DirectionalLight(0x92d8ff,1.6);edge.position.set(6,4,-3)
  stage.add(key,edge,new T.HemisphereLight(0xe4efff,0x484966,1.55))
- let groups=[],rays=[]
+ let groups=[],rays=[],bridges=[]
  const pos=pts.map(([x,y])=>new T.Vector3(x*w/400,(400-y)*h/400,0))
  const add=(parent,g,color,x,y,z,flat=false)=>{
  const m=mesh(parent,g,color,x,y,z,flat)
  if(!flat){m.material.flatShading=true;m.material.roughness=.82}
  return m
  }
- for(let j=1;j<6;j++){
+ for(let j=1;j<pos.length;j++){
  const from=pos[j-1].clone(),to=pos[j].clone(),dx=(to.x-from.x)*.57
  from.z=to.z=-85
  const curve=new T.CubicBezierCurve3(from,from.clone().add(new T.Vector3(dx,0,0)),to.clone().sub(new T.Vector3(dx,0,0)),to)
- const open=unlocked(levels[j])
+ bridges.push(curve);const open=unlocked(levels[j])
  const rope=add(stage,new T.TubeGeometry(curve,48,unit*(open?2.3:1.55),6,false),open?mint:0xd9edff,0,0,0,true)
  rope.material.transparent=true;rope.material.opacity=open?.9:.34
  for(let k=1;k<10;k++){
@@ -3025,14 +3028,49 @@ function drawArchipelago(pts,levels,page){
  arch.material.transparent=true;arch.material.opacity=.88
  }
  })
+ const walker=worldMap.walker=pr.walker(),pilot=walker.root
+ stage.add(pilot)
+ const shade=add(stage,new T.PlaneGeometry(48,28),0x07172a,0,0,0,true)
+ shade.rotation.x=-Math.PI/2+.58
+ Object.assign(shade.material,{map:contact.material.map,transparent:true,opacity:.83,depthWrite:false})
+ shade.renderOrder=10
+ const size=card?unit*52:Math.max(29,unit*43)
+ pilot.scale.setScalar(size)
  let lastDraw=0
  worldMap.paint=(time)=>{
- if(w!==land.clientWidth||h!==land.clientHeight){drawArchipelago(pts,levels,page);return}
+ if(w!==land.clientWidth||h!==land.clientHeight){drawArchipelago(pts,levels,page,card);return}
  if(time-lastDraw<33)return
  lastDraw=time
  const clock=calm.matches?0:time/1000
  groups.forEach((g,j)=>{g.position.y=pos[j].y+(calm.matches?0:Math.sin(clock*1.35+j)*2.1)})
  rays.forEach(([curve,dot],j)=>{dot.position.copy(curve.getPointAt((clock*.42+j*.31)%1));dot.position.z=-79})
+ let j=card?0:landStep,travel=worldMap.travel
+ let phase=1
+ if(!card&&travel&&travel.to===j&&!calm.matches){
+ phase=Math.min(1,Math.max(0,(time-travel.start)/travel.ms))
+ j=travel.from+(travel.to-travel.from)*phase*phase*(3-2*phase)
+ }
+ const k=Math.max(0,Math.min(pos.length-1,Math.round(j))),g=groups[k]
+ const walk=phase<1?Math.sin(phase*Math.PI):0
+ const u=Math.max(0,Math.min(4,Math.floor(j)))
+ const xy=card?pos[0]:bridges[u].getPointAt(Math.max(0,j-u))
+ const ground=g.position.y-pos[k].y+(card?6:14)*unit
+ const wave=Math.sin(phase*Math.PI*6*(Math.abs((travel?.to||0)-(travel?.from||0))||1))
+ const hop=walk*(8+13*Math.abs(wave))*unit
+ pilot.position.set(xy.x,xy.y+ground+hop,card?13:1)
+ pilot.rotation.set(.22,-.18+.13*Math.sin(clock*.91)+walk*.45*Math.sign(bridges[u]?.getTangentAt(j-u).x||0)*Math.sign((travel?.to||0)-(travel?.from||0)),.038*wave*walk)
+ walker.body.position.y=.006*Math.sin(clock*2.7)
+ walker.head.rotation.y=.12*Math.sin(clock*1.1)
+ walker.head.rotation.z=.026*Math.sin(clock*1.4)
+ for(let q=0;q<2;q++){
+ const side=q?1:-1
+ walker.legs[q].rotation.x=side*wave*walk*.78
+ walker.arms[q].rotation.x=-side*wave*walk*.77
+ walker.arms[q].rotation.z=side*(.13+.018*Math.sin(clock*2))
+ }
+ for(const eye of walker.eyes)eye.scale.y=eye.userData.rest*(1-.88*Math.pow(Math.max(0,Math.cos(clock*1.48)),220))
+ shade.position.set(xy.x,xy.y+ground+.45,card?12:0)
+ shade.scale.setScalar(size/44);shade.material.opacity=.89-.63*walk
  renderer.render(stage,view)
  }
  worldMap.paint(performance.now()+40)
@@ -3075,6 +3113,7 @@ const atlasChapters=sequence.filter(i=>i%6===0)
 let landIndex=0,landStep=0,pinMotion=null
 for(const [j,k] of atlasChapters.entries())$('jumpLand').add(new Option(chapterNo(k)+'  ·  '+chapters[k/6],j))
 function stopMotion(){
+ if(worldMap)worldMap.travel=null
  if(pinMotion){pinMotion.cancel();pinMotion=null}
 }
 function selectStop(j,walk=true){
@@ -3093,7 +3132,8 @@ function selectStop(j,walk=true){
  const f=a/length
  return {...point(from+(j-from)*f),transform:'translate(-50%,-119%) translateY('+(-10*Math.abs(Math.sin(a*Math.PI/7)))+'px) rotate('+Math.sin(a*Math.PI/7)*7+'deg)'}
  })
- pinMotion=pin.animate(frames,{duration:240+Math.abs(from-j)*205,easing:'ease-in-out'})
+ if(worldMap?.paint)worldMap.travel={from,to:j,start:performance.now(),ms:270+Math.abs(from-j)*300}
+ else pinMotion=pin.animate(frames,{duration:240+Math.abs(from-j)*205,easing:'ease-in-out'})
  }
  Object.assign(pin.style,point(j))
  landStep=j
@@ -3131,7 +3171,7 @@ function atlasPage(page){
  if(crossing)b.tabIndex=-1; b.style.left=pts[j][0]/4+'%';b.style.top=pts[j][1]/4+'%'
  if(completed.includes(order[k])){b.classList.add('cleared');const label=document.createElement('span');label.textContent=prefs.stars.includes(k)?'★':'✓';b.append(label)}
  })
- const pin=document.createElement('div'),image=new Image();pin.id='travelerPin';image.alt='';image.src=pr.portrait();pin.append(image);land.append(pin)
+ const pin=document.createElement('div'),image=new Image();pin.id='travelerPin';image.alt='';if(worldMap?.paint)pin.hidden=true;else{image.src=pr.portrait();pin.append(image)}land.append(pin)
  land.querySelectorAll('.segment').forEach((el,j)=>el.classList.toggle('lit',unlocked(levels[j+1])))
  try{drawArchipelago(pts,levels,page)}catch(e){worldMap=null;land.querySelector('#map3d')?.remove();land.querySelector('svg').style.opacity=1}
  const open=levels.findIndex(k=>!completed.includes(order[k]))
@@ -3393,8 +3433,8 @@ function paint(color){
  shader.fragmentShader='varying vec3 paperN;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`float band=dot(normalize(paperN),normalize(vec3(.84,.24,.68)));
  vec3 normalPaper=normalize(paperN);
  float edgeLight=pow(1.-abs(normalPaper.z),3.);
- outgoingLight*=mix(vec3(1.),skyTint,.12);
- outgoingLight*=.73+.27*smoothstep(-.30,.58,band);
+ outgoingLight*=mix(vec3(1.),skyTint,.16+.16*max(-normalPaper.y,0.));
+ outgoingLight*=.63+.37*smoothstep(-.62,.76,band);
  outgoingLight+=edgeLight*.058*skyTint+max(-normalPaper.y,0.)*.033*skyTint;
  #include <opaque_fragment>`)
  }
@@ -3610,6 +3650,13 @@ function portraitURL(values,id=current){
 }
 const rim=new T.DirectionalLight(0xffdfac,1.9)
  rim.position.set(1,2,-3);studio.add(rim)
+const pedestal=new T.Group();s.add(pedestal)
+const plinth=mesh(pedestal,new T.CylinderGeometry(.576,.52,.085,12),0x536677,0,-.055,0)
+const plinthTop=mesh(pedestal,new T.CylinderGeometry(.585,.585,.031,12),0xffffff,0,-.016,0)
+const lip=mesh(pedestal,new T.CylinderGeometry(.575,.565,.016,12),0x91ead2,0,-.039,0,true)
+const footing=mesh(pedestal,new T.PlaneGeometry(.96,.65),0x152338,0,.005,.01,true)
+footing.rotation.x=-Math.PI/2
+Object.assign(footing.material,{map:contact.material.map,transparent:true,opacity:.82,depthWrite:false})
 const edge=new T.DirectionalLight(0xbdeaff,2.4)
 edge.position.set(-3,2,-5);edge.visible=false;s.add(edge)
 let angle=null,drag=null
@@ -3638,7 +3685,13 @@ refresh()
 function render(t,air,dress){
  for(const child of hero.children)if(child!==companion)child.visible=false
  const {root,body,head,arms,legs,eyes,scarf}=doll
- skyTint.value.set(dress?'#fffafa':scene.lit).lerp(bounceHue.set(scene.rock),dress?0:.26)
+ skyTint.value.set(scene.lit).lerp(bounceHue.set(scene.rock),.30)
+ pedestal.visible=dress
+ if(dress){
+ pedestal.position.copy(hero.position);pedestal.quaternion.copy(C.quaternion);pedestal.rotateX(.255)
+ pedestal.scale.setScalar(hero.scale.x)
+ plinthTop.material.color.set(scene.top);plinth.material.color.set(scene.rock);lip.material.color.set(scene.lit)
+ }
  edge.visible=dress
  const dt=Math.max(0,Math.min(.07,t-lastFrame));lastFrame=t
  const a=dress?null:flight,amp=calm.matches?0:1
@@ -3656,9 +3709,10 @@ function render(t,air,dress){
  yaw+=(target-yaw)*(1-Math.exp(-dt*15))
  root.position.copy(hero.position);root.quaternion.copy(C.quaternion)
  root.rotateZ(-dir*(.132*reach+.068*push+.055*glide)+.032*stride*land)
- root.rotateX((dress?.01:.035)+.045*land+.058*hop)
+ root.rotateX((dress?.125:.235)+.045*land+.058*hop)
  root.rotateY(yaw)
  root.scale.setScalar(hero.scale.x*.99)
+ if(!dress)root.position.y+=hero.scale.x*.037
  const plunge=!dress&&collapse?.dropping?Math.min(1,(t-collapse.fell)/.72)*amp:0
  root.rotateZ(-.64*plunge)
  root.rotateX(-.42*plunge)
@@ -3753,7 +3807,7 @@ $('wear').onclick=()=>{
  $('cost').textContent=(unlock?'Débloqué':total?'Enregistré':'Équipé')+' · Solde '+acc.pts+' pts'
 }
 $('look').addEventListener('close',()=>{current=acc.id;draft=get(acc.id);refresh()})
-return {portrait:()=>portraitURL(get(acc.id),acc.id),has:key=>!!acc.world?.includes(key),buy(items){
+return {walker:()=>figure(get(acc.id),acc.id),portrait:()=>portraitURL(get(acc.id),acc.id),has:key=>!!acc.world?.includes(key),buy(items){
  const total=items.reduce((sum,x)=>sum+x.price,0)
  if(acc.pts<total)return false
  acc.world=[...new Set([...(acc.world||[]),...items.map(x=>x.key)])];acc.pts-=total;save();return true
@@ -3978,4 +4032,11 @@ html body dialog#menu#menu #mapLand button.stop:not(.empty){translate:0 -6px}
 html body dialog#menu#menu #mapLand button.stop.locked svg{display:block;position:static;transform:none;width:17px!important;height:17px!important}
 html body dialog#menu #mapLand button.stop:not(.locked):not([aria-pressed=true]){color:#102031!important;text-shadow:0 1px 3px #ffffff90!important}
 </style>
-</body></html>
+<style>
+#chapterIsland{position:relative;width:100%;height:clamp(98px,17dvh,154px);flex:none;pointer-events:none}
+html body dialog#chCard #chapterIsland canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important;filter:none!important;transform:none!important}
+html body dialog#chCard[open]{max-height:94dvh!important;overflow-y:auto!important}
+html body #menu #mapLand #travelerPin[hidden]{display:none!important}
+@media(max-height:610px){html body dialog#chCard[open]{padding:12px 16px!important;gap:6px!important}#chapterIsland{height:92px}}
+@media(max-height:450px){#chapterIsland{display:none}}
+</style></body></html>
