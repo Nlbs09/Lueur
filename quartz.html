@@ -492,7 +492,7 @@ body #world #optionsWorld #realmGrid button.chosen,body #look #atelier #rack but
 body #world #optionsWorld #realmGrid button.chosen:after,body #look #atelier #rack button.picked:after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;background:#ffbd55;border:1px solid #453930;transform:rotate(45deg);border-radius:1px;pointer-events:none}
 body #home #opening h1:before{content:"";display:inline-block;width:.22em;height:.22em;border:.024em solid #201f22;border-radius:12%;background:conic-gradient(#eba143 25%,#bd7134 0 50%,#ffbe61 0 75%,#ffe4a3 0);transform:rotate(45deg);vertical-align:.24em;margin-right:.21em}
 @media(prefers-reduced-motion:reduce){body #look #atelier #rack button,body #world #realmGrid .realm,body #home button{transition:none}}
-</style><output id="payout" role="status"></output><style>#fallWarning:not([hidden]){position:fixed;top:max(26%,calc(env(safe-area-inset-top) + 145px));left:50%;transform:translateX(-50%);z-index:25;pointer-events:none;color:#231914;background:#ffcd83;border:1.6px solid #201b18;padding:7px 15px;border-radius:20px;white-space:nowrap;font:700 14px system-ui;font-variant-numeric:tabular-nums}#fallWarning[data-urgent=true]{background:#ff8268}@media(max-height:600px){#fallWarning:not([hidden]){top:auto;bottom:15%;left:18%}}</style><output id="fallWarning" hidden></output><output id="gain"></output><button id="lab">Menu</button><footer><p id="msg">Chargement…</p><div id="dockBar"><button id="back" aria-label="Annuler"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 7h1v1h-1z"/></svg></button><button id="redo" aria-label="Rétablir"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M5 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/></svg></button><button id="restart" aria-label="Recommencer"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/></svg></button><button id="help" aria-label="Indice"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:#ffcd79" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 0h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M6 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M6 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 5h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M5 5h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 6h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 6h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 7h1v1h-1z"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M0 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/></svg></button></div></footer>
+</style><output id="payout" role="status"></output><style>#fallWarning:not([hidden]){position:fixed;top:max(26%,calc(env(safe-area-inset-top) + 145px));left:50%;transform:translateX(-50%);z-index:25;pointer-events:none;color:#231914;background:#ffcd83;border:1.6px solid #201b18;padding:7px 15px;border-radius:20px;white-space:nowrap;font:700 14px system-ui;font-variant-numeric:tabular-nums}#fallWarning[data-urgent=true]{background:#ff8268}@media(max-height:600px){#fallWarning:not([hidden]){top:auto;bottom:15%;left:18%}}</style><output id="fallWarning" hidden></output><output id="gain"></output><button id="lab">Menu</button><footer><p id="msg">Chargement…</p><button id="lessonStart">Commencer</button><div id="dockBar"><button id="back" aria-label="Annuler"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 7h1v1h-1z"/></svg></button><button id="redo" aria-label="Rétablir"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M5 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/></svg></button><button id="restart" aria-label="Recommencer"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 0h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/></svg></button><button id="help" aria-label="Indice"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:#ffcd79" d="M3 0h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 0h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 1h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M1 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M6 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M7 3h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M1 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M6 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M7 4h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M2 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 5h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M5 5h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 6h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 6h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:#ffcd79" d="M4 7h1v1h-1z"/></svg></button><button id="book" aria-label="Carnet" title="Carnet"><svg aria-hidden="true" viewBox="0 0 9 8" shape-rendering="crispEdges"><path style="stroke:none;fill:currentColor" d="M0 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 1h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 2h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 3h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 4h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 5h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M0 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M1 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M2 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M6 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M7 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M8 6h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M3 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M4 7h1v1h-1z"/><path style="stroke:none;fill:currentColor" d="M5 7h1v1h-1z"/></svg></button></div></footer>
 <dialog id="journal"><h2>Carnet céleste</h2><canvas id="chart" width="640" height="124" style="position:static;background:none"></canvas><div id="stats"></div>
 <div><button id="today"></button><button id="surprise">Au hasard</button></div>
 <p id="record"></p><h3>Compagnon</h3><div id="pets"></div><p id="reward"></p>
@@ -953,6 +953,10 @@ const contactCanvas=document.createElement('canvas');contactCanvas.width=contact
  Object.assign(contact.material,{map:new T.CanvasTexture(contactCanvas),transparent:true,opacity:.54,depthWrite:false})
  let shadow=mesh(s,new T.PlaneGeometry(2,2),0x020817,0,.006,0,true)
 shadow.rotation.x=-Math.PI/2;shadow.material.map=map;shadow.material.transparent=true;shadow.material.depthWrite=false
+const beacon=new T.Group();s.add(beacon);beacon.visible=false
+for(const [r,w,h,col] of [[.476,.116,0,0x542a12],[.455,.072,.007,0xffbd30]])mesh(beacon,borderShape(r,w),col,0,h,0,true)
+const aim=mesh(beacon,new T.CircleGeometry(.185,32),0x572b0a,0,.014,0,true);aim.rotation.x=-Math.PI/2
+const core=mesh(beacon,new T.CircleGeometry(.122,32),0xffbd30,0,.022,0,true);core.rotation.x=-Math.PI/2
 let mark=mesh(s,ring,0xffd297,0,0,0,true);mark.rotation.x=Math.PI/2
 let light=new T.PointLight(0xffcd93,1.05,2.15);s.add(light)
 let stars=new T.BufferGeometry(),pts=[]
@@ -1034,6 +1038,7 @@ function floatTiles(t,p){
   i.line.material.color.setHex(i.possible?(i.top.material.color.getHSL({}).l<.096?0x60efb5:0x13825e):palette.ice)
   if(i.possible)i.line.material.opacity=.96+.04*Math.sin(t*3)
  }
+ if(i.line&&p?.bend===1&&i.possible){i.line.material.color.setHex(0x07549a);i.line.material.opacity=1}
  if(i.line&&p?.arrow===i){i.line.material.color.setHex(0xe01661);i.line.material.opacity=1}
  if(i.line&&route.includes(i)&&!training){i.line.material.color.setHex(0xffdb91);i.line.material.opacity=.94}
  if(i.secret&&!i.active){i.secret.rotation.y=t*1.6;i.secret.position.y=.19+.04*Math.sin(2*t)}
@@ -1052,6 +1057,13 @@ function floatTiles(t,p){
  supportY=floor;hero.position.y+=floor
  shadow.position.set(hero.position.x,.009+floor+(a?.raft?a.raft.deck.position.y:0),hero.position.z)
  if(mark.visible&&mark.tile)mark.position.y=.028+mark.tile.lift
+ beacon.visible=!!(training&&mark.tile&&training.stage!==11)
+ if(beacon.visible){
+ const goal=mark.tile
+ beacon.position.set(goal.x,goal.lift+.083,goal.z)
+ beacon.scale.setScalar(calm.matches?1:.964+.036*Math.cos(t*4))
+ aim.visible=core.visible=!goal.kind&&!goal.bend&&goal!==end
+ }
 }
 // Cliffs, moss, grass and foliage share one vertex-coloured mesh per islet.
 function island(i,base,h){
@@ -1247,7 +1259,7 @@ function riskUpdate(i){
 }
 function specials(free){
  if(training){
- cells[4].kind='switch';cells[5].kind='mine';cells[5].control=cells[4]
+ cells[9].bend=1;cells[4].kind='switch';cells[5].kind='mine';cells[5].control=cells[4]
  cells[6].kind='crack';cells[7].kind=cells[8].kind='star'
  return
  }
@@ -1573,7 +1585,11 @@ if(i.flip||i.phase||i.bend){
  let badge=i.badge=new T.Group();board.add(badge);badge.position.set(i.x,.031,i.z)
  let hue=i.flip?0x8bf6d9:i.phase===1?0xffcc88:i.phase===2?0xb7baff:i.bend===1?0x91e5ff:0xfab6df
  let line=(x,z,w,h,ang=0)=>{let o=mesh(badge,box,hue,x,0,z,true);o.scale.set(w,.015,h);o.rotation.y=ang}
- if(i.bend===1)for(let k of [-1,1])line(k*.072,0,.039,.41)
+ if(i.bend===1){
+ const face=mesh(badge,box,0x07549a,0,0,0,true);face.scale.set(.79,.032,.79)
+ hue=0xffffff
+ for(let k of [-1,1]){line(k*.136,0,.115,.585);badge.children.at(-1).position.y=.026}
+ }
  if(i.bend===2){line(-.135,-.016,.052,.32);line(.018,.12,.35,.052)}
  if(i.flip){mesh(badge,diamondGeo,hue,0,0,0,true).rotation.x=-Math.PI/2;line(0,0,.135,.034);line(0,0,.034,.135)}
  if(i.phase===1){orb(badge,0,0,0,.106,.014,.106,hue,true);for(let k=0;k<8;k++){let a=k*Math.PI/4;line(.195*Math.cos(a),.195*Math.sin(a),.077,.028,-a)}}
@@ -1604,7 +1620,7 @@ const lessonsUI=[
  ['twin','Anneaux roses','Entre sur un anneau, puis passe immédiatement sur son jumeau. Le trait indique la direction.','#fface3','M10 7a5 5 0 1 0 0 10h4M14 7h-3M14 17a5 5 0 1 0 0-10M8 12h8'],
  ['across','Saut ailé','Depuis un chevron, touche la dalle en face pour franchir le vide. Le saut est facultatif.','#83f9ec','M3 8l4 4-4 4M21 8l-4 4 4 4M8 12h8'],
  ['flip','Soleil et lune','Le soleil est actif au départ. Chaque losange + inverse l’astre actif. Seules les dalles de l’astre allumé sont ouvertes.','#8bf6d9','M12 2L22 12 12 22 2 12ZM8 12h8M12 8v8'],
- ['straight','Double trait','Traverse cette dalle tout droit, dans la direction de ton arrivée.','#91e5ff','M9 4v16M15 4v16'],
+ ['straight','Double trait','Continue dans le sens de ton dernier pas. Si tu arrives par la gauche, sors par la droite.','#91e5ff','M9 4v16M15 4v16'],
  ['corner','Angle rose','En quittant cette dalle, tourne à gauche ou à droite. Le dessin ne fixe pas le côté.','#fab6df','M5 4v15h15'],
  ['raft','Plaque mobile','Éclaire toute ton île, puis touche le losange turquoise. La plaque te transporte automatiquement.','#80e0d4','M12 4L20 12 12 20 4 12ZM2 2h20v20H2Z'],
  ['rune','Chiffres dorés','Visite les hexagones dans l’ordre 1, 2, 3… Tu peux passer sur des dalles ordinaires entre deux chiffres.','#ffda99','M7 3h10l5 9-5 9H7l-5-9ZM10 10l3-2v8'],
@@ -1635,7 +1651,7 @@ function how(){
  if(a.twin&&!path.includes(a.twin))return 'Va maintenant sur l’autre anneau rose.'
  if(timer&&timer.beat===path.length)return 'Entre sur le cercle orange maintenant.'
  if(a.arrow)return 'Repars dans le sens de la flèche sur fond rose.'
- if(a.bend)return a.bend===1?'Continue tout droit, sans tourner.':'Tourne à gauche ou à droite.'
+ if(a.bend)return a.bend===1?'Continue dans le même sens que ton dernier pas.':'Tourne à gauche ou à droite.'
  if(opts.some(i=>i.raft))return 'Île éclairée · monte sur la plaque turquoise.'
  if(timer)return 'Rejoins le cercle dans '+(timer.beat-path.length+1)+' pas, arrivée comprise.'
  if(opts.some(i=>leap(a,i)))return 'Touche la rive en face pour sauter.'
@@ -1646,7 +1662,7 @@ function how(){
  if(cells.some(i=>i.key&&!path.includes(i)))return 'Prends la clé avant le cadenas assorti.'
  if(cells.some(i=>i.raft&&!path.includes(i)))return 'Éclaire toute l’île avant de traverser.'
  if(cells.some(i=>i.portal&&!path.includes(i)))return 'Le grand anneau mène au petit.'
- const bendAhead=cells.find(i=>i.bend&&!path.includes(i));if(bendAhead)return bendAhead.bend===1?'Double trait · traverse tout droit.':'Angle rose · tourne à 90°.'
+ const bendAhead=cells.find(i=>i.bend&&!path.includes(i));if(bendAhead)return bendAhead.bend===1?'Deux traits blancs sur bleu · ne tourne pas sur cette dalle.':'Angle rose · tourne à 90°.'
  if(path.length===cells.length-2)return 'Encore une dalle avant le cristal.'
  return n===0?'Touche ou glisse · 3 cases maximum.':'Encore '+(cells.length-path.length-1)+' dalles avant le cristal.'
 }
@@ -1659,7 +1675,10 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  i.possible=opts.includes(i)
  if(i.links)i.links.visible=!i.active
  if(i.timer){i.timer.visible=i.digit.visible=!i.active;if(!i.active){let left=i.beat-path.length+1;i.digit.material.map=glyph(left,"timer");i.timer.material.color.setHex(left===1?0x92ffe4:0xffbb75)}}
- if(i.badge){i.badge.visible=!i.active;for(let part of i.badge.children){part.material.transparent=true;part.material.opacity=i.phase&&phaseOf(path)!==i.phase?.28:1}}
+ if(i.badge){i.badge.visible=!i.active||i.bend===1&&path.at(-1)===i;
+ if(i.bend===1){const src=path.at(-1)===i?path.at(-2):path.at(-1)
+ if(src&&near(i,src))i.badge.rotation.y=src.x===i.x?0:Math.PI/2}
+ for(let part of i.badge.children){part.material.transparent=true;part.material.opacity=i.phase&&phaseOf(path)!==i.phase?.28:1}}
  i.top.material.color.setHex(i.active?[0x489e94,0x579f98,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf,0x679aac,0x967ea7,0x9d876f,0x729f95,0x6799ab,0xab858a,0x8292bf,0x8679a8,0x987765][review(n)?2:Math.floor(n/6)]:palette.night);if(!i.raft&&!i.active)i.top.material.color.lerp(new T.Color(0x245044),.67)
  i.top.material.emissive.setHex(path.includes(i)?0x132339:0);paintTile(i);i.trim.material.color.setHex(path.includes(i)?palette.ice:0x45617c)
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.91}
@@ -1710,7 +1729,7 @@ function step(i,replaying=false){
  if(!choices(path).includes(i)){if(i.raft)$('msg').textContent='Illumine toute l’île avant de partir.';if(i==end)$('msg').textContent='Garde le cristal pour la fin.';return}
  if(!replaying)redoSteps=[];from=path.at(-1);const struck=!training&&!replaying&&riskStep(i,path);path=advance(path,i);launch(from,!!i.portal);if(i.raft)cross(i,false);chime(i);if(!training){if(i===end)scoreWin();else if(i.kind!=='crack'&&!choices(path).length&&!replaying&&!struck)scoreLoss()}if(i==end&&training){win=move;gem.visible=false}else if(i==end){if(!completed.includes(order[n]))completed.push(order[n]);try{localStorage.quartz1_Wins=JSON.stringify(completed)}catch{}award();win=move;gem.visible=false}update()
 }
-function undo(){if(training){if(training.stage!==1)return;training.stage=2}route=[];if(riding()||win||path.length<2)return;mistakes++;from=path.pop();redoSteps.push(from.exit?path.pop():from);launch(from,!!from.exit);if(from.dock)cross(from.raftStart,true);update()}
+function undo(){if(training){if(training.stage!==1)return;if(riding()){setTimeout(()=>{if(training?.stage===1)undo()},100);return}training.stage=2}route=[];if(riding()||win||path.length<2)return;mistakes++;from=path.pop();redoSteps.push(from.exit?path.pop():from);launch(from,!!from.exit);if(from.dock)cross(from.raftStart,true);update()}
 function redoMove(){if(win||riding()||training||!redoSteps.length)return;route=[];let i=redoSteps.pop();step(i,true)}
 $('redo').onclick=redoMove
 $('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start(true)}
@@ -3044,18 +3063,18 @@ $('rulesBtn').onclick=()=>{
 }
 let training=null
 const instructions=[
- ['Une île à éclairer','Passe une fois sur chaque dalle. Garde le cristal pour la fin. Touche le cercle doré.'],
- ['Revenir sur ses pas','Touche Annuler pour revenir au départ. Cet entraînement ne coûte aucun point.'],
- ['Trois cases en un geste','Touche la troisième dalle entourée. Ton personnage éclaire aussi les deux premières.'],
- ['La clé bleue','Repère la mine rouge. Touche la clé bleue pour la désarmer.'],
- ['La voie est libre','La mine affiche une coche verte. Touche-la. En rouge, elle te coûterait 7 points.'],
- ['La dalle fissurée','Touche la fissure. Son chrono se met en pause quand tu pars. Ici, pas de chrono.'],
- ['Prévoir la suite','Touche la première étoile. Si tu reviens, le chrono reprend. À zéro, tu tombes et tu perds jusqu’à 7 points.'],
- ['Le duo violet','Enchaîne la deuxième étoile sans détour. Ce duo rapporte 2 points à la victoire.'],
- ['À toi de jouer','Éclaire les deux dalles libres avant le cristal. Tu peux les parcourir en un geste.'],
- ['Encore une dalle','Éclaire la dernière dalle libre. Le cristal sera alors accessible.'],
- ['Le cristal en dernier','Toutes les autres dalles brillent. Touche le cristal pour terminer.'],
- ['Entraînement réussi','Première victoire +7 pts. Rejouer ne rapporte que les bonus. Touche Règles en cas de doute.']
+ ['Touche la dalle dorée','Éclaire chaque dalle une seule fois. Le cristal se rejoint en dernier.'],
+ ['Touche « Annuler »','Tu reviendras sur la case de départ. Ici, tu ne perds aucun point.'],
+ ['Avance de trois cases','Touche la dalle dorée au bout de la ligne. Les deux cases du milieu s’allument au passage.'],
+ ['Touche la clé bleue','Elle désactive la mine rouge. Si tu marches sur une mine active, tu perds jusqu’à 7 points.'],
+ ['Traverse la mine','La coche verte te dit que la voie est libre. Touche cette dalle.'],
+ ['Touche la dalle fissurée','En jeu, elle tombe si tu restes trop longtemps dessus. Ici, le chrono est arrêté.'],
+ ['Rejoins la première étoile','Le chrono se met en pause quand tu quittes la fissure. Il reprend à ton retour.'],
+ ['Touche la seconde étoile','Enchaîne les deux étoiles violettes pour gagner 2 points de plus à la victoire.'],
+ ['Touche les deux traits blancs','Sur cette dalle bleue, tu dois continuer tout droit. Regarde d’où tu arrives.'],
+ ['Continue tout droit','Touche la dalle dorée dans le prolongement de ton dernier pas. Tu ne peux pas tourner ici.'],
+ ['Touche le cristal','Toutes les autres dalles sont éclairées. Le cristal termine le niveau.'],
+ ['À toi de jouer','Éclaire chaque dalle une fois, puis rejoins le cristal. Touche « Règles » pour retrouver les symboles.']
 ]
 function teach(){
  const k=training.stage, target=cells[[1,-1,3,4,5,6,7,8,9,10,11,-1][k]]
@@ -3063,15 +3082,17 @@ function teach(){
  $('num').textContent=k===11?'DIDACTICIEL TERMINÉ':'DIDACTICIEL · '+(k+1)+' / 11'
  $('bar').style.width=Math.min(100,(k+1)*100/11)+'%'
  $('msg').innerHTML='<strong>'+instructions[k][0]+'</strong>'+instructions[k][1]
- $('skipLesson').textContent=k===11?'Commencer':'Passer'
- mark.tile=target;mark.visible=!!target&&k!==8
+ document.body.classList.toggle('lessonDone',k===11)
+ $('lessonStart').textContent=training.steps.length>1||training.level!==0?'Reprendre la partie':'Commencer'
+ $('skipLesson').textContent='Passer'
+ mark.tile=target;mark.visible=false
  if(target)mark.position.set(target.x,.035,target.z)
  for(let i of cells){i.possible=i===target;i.dot.visible=i===target&&i!==end&&!i.kind}
 }
 function practice(i){
  if(route.length||win||riding())return
  if(training.stage===1){if(i===cells[0])undo();return}
- if(training.stage===8&&i===cells[10]){route=cells.slice(9,11);nextHop=0;return}
+ if(training.stage===8&&i===cells[10])i=cells[9]
  if(!i||i!==mark.tile){teach()
  if(i===end)$('msg').innerHTML='<strong>Pas encore</strong>Éclaire toutes les autres dalles avant le cristal.'
  else if(i?.kind==='mine'&&!path.includes(i.control))$('msg').innerHTML='<strong>Mine active</strong>Passe d’abord sur la clé bleue.'
@@ -3085,7 +3106,7 @@ function beginLesson(replay){
 }
 function finishLesson(){
  if(!training)return
- let state=training;training=null;document.body.classList.remove('teaching','rewind')
+ let state=training;training=null;document.body.classList.remove('teaching','rewind','lessonDone')
  prefs.introDone=true;saveBook();n=state.level;start();if(!state.steps.length&&n%6===0)chapterCard()
  if(state.steps.length){
   path=state.steps.map(k=>cells[k]);
@@ -3095,7 +3116,7 @@ function finishLesson(){
  }
 }
 $('again').onclick=()=>{$('menu').close();beginLesson(!win)}
-$('skipLesson').onclick=finishLesson
+$('skipLesson').onclick=$('lessonStart').onclick=finishLesson
 $('msg').setAttribute('aria-live','polite')
 $('elevation').onclick=()=>{
  if(training||win)return
@@ -3675,4 +3696,14 @@ html body header #num.expert{color:#ffdb9c!important}
 html body #home #choicesHome #playNow:focus-visible{outline:2px solid #f4deaa88;outline-offset:3px}
 @media(max-height:650px){html body dialog#menu #mapPanel{min-height:265px}html body #menu #mapState,html body #menu #mapSummary{padding:4px 0}}
 </style>
-</body></html>
+<style>
+body #lessonStart,html body.teaching.lessonDone #skipLesson{display:none!important}
+html body.teaching header #skipLesson{background:#15283dbf!important;border:1px solid #ffffff44!important;color:#fff!important;height:39px;border-radius:22px!important;box-shadow:none!important;margin-top:8px}
+html body.teaching footer #msg:not(:empty){border-radius:24px!important;padding:17px 18px!important;box-sizing:border-box;line-height:1.45!important;font-size:15px!important;color:#e5edf6!important;background:#102234ed!important;border:1px solid #ffffff37!important;box-shadow:0 10px 24px #05152430!important;white-space:normal!important;margin:0 auto 10px!important}
+html body.teaching footer #msg strong{display:block;color:#ffdc94!important;font:650 18px/1.2 system-ui!important;margin:0 0 7px!important}
+html body.teaching.rewind footer #dockBar{background:none!important;box-shadow:none!important;border:none!important;padding:0!important;backdrop-filter:none!important}
+html body.teaching.lessonDone footer #lessonStart,html body.teaching.rewind footer #dockBar #back{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;pointer-events:auto!important;cursor:pointer;width:min(78vw,316px)!important;height:54px!important;color:#102234!important;background:#ffda8b!important;border-radius:18px!important;border:none!important;box-shadow:0 6px 20px #0002!important;font:650 17px system-ui!important}
+html body.teaching.rewind footer #dockBar #back svg{margin:0}
+@media(orientation:portrait){html body.teaching footer{bottom:calc(16px + env(safe-area-inset-bottom))!important}}
+@media(max-height:700px){html body.teaching footer #msg:not(:empty){padding:9px 12px!important;font-size:13px!important;line-height:1.3!important;margin-bottom:5px!important}html body.teaching footer #msg strong{font-size:15px!important}html body.teaching footer #lessonStart,html body.teaching.rewind footer #dockBar #back{height:44px!important}}
+</style></body></html>
