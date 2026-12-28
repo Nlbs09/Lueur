@@ -1954,7 +1954,7 @@ function frame(now){
   o.position.set(x,y,.16).unproject(C);o.scale.setScalar((C.top-C.bottom)*(.009+.005*(j%3)))
   o.material.opacity=.13+.63*(.5+.5*Math.sin(t*(.67+j*.029)+j))**3
  })
- atmosphere(t);renderFigure(t,air,dressing);R.render(s,C);requestAnimationFrame(frame)
+ atmosphere(t);renderFigure(t,air,dressing);if($('menu').open&&worldMap?.paint)worldMap.paint(now);else R.render(s,C);requestAnimationFrame(frame)
 }
 
 let completed=[],skin=6,hat=4
@@ -2947,6 +2947,97 @@ moons.forEach((v,k)=>button('skies',v,()=>{sky=k;styleHero();scenery()}))
 let cometBtn=button('hats','Comète',()=>{hat=5;styleHero()})
 styleHero()
 $('edit').onclick=()=>{route=[];if(!win||done){openStudio();$("look").showModal()}}
+let worldMap=null
+function drawArchipelago(pts,levels,page){
+ const land=$('mapLand')
+ if(!worldMap){
+ const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio||1))
+ renderer.domElement.id='map3d';renderer.domElement.setAttribute('aria-hidden','true')
+ worldMap={renderer,view:new T.OrthographicCamera(-1,1,1,-1,.1,2000),stage:new T.Scene()}
+ worldMap.view.position.z=1000
+ }
+ const {stage,renderer,view}=worldMap
+ stage.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});stage.clear()
+ land.prepend(renderer.domElement)
+ let w=land.clientWidth,h=land.clientHeight
+ if(!w||!h)return
+ renderer.setSize(w,h,false)
+ Object.assign(view,{left:0,right:w,top:h,bottom:0});view.updateProjectionMatrix()
+ const unit=Math.min(w/375,h/465,1.3)
+ const tint=(a,b,v)=>new T.Color(a).lerp(new T.Color(b),v)
+ const mint=tint(scene.lit,0xfffcde,.22),stone=tint(scene.rock,0x102039,.82)
+ const key=new T.DirectionalLight(0xffeed4,2.1);key.position.set(-5,9,6)
+ const edge=new T.DirectionalLight(0x92d8ff,1.6);edge.position.set(6,4,-3)
+ stage.add(key,edge,new T.HemisphereLight(0xe4efff,0x484966,1.55))
+ let groups=[],rays=[]
+ const pos=pts.map(([x,y])=>new T.Vector3(x*w/400,(400-y)*h/400,0))
+ const add=(parent,g,color,x,y,z,flat=false)=>{
+ const m=mesh(parent,g,color,x,y,z,flat)
+ if(!flat){m.material.flatShading=true;m.material.roughness=.82}
+ return m
+ }
+ for(let j=1;j<6;j++){
+ const from=pos[j-1].clone(),to=pos[j].clone(),dx=(to.x-from.x)*.57
+ from.z=to.z=-85
+ const curve=new T.CubicBezierCurve3(from,from.clone().add(new T.Vector3(dx,0,0)),to.clone().sub(new T.Vector3(dx,0,0)),to)
+ const open=unlocked(levels[j])
+ const rope=add(stage,new T.TubeGeometry(curve,48,unit*(open?2.3:1.55),6,false),open?mint:0xd9edff,0,0,0,true)
+ rope.material.transparent=true;rope.material.opacity=open?.9:.34
+ for(let k=1;k<10;k++){
+ const v=curve.getPointAt(k/10)
+ const bead=add(stage,new T.SphereGeometry(unit*(open?3:2),8,6),open?0xffefc6:0xe6faff,v.x,v.y,-82,true)
+ bead.material.transparent=true;bead.material.opacity=open?1:.66
+ }
+ if(open)rays.push([curve,add(stage,new T.SphereGeometry(3.9*unit,10,8),0xffffff,0,0,-80,true)])
+ }
+ pos.forEach((v,j)=>{
+ const k=levels[j],open=unlocked(k),last=j===5
+ const g=new T.Group();stage.add(g);g.position.copy(v);g.scale.setScalar(unit*(last?1.09:1));g.rotation.x=.58;g.rotation.y=.27+page*.17+j*.48
+ groups.push(g)
+ const sides=[6,8,7,10,5,8][(scene.shape+page+j)%6]||7
+ const col=open?tint(scene.top,scene.lit,.3):tint(scene.rock,0x263953,.62)
+ function slice(a,b,height,y,color,flat=false){return add(g,new T.CylinderGeometry(a,b,height,sides),color,0,y,0,flat)}
+ slice(45,28,21,-15,stone);slice(32,9,21,-32,tint(stone,0x101d34,.55))
+ slice(48,44,6,-5,open?mint:tint(stone,0x8bc2da,.3),true)
+ slice(48,50,5,0,col);slice(46,48,3,4,col)
+ slice(33,34,2,6,open?mint:stone,true);slice(30,31,2,7,col)
+ for(let a=0;a<8;a++){
+ const angle=a*Math.PI/4+.2,size=6+4*Math.sin(j+a+page)
+ const rock=add(g,new T.DodecahedronGeometry(size),tint(stone,scene.rock,.09*a),Math.sin(angle)*33,-14,Math.cos(angle)*33)
+ rock.scale.y=1.65;rock.rotation.z=angle
+ }
+ for(let a=0;a<3;a++){
+ const q=page*.31+j*.9+a*2.15
+ let shard=add(g,new T.OctahedronGeometry(a===1?4:2.5),a===1&&open?mint:scene.rock,Math.sin(q)*49,-31-a*5,Math.cos(q)*49)
+ shard.rotation.z=.6
+ }
+ const crown=new T.Group();g.add(crown);crown.rotation.y=-g.rotation.y
+ for(const sign of [-1,1]){
+ for(let a=0;a<2;a++){
+ const size=(last?1.4:1)*(a?10:17+2*Math.sin(j+page))
+ const jewel=add(crown,new T.OctahedronGeometry(1),open?mint:tint(scene.rock,0xa0ddfa,.32),sign*(a?30:37),6+size*.43,a?-19:-6)
+ jewel.scale.set(5,size,5);jewel.rotation.z=-sign*.19
+ }
+ }
+ if(last){
+ const arch=add(crown,new T.TorusGeometry(32,2.4,8,48,Math.PI),open?0xffdd94:0x9caec9,0,7,-13,true)
+ arch.material.transparent=true;arch.material.opacity=.88
+ }
+ })
+ let lastDraw=0
+ worldMap.paint=(time)=>{
+ if(w!==land.clientWidth||h!==land.clientHeight){drawArchipelago(pts,levels,page);return}
+ if(time-lastDraw<33)return
+ lastDraw=time
+ const clock=calm.matches?0:time/1000
+ groups.forEach((g,j)=>{g.position.y=pos[j].y+(calm.matches?0:Math.sin(clock*1.35+j)*2.1)})
+ rays.forEach(([curve,dot],j)=>{dot.position.copy(curve.getPointAt((clock*.42+j*.31)%1));dot.position.z=-79})
+ renderer.render(stage,view)
+ }
+ worldMap.paint(performance.now()+40)
+}
+
 let crossing=false
 function dressAtlas(el){
  const v=$('vista')
@@ -2999,7 +3090,7 @@ function selectStop(j,walk=true){
  const length=Math.abs(from-j)*14
  const frames=Array.from({length:length+1},(_,a)=>{
  const f=a/length
- return {...point(from+(j-from)*f),transform:'translate(-50%,-128%) translateY('+(-10*Math.abs(Math.sin(a*Math.PI/7)))+'px) rotate('+Math.sin(a*Math.PI/7)*7+'deg)'}
+ return {...point(from+(j-from)*f),transform:'translate(-50%,-119%) translateY('+(-10*Math.abs(Math.sin(a*Math.PI/7)))+'px) rotate('+Math.sin(a*Math.PI/7)*7+'deg)'}
  })
  pinMotion=pin.animate(frames,{duration:240+Math.abs(from-j)*205,easing:'ease-in-out'})
  }
@@ -3022,7 +3113,7 @@ function atlasPage(page){
  $('jumpLand').value=page;$('prevLand').disabled=page===0;$('nextLand').disabled=!unlocked(atlasChapters[page+1])
  const count=levels.filter(k=>completed.includes(order[k])).length
  $('mapSummary').textContent=count+' / 6 terminés   ·   '+levels.filter(k=>prefs.stars.includes(k)).length+' ★'
- const pts=[[18,84],[53,80],[82,63],[49,51],[20,35],[62,21]].map(([x,y],j)=>[4*((page%2?100-x:x)+4*Math.sin(j+page)),4*(y+2*Math.cos(page+j))])
+ const pts=[[20,85],[61,82],[78,60],[41,55],[21,33],[62,18]].map(([x,y],j)=>[4*((page%2?100-x:x)+4*Math.sin(j+page)),4*(y+2*Math.cos(page+j))])
  const paths=pts.slice(1).map(([x,y],j)=>{
  const [u,v]=pts[j],h=(x-u)*.57
  return 'M'+u+' '+v+' C'+(u+h)+' '+v+' '+(x-h)+' '+y+' '+x+' '+y
@@ -3041,6 +3132,7 @@ function atlasPage(page){
  })
  const pin=document.createElement('div'),image=new Image();pin.id='travelerPin';image.alt='';image.src=pr.portrait();pin.append(image);land.append(pin)
  land.querySelectorAll('.segment').forEach((el,j)=>el.classList.toggle('lit',unlocked(levels[j+1])))
+ try{drawArchipelago(pts,levels,page)}catch(e){worldMap=null;land.querySelector('#map3d')?.remove();land.querySelector('svg').style.opacity=1}
  const open=levels.findIndex(k=>!completed.includes(order[k]))
  selectStop(levels.includes(n)?n-startId:open<0?5:open,false)
 }
@@ -3851,5 +3943,32 @@ body.teaching #stepsLight{display:none}
 @keyframes floatPin{50%{translate:0 -5px}}
 @keyframes unfold{from{opacity:0;scale:.93;translate:0 12px}to{opacity:1;scale:1;translate:0 0}}
 }
+</style>
+<style>
+html body dialog#menu[open]{background:#102036!important;padding:calc(env(safe-area-inset-top) + 15px) 16px calc(env(safe-area-inset-bottom) + 16px)!important}
+html body dialog#menu .atlasSky{opacity:.94}
+html body dialog#menu:after{background:linear-gradient(#071421bb,#0b20303b 40%,#13293a36 65%,#081927ed)}
+html body dialog#menu #mapPanel,html body dialog#menu #mapHead,html body dialog#menu #mapNav,html body dialog#menu #mapFoot{width:min(100%,520px);box-sizing:border-box}
+html body dialog#menu #mapHead strong{font:600 19px/1.2 system-ui!important;letter-spacing:-.03em}
+html body dialog#menu #mapHead #count{color:#e5e9f2!important;font-size:12px!important;font-variant-numeric:tabular-nums}
+html body dialog#menu#menu #mapHead #leaveMap{font-size:13px!important;background:#ffffff0b!important;border-radius:22px!important;min-height:38px;height:38px}
+html body dialog#menu #mapNav{margin:12px 0 0;gap:6px}
+html body dialog#menu#menu #mapNav button{background:transparent!important;border:none!important;font-size:29px!important}
+html body dialog#menu#menu #mapNav #jumpLand{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;letter-spacing:-.04em;font:600 clamp(21px,6.8vw,30px)/1.15 system-ui!important;border:none!important;background:transparent!important;color:#fff!important;padding:0!important}
+html body dialog#menu #mapSummary{padding:4px 0 8px;opacity:.96}
+#mapLand>svg{opacity:0;pointer-events:none}
+html body dialog#menu #mapLand #map3d{display:block;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none;z-index:0!important;filter:none!important;transform:none!important}
+html body dialog#menu#menu #mapLand button.stop:not(.empty){width:44px!important;height:44px!important;min-height:44px!important;color:white!important;background:transparent!important;border:none!important;box-shadow:none!important;outline:0!important;font-size:14px!important;text-shadow:0 1px 5px #102337!important;overflow:visible}
+html body dialog#menu#menu #mapLand button.stop.locked{opacity:1!important;filter:none!important}
+html body dialog#menu#menu #mapLand button.stop.locked svg{filter:drop-shadow(0 1px 2px #071422);width:16px!important;height:16px!important;opacity:.94}
+html body dialog#menu#menu #mapLand button.stop[aria-pressed=true]:not(.empty){color:#142b36!important;text-shadow:0 1px 3px #ffffffaa!important}
+html body dialog#menu#menu #mapLand button.stop:focus-visible{outline:2px solid #fff!important}
+html body dialog#menu #mapLand button.stop.summit:before{left:16px;top:-34px}
+html body dialog#menu #mapLand #travelerPin{width:clamp(35px,6.5vh,50px);transform:translate(-50%,-119%)}
+html body dialog#menu #mapState{font:500 14px/1.35 system-ui!important;padding:12px 0 16px}
+html body dialog#menu #mapFoot{gap:9px;display:grid;grid-template-columns:1fr 1.4fr}
+html body dialog#menu#menu.crossing #mapFoot{grid-template-columns:1fr}
+html body dialog#menu#menu #mapFoot button{width:100%;height:52px!important;min-width:0!important;letter-spacing:0;font:600 14px system-ui!important;border-radius:18px!important;padding:0 6px!important}
+@media(max-height:650px){html body dialog#menu #mapNav{margin:0}html body dialog#menu #mapSummary{padding:0}html body dialog#menu #mapState{padding:6px 0}html body dialog#menu[open]{padding:6px 13px max(6px,env(safe-area-inset-bottom))!important}}
 </style>
 </body></html>
