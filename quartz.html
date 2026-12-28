@@ -1021,7 +1021,8 @@ function floatTiles(t,p){
  if(i.chev){
  const here=i===p
  i.chev.visible=!i.active||here
- i.chev.scale.setScalar(here?.72:1)
+ i.chev.scale.setScalar(here?.7:1)
+ i.pointer.position.z=prefs.reduced?0:.029*Math.sin(3*t)
  i.chev.position.x=i.x+(here?.46:0)*Math.sin(i.chev.rotation.y)
  i.chev.position.z=i.z+(here?.46:0)*Math.cos(i.chev.rotation.y)
  i.chev.position.y=here?.095:.044
@@ -1031,6 +1032,7 @@ function floatTiles(t,p){
   i.line.material.color.setHex(i.possible?(i.top.material.color.getHSL({}).l<.096?0x60efb5:0x13825e):palette.ice)
   if(i.possible)i.line.material.opacity=.96+.04*Math.sin(t*3)
  }
+ if(i.line&&p?.arrow===i){i.line.material.color.setHex(0xe01661);i.line.material.opacity=1}
  if(i.line&&route.includes(i)&&!training){i.line.material.color.setHex(0xffdb91);i.line.material.opacity=.94}
  if(i.secret&&!i.active){i.secret.rotation.y=t*1.6;i.secret.position.y=.19+.04*Math.sin(2*t)}
  if(i.spin)i.spin.rotation.y=(i.exit?-1:1)*t*.38
@@ -1521,15 +1523,22 @@ if(i.rune){
 if(i.arrow){
  let d=i.arrow
  i.chev=new T.Group();board.add(i.chev);i.chev.position.set(i.x,.044,i.z)
- for(const [radius,h,col] of [[.375,0,0xfff8ec],[.345,.005,0x21182e]]){
- const disc=mesh(i.chev,new T.CircleGeometry(radius,48),col,0,h,0,true);disc.rotation.x=-Math.PI/2
- }
+
+ const pad=new T.Shape()
+ pad.moveTo(-.29,-.433)
+ pad.lineTo(.29,-.433);pad.quadraticCurveTo(.433,-.433,.433,-.29)
+ pad.lineTo(.433,.29);pad.quadraticCurveTo(.433,.433,.29,.433)
+ pad.lineTo(-.29,.433);pad.quadraticCurveTo(-.433,.433,-.433,.29)
+ pad.lineTo(-.433,-.29);pad.quadraticCurveTo(-.433,-.433,-.29,-.433)
+ const tileFace=new T.ShapeGeometry(pad);tileFace.rotateX(-Math.PI/2)
+ mesh(i.chev,tileFace,0x68183f,0,0,0,true)
+ mesh(i.chev,tileFace,0xd02864,0,.009,0,true).scale.setScalar(.946)
  const sign=new T.Shape()
- sign.moveTo(0,-.303)
- for(const [x,y] of [[.261,-.042],[.18,.047],[.069,-.066],[.069,.252],[-.069,.252],[-.069,-.066],[-.18,.047],[-.261,-.042]])sign.lineTo(x,y)
+ sign.moveTo(0,-.353)
+ for(const [x,y] of [[.324,-.029],[.215,.08],[.083,-.052],[.083,.315],[-.083,.315],[-.083,-.052],[-.215,.08],[-.324,-.029]])sign.lineTo(x,y)
  sign.closePath()
  const sg=new T.ShapeGeometry(sign);sg.rotateX(-Math.PI/2)
- mesh(i.chev,sg,0xff86bf,0,.012,0,true)
+ i.pointer=mesh(i.chev,sg,0xfffcf4,0,.022,0,true)
  i.chev.rotation.y=Math.atan2(d.x-i.x,d.z-i.z)
 }
 if(!i.dock&&!i.raft){
@@ -1597,7 +1606,7 @@ const lessonsUI=[
  ['raft','Plaque mobile','Éclaire toute ton île, puis touche le losange turquoise. La plaque te transporte automatiquement.','#80e0d4','M12 4L20 12 12 20 4 12ZM2 2h20v20H2Z'],
  ['rune','Chiffres dorés','Visite les hexagones dans l’ordre 1, 2, 3… Tu peux passer sur des dalles ordinaires entre deux chiffres.','#ffda99','M7 3h10l5 9-5 9H7l-5-9ZM10 10l3-2v8'],
  ['portal','Portail bleu','Entre sur le grand anneau. Tu ressors sur le petit. Les deux dalles sont alors éclairées.','#9ae3ff','M5 6a9 9 0 0 1 15 2M19 18a9 9 0 0 1-15-2M12 8a4 4 0 1 0 .01 0'],
- ['arrow','Flèche rose','Tu peux arriver de plusieurs côtés. Pour repartir, suis la flèche.','#ffacca','M12 20V4M5 11l7-7 7 7'],
+ ['arrow','Dalle rose à flèche','Tu peux arriver de plusieurs côtés. Pour repartir, suis la flèche.','#ffacca','M12 20V4M5 11l7-7 7 7'],
  ['key','Clés et verrous','Ramasse la clé avant de passer sur le cadenas de même couleur et de même forme.','#80e0d4','M12 3a4 4 0 1 0 .01 0M12 11v10M12 16h4M12 20h4']
 ]
 function chapterNo(i){return String(1+Math.floor(sequence.indexOf(i)/6)).padStart(2,'0')}
@@ -1622,7 +1631,7 @@ function how(){
  if(opts.includes(end))return 'Bravo, rejoins le cristal doré.'
  if(a.twin&&!path.includes(a.twin))return 'Va maintenant sur l’autre anneau rose.'
  if(timer&&timer.beat===path.length)return 'Entre sur le cercle orange maintenant.'
- if(a.arrow)return 'Repars dans le sens de la flèche rose.'
+ if(a.arrow)return 'Repars dans le sens de la flèche sur fond rose.'
  if(a.bend)return a.bend===1?'Continue tout droit, sans tourner.':'Tourne à gauche ou à droite.'
  if(opts.some(i=>i.raft))return 'Île éclairée · monte sur la plaque turquoise.'
  if(timer)return 'Rejoins le cercle dans '+(timer.beat-path.length+1)+' pas, arrivée comprise.'
@@ -3590,4 +3599,55 @@ body #gain{display:none!important}
 <style>
 body #menu #mapNav button,body #look #tools button[aria-label],body #look #turn button{font:700 25px/1 system-ui!important;color:#122337!important;background:#dce7ef!important;border:1px solid #71869b!important;min-width:36px;min-height:36px;padding:0!important}
 body #menu #mapNav button:disabled{opacity:.35!important}
-</style></body></html>
+</style><style>
+@media(min-height:541px),(orientation:portrait){
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:linear-gradient(#07152494,transparent 30%,transparent 65%,#071524aa)}
+body header,body footer{z-index:2}
+body header #brand:before{font:600 16px/1.3 system-ui!important;letter-spacing:.28em;text-indent:.28em;text-shadow:none!important}
+body header #brand{margin:5px auto 8px}
+html body header #num,html body header #points,html body header #rulesBtn,html body header #elevation,html body header nav button,html body header #edit:after,html body:not(.teaching) footer #msg:not(:empty),html body #lab{color:#f8f8f5!important;background:none!important;border:none!important;box-shadow:none!important;text-shadow:0 1px 5px #06172480!important}
+html body header #num{font:500 11px/1.4 system-ui!important;letter-spacing:.11em;padding:0;opacity:.93}
+body header #progress{width:128px;height:2px;background:#ffffff33;margin:10px auto 1px;overflow:hidden}
+body header #progress #bar{background:#ffdfac}
+html body header #points{font:500 12px system-ui!important;color:#ffe1b2!important;padding:0;margin:0 auto}
+html body header #edit:after{font-size:12px!important;top:93%;color:#ffe1b2!important}
+html body header #rulesBtn{font:500 13px system-ui!important;height:40px;padding:0 4px}
+html body header #elevation{height:40px;margin:0 0 0 4px;padding:0}
+html body header #elevation.high{color:#ffdc94!important}
+html body header nav button{width:46px;height:46px}
+html body header nav button svg,html body footer #dockBar button svg{width:23px;height:23px;display:block;margin:auto}
+html body :is(header,footer) button svg path{fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;stroke-linecap:round;stroke-linejoin:round}
+html body footer #dockBar{background:#1020308c!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #ffffff30!important;border-radius:26px!important;box-shadow:0 8px 26px #050f1a24,inset 0 1px #ffffff12!important;padding:5px 10px;gap:clamp(3px,2vw,12px)}
+html body footer #dockBar button{background:transparent!important;color:#f6fafc!important;border:0!important;box-shadow:none!important;width:clamp(45px,12vw,52px);height:46px;padding:0}
+html body footer #dockBar #help{color:#ffda99!important}
+html body footer #dockBar button:disabled{opacity:.33}
+html body footer #dockBar button:active,html body header button:active{background:#ffffff24!important}
+html body:not(.teaching) footer #msg:not(:empty){font:450 14px/1.45 system-ui!important;padding:4px 8px!important;margin:0 auto 15px;max-width:min(88vw,430px)}
+html body #lab{font:500 13px system-ui!important;letter-spacing:.03em!important;opacity:.86}
+html body #home #choicesHome{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #home #choicesHome #playNow{background:#fffaf0!important;color:#172434!important;border:0!important;box-shadow:0 6px 26px #05152421!important;border-radius:19px!important;outline-offset:3px}
+html body #home #choicesHome .two button{background:#16273985!important;color:#fff!important;border:1px solid #ffffff30!important;border-radius:16px!important;box-shadow:none!important}
+html body #home #opening h1{font-weight:500!important;letter-spacing:.16em!important;text-indent:.16em!important;color:white!important}
+html body #home #opening #subtitle{color:#fff!important;opacity:.84}
+@media(max-height:650px){html body header #points{display:none}html body:not(.teaching) footer #msg:not(:empty){margin-bottom:5px;font-size:12px!important}}
+}
+</style>
+<script>
+;(()=>{
+const strokes={
+ select:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16',
+ edit:'M8 3h8q5 0 5 5v7q0 5-5 5H8q-5 0-5-5V8q0-5 5-5Z M8 12v.6 M16 12v.6 M9 16q3-1 6 0',
+ back:'M9 5 3 11l6 6 M4 11h10q7 0 7 8',
+ redo:'M15 5l6 6-6 6 M20 11H10q-7 0-7 8',
+ restart:'M4 10a8.3 8.3 0 1 1 1.8 8 M4 4v6h6',
+ help:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Z M10 21h4',
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ elevation:'M2 8l10-5 10 5-10 5Z M2 13l10 5 10-5 M2 17l10 5 10-5'
+}
+for(const [id,d] of Object.entries(strokes)){
+const el=document.getElementById(id)
+el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+}
+})()
+</script>
+</body></html>
