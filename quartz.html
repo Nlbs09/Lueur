@@ -1779,54 +1779,129 @@ function redoMove(){if(win||riding()||training||!redoSteps.length)return;route=[
 $('redo').onclick=redoMove
 $('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start(true)}
 $('help').onclick=()=>{route=[];if(win)return;hints++;storeRun();let i=path.every((o,k)=>cells[k]===o)?cells[path.length]:choices(path).sort((a,b)=>Number(risky(a,path))-Number(risky(b,path))).find(j=>solve(advance(path,j)));if(i){mark.visible=true;mark.tile=i;mark.position.set(i.x,.03+i.lift,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
-let touch
-function tileAt(e){
- ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
- let hit=ray.intersectObjects([...cells.filter(i=>!i.dock).map(i=>i.hit||i.top),...(gem.visible?[gem]:[])],false)[0]
- return hit&&(hit.object==gem?end:cells.find(i=>(i.hit||i.top)==hit.object))
+let touch=null
+const padInput=R.domElement
+function pointerRay(e){
+ const rect=padInput.getBoundingClientRect()
+ ray.setFromCamera({x:(e.clientX-rect.left)*2/rect.width-1,y:1-(e.clientY-rect.top)*2/rect.height},C)
 }
-R.domElement.onpointerdown=e=>{
- if(!e.isPrimary||riding())return
- if(training){practice(tileAt(e));return}
- route=[];R.domElement.setPointerCapture(e.pointerId)
- let bonus=cells.find(i=>i.secret?.visible)
- if(bonus&&!prefs.found&&!win){
- ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
- if(ray.intersectObject(bonus.secret,false).length){prefs.found=true;saveBook();chime(end);$('msg').textContent='Secret découvert · +3 pts';riskState.secret=3;changePts(3,"Secret");cometBtn.hidden=false;return}
+function tileAt(e,tolerance=.1){
+ pointerRay(e)
+ const {origin:o,direction:d}=ray.ray
+ if(Math.abs(d.y)<.001)return
+ let best=null,nearby=Infinity
+ for(const i of cells){
+  if(i.broken||i.dock||i.raft&&path.includes(i))continue
+  const h=(i.lift||0)+(i.raft?i.deck.position.y:0)+.012
+  const u=(h-o.y)/d.y,dx=Math.abs(o.x+d.x*u-i.x),dz=Math.abs(o.z+d.z*u-i.z)
+  const dist=Math.max(dx,dz)+.12*Math.min(dx,dz)
+  if(dist<nearby&&Math.max(dx,dz)<=.5+tolerance){best=i;nearby=dist}
  }
- touch=[e.clientX,e.clientY];touch.used=0;touch.tile=tileAt(e);touch.tracing=touch.tile===path.at(-1)
- if(!win&&touch.tile&&(choices(path).includes(touch.tile)||touch.tile===path.at(-2))){
- touch.moved=true;touch.tracing=true;fingerMove(touch.tile)
+ const current=path.at(-1)
+ if(current?.dock){
+ const u=((current.raftStart.lift||0)-o.y)/d.y
+ if(Math.max(Math.abs(o.x+d.x*u-current.x),Math.abs(o.z+d.z*u-current.z))<.45)return current
  }
+ if(nearby<.38)return best
+ if(gem.visible&&ray.intersectObject(gem,false).length&&(!best||path.length===cells.length-1))return end
+ return best
 }
-function trace(e){
- let i=tileAt(e)
- if(!i||i==touch.tile)return
- touch.tile=i
- if(choices(path).includes(i)){touch.moved=true;fingerMove(i)}
- else if(i==path.at(-2)&&!path.at(-1).exit){touch.moved=true;fingerMove(i)}
+function clearFinger(){touch=null}
+function handles(e){return touch&&touch.id===e.pointerId}
+function lockedInput(){return !!document.querySelector('dialog[open]')||!!collapse?.dropping}
+padInput.onpointerdown=e=>{
+ if(!e.isPrimary){clearFinger();return}
+ clearFinger()
+ if(e.button!==0||lockedInput()||riding()||win&&!training||training&&route.length)return
+ const tile=tileAt(e)
+ touch={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,tile,origin:path.at(-1),used:0,drag:false,lesson:training?.stage}
+ try{padInput.setPointerCapture(e.pointerId)}catch{}
 }
-R.domElement.onpointermove=e=>{if(e.isPrimary&&touch?.tracing&&!win)trace(e)}
-R.domElement.onpointercancel=()=>touch=null
-R.domElement.onpointerup=e=>{
- if(!e.isPrimary||!touch)return
- if(touch.tracing&&!win)trace(e)
- if(!touch||touch.moved){touch=null;return}
- let dx=e.clientX-touch[0],dy=e.clientY-touch[1];touch=null
- if(Math.hypot(dx,dy)>21&&!done){
- let p=path.at(-1),v=dx+(prefs.high?1.19:1.73)*dy,w=(prefs.high?1.19:1.73)*dy-dx
- let opts=[...choices(path),path.at(-2)].filter(Boolean)
- let score=i=>(i.x-p.x)*v+(i.z-p.z)*w
- let best=opts.sort((a,b)=>score(b)-score(a))[0]
- if(best&&score(best)>0)step(best)
+function traceFinger(e){
+ const g=touch
+ if(!g||g.finished||g.used>=MAX_STEPS||training||win||riding())return
+ const x=e.clientX,y=e.clientY
+ if(!g.drag){
+ if(Math.hypot(x-g.x,y-g.y)<12)return
+ g.drag=true
+ g.tracing=g.tile===g.origin||!g.tile||choices(path).includes(g.tile)
+ if(!g.tracing)return
+ }
+ if(!g.tracing)return
+ const samples=Math.min(48,Math.max(1,Math.ceil(Math.hypot(x-g.lastX,y-g.lastY)/6)))
+ for(let j=0;j<=samples&&touch===g&&g.used<MAX_STEPS&&!riding()&&!win;j++){
+ const i=tileAt({clientX:g.lastX+(x-g.lastX)*j/samples,clientY:g.lastY+(y-g.lastY)*j/samples},-.12)
+ if(!i||i===path.at(-1)||!choices(path).includes(i))continue
+ if(unsafe(i,path)&&j!==samples)continue
+ if(!g.used&&g.tile!==g.origin&&g.tile&&i===g.tile&&tileAt(e)===g.origin)return
+ route=[];fingerMove(i)
+ if(i.portal||!g.tracing){g.finished=true;break}
+ }
+ g.lastX=x;g.lastY=y
+}
+padInput.onpointermove=e=>{
+ if(!handles(e))return
+ if(lockedInput()){clearFinger();return}
+ if(touch.tile===touch.origin||touch.drag)traceFinger(e)
+}
+for(const type of ['pointercancel','lostpointercapture'])padInput.addEventListener(type,e=>{if(handles(e))clearFinger()})
+window.addEventListener('blur',clearFinger)
+document.addEventListener('visibilitychange',clearFinger)
+window.addEventListener('resize',clearFinger)
+document.addEventListener('pointerdown',e=>{if(e.target!==padInput||!e.isPrimary)clearFinger()},true)
+function swipe(dx,dy){
+ const a=path.at(-1)
+ const slope=prefs.high?1.19:1.73
+ const u=dx+slope*dy,v=slope*dy-dx
+ const axis=Math.abs(u)>Math.abs(v)?'x':'z',other=axis==='x'?'z':'x'
+ const sign=Math.sign(axis==='x'?u:v)
+ const match=i=>i&&i[other]===a[other]&&Math.sign(i[axis]-a[axis])===sign
+ const dest=choices(path).find(match)
+ if(dest){route=[];step(dest)}
+ else if(match(path.at(-2))&&near(a,path.at(-2))){route=[];undo()}
+}
+padInput.onpointerup=e=>{
+ if(!handles(e))return
+ const g=touch,dx=e.clientX-g.x,dy=e.clientY-g.y,len=Math.hypot(dx,dy)
+ if(lockedInput()||riding()||win&&!training||g.lesson!==training?.stage){clearFinger();return}
+ if(training){clearFinger();practice(len<14?g.tile:tileAt(e));return}
+ if(!g.used&&g.origin!==path.at(-1)){clearFinger();return}
+ if(len>=15||g.drag)traceFinger(e)
+ clearFinger()
+ if(g.used||win||riding())return
+ if(len>=22){if(tileAt(e)!==g.origin||!g.tile)swipe(dx,dy);return}
+ if(g.drag&&len<10)return
+ const target=g.tile||tileAt(e)
+ const bonus=cells.find(i=>i.secret?.visible)
+ if(!prefs.found&&bonus){
+ pointerRay(e)
+ if(ray.intersectObject(bonus.secret,false).length){prefs.found=true;saveBook();chime(end);$('msg').textContent='Secret découvert · +3 pts';riskState.secret=3;changePts(3,'Secret');cometBtn.hidden=false;return}
+ }
+ if(!target||target===path.at(-1))return
+ if(target===path.at(-2)){route=[];undo();return}
+ if(choices(path).includes(target)){route=[];step(target);return}
+ if(prefs.auto&&!path.includes(target)){route=[];travel(target)}
+}
+onkeydown=e=>{
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||lockedInput())return
+ if(training){
+ if(e.key==='Escape')finishLesson()
+ else if(e.key==='Backspace'){e.preventDefault();undo()}
+ else if(e.key==='Enter'||e.key.startsWith('Arrow')){
+ e.preventDefault();training.stage===11?finishLesson():training.stage===1?undo():practice(mark.tile)
+ }
  return
  }
- if(done){n=0;start();return}
- ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
- let hit=ray.intersectObjects([...cells.filter(i=>!i.dock).map(i=>i.hit||i.top),...(gem.visible?[gem]:[])],false)[0]
- if(hit&&prefs.auto)travel(hit.object==gem?end:cells.find(i=>(i.hit||i.top)==hit.object))
+ const a=path.at(-1),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+ if(!d&&e.key!=='Backspace'&&e.key!=='y')return
+ e.preventDefault();if(riding()||win)return
+ clearFinger();route=[]
+ if(!d){if(e.key==='Backspace')undo();else redoMove();return}
+ const match=i=>i&&Math.sign(i.x-a.x)===d[0]&&Math.sign(i.z-a.z)===d[1]
+ const i=choices(path).find(match)
+ if(i)step(i);else if(match(path.at(-2))&&near(a,path.at(-2)))undo()
 }
-onkeydown=e=>{if(e.repeat)return;if(training){if(e.key==='Enter'||e.key.startsWith('Arrow'))e.preventDefault();if(e.key==='Escape')finishLesson();else if(e.key==='Backspace')undo();else if(e.key==='Enter'||e.key.startsWith('Arrow'))training.stage===11?finishLesson():training.stage===1?undo():practice(mark.tile);return}if(document.querySelector("dialog[open]"))return;route=[];let i=path.at(-1),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d)step(cells.find(j=>j.x==i.x+d[0]&&j.z==i.z+d[1]));if(e.key=='Backspace')undo();if(e.key==='y')redoMove()}
+
 const motes=Array.from({length:4},(_,j)=>{
  let o=glow(s,j%3?0xffdf8d:0x9bffcc,.09);o.material.depthWrite=false;return o
 })
@@ -1912,7 +1987,7 @@ function shortHint(){
 
 function frame(now){
  tickCollapse(now/1000)
- if(route.length&&now>=nextHop&&!win&&!riding()&&!document.querySelector('dialog[open]')){
+ if(route.length&&!touch&&now>=nextHop&&!win&&!riding()&&!document.querySelector('dialog[open]')){
   step(route.shift());nextHop=now+[165,260,116][prefs.speed]
  }
  let dressing=$('look').open
@@ -3670,7 +3745,7 @@ look.addEventListener('pointerdown',e=>{
  drag={x:e.clientX,start:angle??yaw,id:e.pointerId};look.setPointerCapture(e.pointerId)
 })
 look.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)angle=drag.start+(e.clientX-drag.x)*.021})
-look.addEventListener('lostpointercapture',()=>drag=null)
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])look.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null})
 look.addEventListener('close',()=>{angle=drag=null;yaw=0})
 let doll,selectedAt=0,lastFigure=-1,lastFrame=0,yaw=0
 $('look').addEventListener('close',()=>{lastFigure=-1;edge.visible=false})
@@ -4039,4 +4114,4 @@ html body dialog#chCard[open]{max-height:94dvh!important;overflow-y:auto!importa
 html body #menu #mapLand #travelerPin[hidden]{display:none!important}
 @media(max-height:610px){html body dialog#chCard[open]{padding:12px 16px!important;gap:6px!important}#chapterIsland{height:92px}}
 @media(max-height:450px){#chapterIsland{display:none}}
-</style></body></html>
+</style><style>button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button svg,button img{pointer-events:none;-webkit-user-drag:none}body canvas{user-select:none;-webkit-touch-callout:none}html body #rulesBtn,html body #elevation,html body #skipLesson{min-height:44px;min-width:44px}html body #edit:after{pointer-events:none}</style></body></html>
