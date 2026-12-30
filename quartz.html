@@ -1075,19 +1075,7 @@ function enamel(key){
   c.lineWidth=44;c.strokeStyle='#182331';c.stroke()
   c.lineWidth=26;c.strokeStyle='#ffda98';c.stroke()
  }else{
-  const first=key==='A'
-  c.beginPath()
-  if(first){
-   c.moveTo(46,211);c.lineTo(128,45);c.lineTo(210,211)
-   c.moveTo(79,152);c.lineTo(177,152)
-  }else{
-   c.moveTo(68,45);c.lineTo(68,211);c.lineTo(142,211)
-   c.bezierCurveTo(221,211,221,125,142,125)
-   c.lineTo(68,125);c.lineTo(136,125)
-   c.bezierCurveTo(206,125,206,45,136,45);c.closePath()
-  }
-  c.strokeStyle='#111c30';c.lineWidth=44;c.stroke()
-  c.strokeStyle=first?'#8ff5de':'#d7c3ff';c.lineWidth=26;c.stroke()
+  return seal(key,key==='A'?'#afe1d3':'#d7ccef')
  }
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;glyphs.set(id,tex);return tex
 }
@@ -1142,7 +1130,7 @@ function floatTiles(t,p){
  if(i.relayTag&&i.relayTag.visible){
  const pulse=i.relayFocus&&!calm.matches?.5+.5*Math.sin(5*t):0
  i.relayTag.position.y=.105+.018*pulse
- i.relayTag.scale.multiplyScalar(.94+.04*pulse)
+ i.relayTag.scale.multiplyScalar(.99+.025*pulse)
  }
  let age=t-i.landed
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
@@ -1174,7 +1162,7 @@ function floatTiles(t,p){
  if(i.line&&route.includes(i)&&!training){i.line.material.color.setHex(0xffdb91);i.line.material.opacity=.94}
  if(i.secret&&!i.active){i.secret.rotation.y=t*1.6;i.secret.position.y=.19+.04*Math.sin(2*t)}
  if(i.spin)i.spin.rotation.y=(i.exit?-1:1)*t*.38
- if(i.key)i.token.position.y=.26+.018*Math.sin(t*1.8)
+ if(i.key)i.token.position.y=.13
  if(i.raft)for(let [k,d] of i.trail.entries())d.material.opacity=.26+.6*Math.pow(.5+.5*Math.cos(t*2.7-k*.78),3)
  }
  let a=flight,floor=afloat(p).lift
@@ -1377,7 +1365,7 @@ function unsafe(i,p){return risky(i,p)}
 function riskArt(i){
  if(!i.kind&&!i.heat&&!i.frost)return
  let mat=new T.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false})
- i.sign=new T.Sprite(mat);board.add(i.sign);i.sign.scale.setScalar(i.heat||i.frost?.63:.48);i.sign.position.set(i.x,.18,i.z);i.sign.renderOrder=10
+ i.sign=new T.Sprite(mat);board.add(i.sign);i.sign.scale.setScalar(i.heat||i.frost?.63:.48);i.sign.position.set(i.x,i.kind?.13:.18,i.z);i.sign.renderOrder=10
 }
 const signs=new Map()
 function riskUpdate(i){
@@ -1430,56 +1418,50 @@ function risky(i,p){
  if(i.kind==='wave')return (p.length-i.offset+3)%3===1
  return i.heat?p.length<i.heat:i.frost?p.length>i.frost:false
 }
-const icons={
- crack:['0000110','0001100','0011000','0111110','0001100','0011000','0110000'],
- switch:['0011100','0110110','0100010','0110110','0011100','0001000','0011100'],
- mine:['0001000','0101010','0011100','1111111','0011100','0101010','0001000'],
- star:['0001000','0011100','1111111','0111110','0011100','0110110','0100010'],
- wave:['0000000','0100010','1010101','0001000','0100010','1010101','0001000'],
- safe:['0000000','0000001','0000011','1000110','1101100','0111000','0010000']
-}
-function mineBadge(key){
- const id='mineBadge'+key
- if(signs.has(id))return signs.get(id)
- const cv=document.createElement('canvas');cv.width=cv.height=192
+function seal(key,color){
+ const cache='seal'+key+color
+ if(signs.has(cache))return signs.get(cache)
+ const cv=document.createElement('canvas');cv.width=cv.height=256
  const c=cv.getContext('2d')
- c.lineCap=c.lineJoin='round'
- c.beginPath()
- if(key==='switch'){
- c.arc(58,59,32,0,Math.PI*2);c.moveTo(81,82);c.lineTo(159,160)
- c.moveTo(122,123);c.lineTo(144,101);c.moveTo(149,150);c.lineTo(169,130)
- }else if(key==='safe'){
- c.moveTo(38,97);c.lineTo(79,138);c.lineTo(158,53)
+ const metal=c.createLinearGradient(64,12,168,240)
+ metal.addColorStop(0,'#131d27');metal.addColorStop(1,'#34414a')
+ c.beginPath();c.arc(128,128,121,0,Math.PI*2);c.fillStyle=metal;c.fill()
+ c.lineWidth=5;c.strokeStyle=color;c.stroke()
+ c.lineJoin='round';c.lineCap='round';c.lineWidth=14;c.fillStyle=color
+ if(key==='A'||key==='B'){
+ c.font='600 176px Georgia,serif';c.textAlign='center'
+ const m=c.measureText(key)
+ c.fillText(key,128,128+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
  }else{
- for(let k=0;k<8;k++){let a=k*Math.PI/4;c.moveTo(96+43*Math.cos(a),96+43*Math.sin(a));c.lineTo(96+70*Math.cos(a),96+70*Math.sin(a))}
- c.moveTo(139,96);c.arc(96,96,43,0,2*Math.PI)
- c.moveTo(96,89);c.lineTo(96,103)
+ c.beginPath()
+ if(key==='switch'||key==='key1'||key==='key2'){
+ c.translate(128,128);c.rotate(-Math.PI/4)
+ if(key==='key2'){c.moveTo(0,-92);c.lineTo(41,-51);c.lineTo(0,-10);c.lineTo(-41,-51);c.closePath()}
+ else c.arc(0,-51,36,0,Math.PI*2)
+ c.moveTo(0,-13);c.lineTo(0,81);c.lineTo(34,81)
+ c.moveTo(0,47);c.lineTo(24,47)
+ }else if(key.startsWith('lock')){
+ c.moveTo(92,112);c.lineTo(92,88);c.arc(128,88,36,Math.PI,2*Math.PI);c.lineTo(164,112)
+ c.rect(66,112,124,85)
+ if(key==='lock2'){c.moveTo(128,136);c.lineTo(145,154);c.lineTo(128,172);c.lineTo(111,154);c.closePath()}else{c.moveTo(128,147);c.lineTo(128,165)}
+ }else if(key==='mine'){
+ for(let j=0;j<8;j++){const a=j*Math.PI/4;c.moveTo(128+53*Math.cos(a),128+53*Math.sin(a));c.lineTo(128+82*Math.cos(a),128+82*Math.sin(a))}
+ c.moveTo(181,128);c.arc(128,128,53,0,Math.PI*2)
+ c.moveTo(128,107);c.lineTo(128,127);c.moveTo(128,149);c.lineTo(128,150)
+ }else if(key==='safe'){c.moveTo(61,131);c.lineTo(108,175);c.lineTo(197,81)}
+ else if(key==='wave'){for(const y of [106,151]){c.moveTo(49,y);c.bezierCurveTo(102,y-68,154,y+68,207,y)}}
+ else if(key==='crack'){c.moveTo(152,43);c.lineTo(94,132);c.lineTo(159,119);c.lineTo(103,211)}
+ else {c.moveTo(128,41);c.quadraticCurveTo(142,115,207,128);c.quadraticCurveTo(142,141,128,215);c.quadraticCurveTo(114,141,49,128);c.quadraticCurveTo(114,115,128,41)}
+ c.stroke()
  }
- c.strokeStyle='#102239';c.lineWidth=35;c.stroke()
- c.strokeStyle=key==='switch'?'#65e6ff':key==='safe'?'#74ffbc':'#ff7867';c.lineWidth=18;c.stroke()
- const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;signs.set(id,tex);return tex
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;signs.set(cache,tex);return tex
 }
 function specialArt(i){
- let danger=risky(i,path),k=i.kind
+ const danger=risky(i,path),k=i.kind
  const key=k==='mine'&&!danger?'safe':k
- const color=danger?'#ff665c':k==='crack'?'#ffbb63':k==='star'?'#df9bff':k==='switch'?'#61eaff':'#86ffc1'
- if(k==='switch'||k==='mine'){
- i.sign.material.map=mineBadge(key);i.sign.scale.setScalar(k==='switch'?.76:.68)
- i.trim.material.color.set(color);i.top.material.color.lerp(new T.Color(color),.24)
- return
- }
- let id=key+color
- if(!signs.has(id)){
-  let cv=document.createElement('canvas');cv.width=cv.height=22
-  let c=cv.getContext('2d')
-  c.fillStyle='#061725';c.fillRect(2,0,18,22);c.fillRect(0,2,22,18)
-  c.fillStyle=color
-  for(let [x,y,w,h] of [[4,0,14,1],[4,21,14,1],[0,4,1,14],[21,4,1,14]])c.fillRect(x,y,w,h)
-  icons[key].forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')c.fillRect(4+x*2,4+y*2,2,2)}))
-  let tex=new T.CanvasTexture(cv);tex.magFilter=tex.minFilter=T.NearestFilter;tex.colorSpace=T.SRGBColorSpace;signs.set(id,tex)
- }
- i.sign.material.map=signs.get(id);i.sign.scale.setScalar(.51);i.trim.material.color.set(color)
- i.top.material.color.lerp(new T.Color(color),.24)
+ const color=danger?'#ff9383':k==='crack'?'#efc68e':k==='star'?'#d7bdea':k==='switch'?'#85d5f4':'#99debb'
+ i.sign.material.map=seal(key,color);i.sign.scale.setScalar(k==='switch'?.72:.64)
+ i.trim.material.color.set(color);i.top.material.color.lerp(new T.Color(color),.12)
 }
 let collapse=null
 function durability(i){
@@ -1777,7 +1759,7 @@ clearCollapse();clearTimeout(flash.timeout);$("gain").textContent="";redoSteps=[
  mesh(i.links,box,0xfface3,0,0,.346,true).scale.set(.045,.018,.213)
 }
 if(i.relay){
- i.relayBase=mesh(board,borderShape(.403,.033),0x108b86,i.x,.035,i.z,true)
+ i.relayBase=mesh(board,borderShape(.397,.021),0x108b86,i.x,.035,i.z,true)
  i.relayTag=new T.Sprite(new T.SpriteMaterial({map:enamel(i.relay===1?'A':'B'),transparent:true,depthTest:false,depthWrite:false}))
  board.add(i.relayTag);i.relayTag.position.set(i.x,.18,i.z);i.relayTag.scale.setScalar(.54);i.relayTag.renderOrder=12
 }
@@ -1792,23 +1774,9 @@ if(i.rune){
  i.seal=mesh(board,hexGeo,palette.gold,i.x,.015,i.z,true);i.seal.rotation.set(-Math.PI/2,0,Math.PI/4)
  }
  if(i.key||i.gate){
- let id=i.key||i.gate,hue=id===1?palette.aqua:palette.lilac
- i.token=new T.Group();board.add(i.token);i.token.position.set(i.x,.25,i.z)
- if(i.key){
- let loop=mesh(i.token,id===1?ring:diamondGeo,hue,0,.119,0,true)
- loop.scale.set(.5,.5,2.4)
- mesh(i.token,shank,hue,0,-.115,0,true).scale.set(.68,1,.68)
- for(let y of [-.225,-.141])mesh(i.token,box,hue,.057,y,0,true).scale.set(.11,.044,.045)
- i.token.rotation.order='YXZ';i.token.rotation.set(-.56,.785,-.67)
- glow(i.token,hue,.63).material.opacity=.32
- }else{
- i.token.rotation.order='YXZ';i.token.rotation.set(-.31,.785,0)
- mesh(i.token,lockArc,hue,0,.089,0,true)
- for(let k of [-1,1])mesh(i.token,shank,hue,k*.117,.068,0,true).scale.set(.7,.23,.7)
- mesh(i.token,column,hue,0,-.073,0,true).scale.set(.408,.258,.141)
- let stamp=mesh(i.token,id===1?ball:facet,0x172236,0,-.067,.075,true)
- stamp.scale.setScalar(id===1?.047:.322)
- }
+ const id=i.key||i.gate
+ i.token=new T.Sprite(new T.SpriteMaterial({map:seal((i.key?'key':'lock')+id,id===1?'#98e2ce':'#d4c3ed'),transparent:true,depthWrite:false,depthTest:false}))
+ board.add(i.token);i.token.position.set(i.x,.13,i.z);i.token.scale.setScalar(.66);i.token.renderOrder=10
 }
 if(i.arrow){
  let d=i.arrow
@@ -1946,9 +1914,9 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  i.active=path.includes(i);if(i.relayTag){
  i.relayTag.visible=!i.active
  i.relayFocus=i.relay===2&&(path.at(-1)?.relay===1||path.at(-2)?.relay===1)
- i.relayBase.visible=!i.active
- i.relayBase.material.color.setHex(i.relay===1?0x159e88:i.relayFocus?0xb699ff:0x746497)
- i.relayTag.material.opacity=i.relay===2&&!i.relayFocus?.77:1
+ i.relayBase.visible=!i.active&&i.relayFocus
+ i.relayBase.material.color.setHex(i.relay===1?0x159e88:i.relayFocus?0xc2b5db:0x746497)
+ i.relayTag.material.opacity=i.relay===2&&!i.relayFocus?.89:1
  }if(i.secret)i.secret.visible=!i.active
  if(i.trap){
  i.closed=!i.active&&blocked(i,path)
@@ -2625,11 +2593,11 @@ function dressBoard(i){
  i.top.geometry=i.capOutline.geometry=decks[k]
  i.capOutline.scale.set(1.019,1.14,1.019)
  i.line.geometry=pathMarks[k]
- i.inlay.visible=!!i.kind||i===end||!!i.token||!!i.spin
+ i.inlay.visible=i===end||!!i.spin
  i.etching.visible=false
  if(k===5){
  i.top.material.color.multiplyScalar(.91)
- i.inlay.visible=true
+ i.inlay.visible=!i.token&&!i.kind&&!i.relay
  }
 }
 function livingBoard(i,t,age){
