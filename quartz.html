@@ -1123,14 +1123,14 @@ let supportY=0
 function floatTiles(t,p){
  for(let i of cells){
  if(i.dock)continue
- if(i.label||i.digit||i.relayTag||i.heat||i.frost){
+ if(i.label||i.digit||i.heat||i.frost){
  const badge=i.label||i.digit||i.relayTag||i.sign
  badge.scale.setScalar(Math.min(.85,Math.max(.61,26*(C.top-C.bottom)/innerHeight)))
  }
  if(i.relayTag&&i.relayTag.visible){
  const pulse=i.relayFocus&&!calm.matches?.5+.5*Math.sin(5*t):0
- i.relayTag.position.y=.105+.018*pulse
- i.relayTag.scale.multiplyScalar(.99+.025*pulse)
+ i.relayTag.position.y=.042+.004*pulse
+ i.relayTag.scale.setScalar(.96+.035*pulse)
  }
  let age=t-i.landed
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
@@ -1162,7 +1162,7 @@ function floatTiles(t,p){
  if(i.line&&route.includes(i)&&!training){i.line.material.color.setHex(0xffdb91);i.line.material.opacity=.94}
  if(i.secret&&!i.active){i.secret.rotation.y=t*1.6;i.secret.position.y=.19+.04*Math.sin(2*t)}
  if(i.spin)i.spin.rotation.y=(i.exit?-1:1)*t*.38
- if(i.key)i.token.position.y=.13
+ 
  if(i.raft)for(let [k,d] of i.trail.entries())d.material.opacity=.26+.6*Math.pow(.5+.5*Math.cos(t*2.7-k*.78),3)
  }
  let a=flight,floor=afloat(p).lift
@@ -1362,10 +1362,12 @@ function riskSetup(free,reset){
 
 }
 function unsafe(i,p){return risky(i,p)}
+function groundMark(map=null){
+ return new T.Mesh(enamelPlane,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))
+}
 function riskArt(i){
  if(!i.kind&&!i.heat&&!i.frost)return
- let mat=new T.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false})
- i.sign=new T.Sprite(mat);board.add(i.sign);i.sign.scale.setScalar(i.heat||i.frost?.63:.48);i.sign.position.set(i.x,i.kind?.13:.18,i.z);i.sign.renderOrder=10
+ i.sign=i.kind?groundMark():new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false}));board.add(i.sign);i.sign.scale.setScalar(i.heat||i.frost?.63:.48);i.sign.position.set(i.x,i.kind?.045:.18,i.z);i.sign.renderOrder=10
 }
 const signs=new Map()
 function riskUpdate(i){
@@ -1423,17 +1425,23 @@ function seal(key,color){
  if(signs.has(cache))return signs.get(cache)
  const cv=document.createElement('canvas');cv.width=cv.height=256
  const c=cv.getContext('2d')
- const metal=c.createLinearGradient(64,12,168,240)
- metal.addColorStop(0,'#131d27');metal.addColorStop(1,'#34414a')
- c.beginPath();c.arc(128,128,121,0,Math.PI*2);c.fillStyle=metal;c.fill()
- c.lineWidth=5;c.strokeStyle=color;c.stroke()
- c.lineJoin='round';c.lineCap='round';c.lineWidth=14;c.fillStyle=color
- if(key==='A'||key==='B'){
- c.font='600 176px Georgia,serif';c.textAlign='center'
- const m=c.measureText(key)
- c.fillText(key,128,128+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
- }else{
+ const wash=c.createLinearGradient(24,5,205,252)
+ wash.addColorStop(0,'#fffdf4');wash.addColorStop(.68,color);wash.addColorStop(1,color+'99')
+ c.beginPath();if(c.roundRect)c.roundRect(11,11,234,234,46);else c.rect(16,16,224,224);c.fillStyle=wash;c.fill()
+ c.lineWidth=3;c.strokeStyle='#ffffffaa';c.stroke()
+ c.translate(128,128);c.rotate(-Math.PI/4);c.scale(1,1.26);c.translate(-128,-128)
+ c.lineJoin='round';c.lineCap='round';c.lineWidth=17
+ c.strokeStyle=key==='mine'?'#611f27':key==='switch'?'#123e61':'#203442'
+ c.shadowColor='#ffffffac';c.shadowOffsetY=3
  c.beginPath()
+ if(key==='A'){
+ c.moveTo(64,193);c.lineTo(120,67);c.quadraticCurveTo(128,50,136,67);c.lineTo(192,193)
+ c.moveTo(86,149);c.lineTo(170,149)
+ }else if(key==='B'){
+ c.moveTo(78,61);c.lineTo(78,195);c.lineTo(139,195)
+ c.bezierCurveTo(211,195,209,125,140,125);c.lineTo(78,125)
+ c.moveTo(78,61);c.lineTo(135,61);c.bezierCurveTo(197,61,198,125,135,125)
+ }else{
  if(key==='switch'||key==='key1'||key==='key2'){
  c.translate(128,128);c.rotate(-Math.PI/4)
  if(key==='key2'){c.moveTo(0,-92);c.lineTo(41,-51);c.lineTo(0,-10);c.lineTo(-41,-51);c.closePath()}
@@ -1452,15 +1460,15 @@ function seal(key,color){
  else if(key==='wave'){for(const y of [106,151]){c.moveTo(49,y);c.bezierCurveTo(102,y-68,154,y+68,207,y)}}
  else if(key==='crack'){c.moveTo(152,43);c.lineTo(94,132);c.lineTo(159,119);c.lineTo(103,211)}
  else {c.moveTo(128,41);c.quadraticCurveTo(142,115,207,128);c.quadraticCurveTo(142,141,128,215);c.quadraticCurveTo(114,141,49,128);c.quadraticCurveTo(114,115,128,41)}
- c.stroke()
  }
+ c.stroke()
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;signs.set(cache,tex);return tex
 }
 function specialArt(i){
  const danger=risky(i,path),k=i.kind
  const key=k==='mine'&&!danger?'safe':k
- const color=danger?'#ff9383':k==='crack'?'#efc68e':k==='star'?'#d7bdea':k==='switch'?'#85d5f4':'#99debb'
- i.sign.material.map=seal(key,color);i.sign.scale.setScalar(k==='switch'?.72:.64)
+ const color=danger?'#ff9b88':k==='crack'?'#efc68e':k==='star'?'#d7bdea':k==='switch'?'#85d5f4':'#99debb'
+ i.sign.material.map=seal(key,color);i.sign.scale.setScalar(.96)
  i.trim.material.color.set(color);i.top.material.color.lerp(new T.Color(color),.12)
 }
 let collapse=null
@@ -1760,8 +1768,8 @@ clearCollapse();clearTimeout(flash.timeout);$("gain").textContent="";redoSteps=[
 }
 if(i.relay){
  i.relayBase=mesh(board,borderShape(.397,.021),0x108b86,i.x,.035,i.z,true)
- i.relayTag=new T.Sprite(new T.SpriteMaterial({map:enamel(i.relay===1?'A':'B'),transparent:true,depthTest:false,depthWrite:false}))
- board.add(i.relayTag);i.relayTag.position.set(i.x,.18,i.z);i.relayTag.scale.setScalar(.54);i.relayTag.renderOrder=12
+ i.relayTag=groundMark(enamel(i.relay===1?'A':'B'))
+ board.add(i.relayTag);i.relayTag.position.set(i.x,.042,i.z);i.relayTag.renderOrder=12
 }
 if(i.beat){
  i.timer=mesh(board,ring,0xffbb75,i.x,.02,i.z,true);i.timer.rotation.x=-Math.PI/2;i.timer.scale.set(1.35,1.35,2)
@@ -1775,8 +1783,8 @@ if(i.rune){
  }
  if(i.key||i.gate){
  const id=i.key||i.gate
- i.token=new T.Sprite(new T.SpriteMaterial({map:seal((i.key?'key':'lock')+id,id===1?'#98e2ce':'#d4c3ed'),transparent:true,depthWrite:false,depthTest:false}))
- board.add(i.token);i.token.position.set(i.x,.13,i.z);i.token.scale.setScalar(.66);i.token.renderOrder=10
+ i.token=groundMark(seal((i.key?'key':'lock')+id,id===1?'#98e2ce':'#d4c3ed'))
+ board.add(i.token);i.token.position.set(i.x,.045,i.z);i.token.renderOrder=10
 }
 if(i.arrow){
  let d=i.arrow
@@ -1916,7 +1924,7 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  i.relayFocus=i.relay===2&&(path.at(-1)?.relay===1||path.at(-2)?.relay===1)
  i.relayBase.visible=!i.active&&i.relayFocus
  i.relayBase.material.color.setHex(i.relay===1?0x159e88:i.relayFocus?0xc2b5db:0x746497)
- i.relayTag.material.opacity=i.relay===2&&!i.relayFocus?.89:1
+ i.relayTag.material.opacity=i.relay===2&&!i.relayFocus?.91:1
  }if(i.secret)i.secret.visible=!i.active
  if(i.trap){
  i.closed=!i.active&&blocked(i,path)
