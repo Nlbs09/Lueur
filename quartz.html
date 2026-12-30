@@ -1064,38 +1064,25 @@ function enamel(key){
  if(glyphs.has(id))return glyphs.get(id)
  const cv=document.createElement('canvas');cv.width=cv.height=256
  const c=cv.getContext('2d')
- function tile(inset,r,fill){
- const x=inset,y=inset,a=256-inset
- c.beginPath();c.moveTo(x+r,y);c.arcTo(a,y,a,a,r);c.arcTo(a,a,x,a,r);c.arcTo(x,a,x,y,r);c.arcTo(x,y,a,y,r);c.closePath()
- c.fillStyle=fill;c.fill()
- }
- function fade(top,bottom){const g=c.createLinearGradient(64,0,180,256);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
  c.lineCap=c.lineJoin='round'
- if(key==='rose'){
- tile(7,70,'#141931');tile(13,64,fade('#fff4d1','#bf633c'));tile(20,57,fade('#723645','#25192f'))
- c.strokeStyle='#ffae73';c.lineWidth=7
- for(const x of [38,218]){c.beginPath();c.moveTo(x,93);c.lineTo(x,135);c.stroke()}
- }else if(key==='direction'){
- c.shadowColor='#ff8844';c.shadowBlur=10;c.strokeStyle=fade('#fff9dc','#ffc18c')
- c.lineWidth=25;c.beginPath();c.moveTo(128,55);c.lineTo(128,137);c.moveTo(76,99);c.lineTo(128,151);c.lineTo(180,99);c.stroke()
- c.lineWidth=15;c.beginPath();c.moveTo(83,158);c.lineTo(128,198);c.lineTo(173,158);c.stroke()
+ if(key==='direction'){
+  c.beginPath();c.moveTo(128,49);c.lineTo(128,204)
+  c.moveTo(58,134);c.lineTo(128,204);c.lineTo(198,134)
+  c.lineWidth=44;c.strokeStyle='#182331';c.stroke()
+  c.lineWidth=26;c.strokeStyle='#ffda98';c.stroke()
  }else{
- const first=key==='A',ink=first?'#78ffe1':'#c6b4ff'
- function disc(r,color){c.beginPath();c.arc(128,128,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
- disc(125,'#101d34');disc(117,fade('#fffef3',ink));disc(108,first?fade('#19555d','#071e32'):fade('#443a75','#141b36'))
- c.lineWidth=5;c.strokeStyle=ink
- for(const angle of [0,Math.PI]){c.beginPath();c.arc(128,128,95,angle-.43,angle+.43);c.stroke()}
- c.font='900 148px system-ui,sans-serif';c.fillStyle='#fffcf3';c.textAlign='center'
- c.fillText(key,128,119+c.measureText(key).actualBoundingBoxAscent/2)
- c.fillStyle=ink
- for(const x of first?[128]:[114,142]){c.beginPath();c.arc(x,199,8,0,Math.PI*2);c.fill()}
+  c.beginPath();c.arc(128,128,119,0,Math.PI*2)
+  c.fillStyle='#182331';c.fill()
+  c.font='700 158px system-ui,sans-serif';c.textAlign='center'
+  c.fillStyle=key==='A'?'#95efdd':'#d5c6ff'
+  c.fillText(key,128,128+c.measureText(key).actualBoundingBoxAscent/2)
  }
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;glyphs.set(id,tex);return tex
 }
 const enamelPlane=new T.PlaneGeometry(.89,.89);enamelPlane.rotateX(-Math.PI/2)
 function inlaid(parent,key,y){
  const item=mesh(parent,enamelPlane,0xffffff,0,y,0,true)
- item.material.map=enamel(key);item.material.transparent=true;item.material.depthWrite=false;item.renderOrder=key==='rose'?3:4
+ item.material.map=enamel(key);item.material.transparent=true;item.material.depthWrite=false;item.renderOrder=4
  return item
 }
 function glyph(v,tone='gold'){
@@ -1143,7 +1130,7 @@ function floatTiles(t,p){
  if(i.relayTag&&i.relayTag.visible){
  const pulse=i.relayFocus&&!calm.matches?.5+.5*Math.sin(5*t):0
  i.relayTag.position.y=.2+.045*pulse
- i.relayTag.scale.multiplyScalar(1+.085*pulse)
+ i.relayTag.scale.multiplyScalar(1+.035*pulse)
  }
  let age=t-i.landed
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
@@ -1160,7 +1147,7 @@ function floatTiles(t,p){
  const here=i===p
  i.chev.visible=!i.active||here
  i.chev.scale.setScalar(here?.7:1)
- i.pointer.position.z=calm.matches?0:.022*Math.sin(3*t)
+ i.pointer.position.z=here&&!calm.matches?.015*Math.sin(3*t):0
  i.chev.position.x=i.x+(here?.46:0)*Math.sin(i.chev.rotation.y)
  i.chev.position.z=i.z+(here?.46:0)*Math.cos(i.chev.rotation.y)
  i.chev.position.y=here?.095:.044
@@ -1678,7 +1665,7 @@ if(i.arrow){
  let d=i.arrow
  i.chev=new T.Group();board.add(i.chev);i.chev.position.set(i.x,.044,i.z)
 
- inlaid(i.chev,'rose',0)
+
  i.pointer=inlaid(i.chev,'direction',.012)
  i.chev.rotation.y=Math.atan2(d.x-i.x,d.z-i.z)
 }
@@ -1756,7 +1743,7 @@ const lessonsUI=[
  ['raft','Plaque mobile','Éclaire toute ton île, puis touche le losange turquoise. La plaque te transporte automatiquement.','#80e0d4','M12 4L20 12 12 20 4 12ZM2 2h20v20H2Z'],
  ['rune','Chiffres dorés','Visite les hexagones dans l’ordre 1, 2, 3… Tu peux passer sur des dalles ordinaires entre deux chiffres.','#ffda99','M7 3h10l5 9-5 9H7l-5-9ZM10 10l3-2v8'],
  ['portal','Portail bleu','Entre sur le grand anneau. Tu ressors sur le petit. Les deux dalles sont alors éclairées.','#9ae3ff','M5 6a9 9 0 0 1 15 2M19 18a9 9 0 0 1-15-2M12 8a4 4 0 1 0 .01 0'],
- ['arrow','Flèche ambrée','Tu peux arriver de plusieurs côtés. Pour repartir, suis la flèche.','#ffbd84','M12 20V9M5 16l7-7 7 7M6 9l6-6 6 6'],
+ ['arrow','Flèche ambrée','Tu peux arriver de plusieurs côtés. Pour repartir, suis la flèche.','#ffbd84','M12 20V4M5 11l7-7 7 7'],
  ['key','Clés et verrous','Ramasse la clé avant de passer sur le cadenas de même couleur et de même forme.','#80e0d4','M12 3a4 4 0 1 0 .01 0M12 11v10M12 16h4M12 20h4']
 ]
 function chapterNo(i){return String(1+Math.floor(sequence.indexOf(i)/6)).padStart(2,'0')}
@@ -1807,9 +1794,9 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  let opts=choices(path)
  for(let i of cells){
  i.active=path.includes(i);if(i.relayTag){
- i.relayBase.visible=i.relayTag.visible=!i.active
+ i.relayTag.visible=!i.active
  i.relayFocus=i.relay===2&&(path.at(-1)?.relay===1||path.at(-2)?.relay===1)
- i.relayBase.material.color.setHex(i.relayFocus?0xb699ff:i.relay===1?0x14847e:0x67529e)
+ i.relayBase.visible=i.relayFocus&&!i.active;i.relayBase.material.color.setHex(0xb699ff)
  }if(i.secret)i.secret.visible=!i.active
  if(i.trap){
  i.closed=!i.active&&blocked(i,path)
