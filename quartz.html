@@ -3592,6 +3592,11 @@ const hairNames=['Aucun','Mèche','Carré','Boucles','Longs','Chignon','Raie','T
 const dyeNames=['Ébène','Châtain','Cuivre','Miel','Argent','Prune','Encre','Sauge','Sable','Auburn','Lavande','Rouge','Jaune','Bleu']
 const dyes=['#24252d','#634439','#be653c','#d6a652','#cad3da','#613651','#2d4268','#688175','#edd19c','#833936','#9c93c2','#bf3546','#eab72b','#365dd4']
 tones.push('#223042','#a04f49','#809981','#bd9161','#884f81','#467c87','#d8b5a0','#4b4c54')
+const extraTints=['Jade','Pétrole','Grenat','Safran','Glacier','Orchidée','Opale','Minuit','Papaye','Céladon','Framboise','Porcelaine']
+const extraHex=['#048675','#14536a','#87213c','#ea942b','#93e9ff','#a63ecb','#c4f7ed','#191943','#ff8a61','#aacc9d','#df256b','#faf6ef']
+tones.push(...extraHex);dyes.push(...extraHex);dyeNames.push(...extraTints)
+const paperNames=['Blanc','Pêche','Brume','Lilas','Gris','Vanille','Perle','Pistache','Abricot','Poudre','Sable','Rouge','Jaune','Bleu',...extraTints]
+skins.push('#e4ede8','#d4e8ba','#ffbc95','#ecc5de','#ddc398',...tones.slice(11,14),...extraHex)
 const get=i=>{
  const values=[...(acc.mods[i]||defaults(i))]
  if(values.length===7)values.push(i===0||acc.mods[i]?0:1+(i*3+Math.floor(i/15))%8,(i*7+Math.floor(i/15))%11)
@@ -3668,7 +3673,7 @@ function crownForm(kind,hair,low){
 }
 function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const root=new T.Group(),body=new T.Group(),head=new T.Group(),arms=[],legs=[],eyes=[]
- root.add(body);body.add(head);head.position.y=.798;head.scale.set(.942,.942,.955);let scarf=null
+ root.add(body);body.add(head);head.position.y=.798;head.scale.set(.942,.942,.955);let scarf=null,crest=null
  const blend=(v,k)=>'#'+new T.Color(v).lerp(new T.Color(white),k).getHexString()
  const b=blend(tones[suit],suit===10?.035:.32),h=blend(tones[hue],.38),a=blend(tones[trim],.25),f=skins[face]
  let parent=body
@@ -3848,17 +3853,47 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const tier=rank(id),gold=tier===3?'#ffc367':'#beb1f2',gems=['#76ede4','#ff8297','#8da2ff','#ffbf6b'],jewel=gems[Math.floor(id/15)%4]
  if(tier){
  parent=body
+ const family=Math.floor(id/15)
+ const metal=tier===1?blend(a,.32):tier===2?'#cddff4':'#ffce78'
+ // Tailoring follows the arm joints.
+ both(u=>{
+ parent=arms[u===1?1:0]
+ piece('puff',metal,0,-.168,.004,.069,.009,.092,0,.002)
+ if(tier>=2){
+ piece('gem',metal,u*.044,-.102,.083,.045,.066,.023,-u*.21,.003)
+ piece('gem',jewel,u*.044,-.102,.106,.023,.039,.011,-u*.21,0)
+ }
+ })
+ parent=body
+ both(u=>piece('square',metal,u*.082,.383,.18,.077,.009,.005,u*.42,.002))
+ if(tier===1){
+ piece('square',h,0,.23,-.183,.156,.121,.023,0,.004)
+ piece('square',metal,0,.134,-.206,.148,.009,.006,0,0)
+ }
  piece('gem',tier===1?a:gold,0,.341,.174,.046,.057,.024,0,.004)
  if(tier>=2){
  both(u=>{
  piece('square',ink,u*.109,.247,-.155,.112,.216,.041,u*.12,.005)
  piece('square',gold,u*.129,.098,-.2,.104,.016,.009,u*.12,0)
  piece('gem',jewel,u*.207,.39,.066,.081,.065,.09,u*.28,.006)
+ piece('square',metal,u*.221,.255,-.188,.009,.184,.012,u*.12,0)
+ if(tier===2){
+ const sweep=family%3
+ piece('gem',metal,u*.284,.35,-.145,.071,.149+sweep*.022,.043,-u*(.54+sweep*.23),.004)
+ piece('gem',jewel,u*.284,.35,-.101,.039,.102+sweep*.02,.018,-u*(.54+sweep*.23),0)
+ }
  })
  piece('gem',jewel,0,.344,.2,.025,.034,.013,0,0)
  }
  if(tier===3){
- const variant=Math.floor(id/15)%4
+ const variant=family%4
+ crest=new T.Group();body.add(crest);crest.position.set(0,.68,-.325);parent=crest
+ const radius=.441+.018*Math.floor(family/4)
+ piece('ring',gold,0,0,0,radius,radius,.14,0,0)
+ for(let j=-2;j<=2;j++){
+ const theta=j*(.48+variant*.065)
+ piece('gem',j%2?gold:jewel,Math.sin(theta)*radius,Math.cos(theta)*radius,.026,.034,j===0?.092:.056,.02,-theta,.003)
+ }
  parent=body
  both(u=>{for(let j=0;j<3;j++){
  const x=.243+j*.061,y=.27+j*.105
@@ -3873,7 +3908,7 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  parent=head
  }
  if(id>=165){parent=body;piece('gem',a,-.101,.3,.173,.032,.048,.022,0,.005)}
- return {root,body,head,arms,legs,eyes,scarf}
+ return {root,body,head,arms,legs,eyes,scarf,crest}
 }
 const studio=new T.Scene(),lens=new T.OrthographicCamera(-.56,.56,.672,-.672,.01,8)
 lens.position.set(0,.82,3);lens.lookAt(0,.616,0)
@@ -3925,7 +3960,8 @@ refresh()
 
 function render(t,air,dress){
  for(const child of hero.children)if(child!==companion)child.visible=false
- const {root,body,head,arms,legs,eyes,scarf}=doll
+ const {root,body,head,arms,legs,eyes,scarf,crest}=doll
+ if(crest&&!calm.matches){crest.rotation.z=.095*Math.sin(t*1.35);crest.position.y=.68+.017*Math.sin(t*2)}
  skyTint.value.set(scene.lit).lerp(bounceHue.set(scene.rock),.30)
  pedestal.visible=dress
  if(dress){
@@ -3983,8 +4019,9 @@ const styleNames=['Original','Veste','Bande','Poche','Foulard','Écharpe','Parka
 const tintNames=['Corail','Or','Lime','Menthe','Azur','Océan','Iris','Rose','Crème','Brun','Nuit','Rouge','Jaune','Bleu']
 labels.push('Coiffure','Couleur des cheveux')
 tintNames.push('Ardoise','Brique','Sauge','Camel','Mûre','Lagune','Argile','Carbone')
+tintNames.push(...extraTints)
 const orderUI=[0,7,8,3,6,2,4,1,5]
-function freeTint(k,v){return k===3||([1,2,5,8].includes(k)&&v>=11&&v<=13)}
+function freeTint(k,v){return ([1,2,3,5,8].includes(k)&&v>=11&&v<=13)}
 function quote(){
  const previous=get(current),changes=draft.filter((v,k)=>v!==previous[k]&&!freeTint(k,v)).length,edited=draft.some((v,k)=>v!==previous[k])
  const unlock=acc.owned.includes(current)?0:priceOf(current)
@@ -3998,7 +4035,7 @@ function show(){
  const worn=acc.id===current&&!edited
  if(worn)$('wear').textContent='Équipé'
  $('wear').disabled=acc.pts<total||worn
- $('cost').textContent=[grades[rank(current)],unlock?unlock+' pts':'',changes?changes+' × 3 pts':mode?'Prix par changement':'',changes?'Total '+total+' pts':''].filter(Boolean).join(' · ')
+ $('cost').textContent=[grades[rank(current)],unlock?unlock+' pts':'',changes?changes+' × 3 pts':mode?'Hors primaires · 3 pts par modification':'',changes?'Total '+total+' pts':''].filter(Boolean).join(' · ')
  $('wear').title='Total : '+total+' points'
  refresh()
 }
@@ -4025,10 +4062,13 @@ function ui(){
  orderUI.forEach((v,j)=>menu.add(new Option(labels[v],j+1,false,j===mode-1)))
  menu.onchange=()=>{mode=+menu.value;ui()};$('tools').append(menu)
  button('tools','›',()=>{mode=mode%9+1;ui()}).ariaLabel='Réglage suivant'
- for(let i=0;i<[15,22,22,6,21,22,11,9,14][k];i++){
+ const count=[15,tones.length,tones.length,skins.length,hats.length,tones.length,styleNames.length,hairNames.length,dyes.length][k]
+ const options=Array.from({length:count},(_,i)=>i)
+ options.sort((a,b)=>Number(freeTint(k,b))-Number(freeTint(k,a)))
+ for(const i of options){
  let opt=[...draft];opt[k]=i
  let b=button('rack','',()=>{draft=opt;ui()})
- let label=k===7?hairNames[i]:k===8?dyeNames[i]:k===4?hats[i]:k===6?styleNames[i]:k===0?'N° '+(i+1):k===3?['Blanc','Pêche','Brume','Lilas','Gris','Vanille'][i]:tintNames[i]
+ let label=k===7?hairNames[i]:k===8?dyeNames[i]:k===4?hats[i]:k===6?styleNames[i]:k===0?'N° '+(i+1):k===3?paperNames[i]:tintNames[i]
  if([1,2,3,5,8].includes(k)){
  let sample=document.createElement('i');sample.style.background=(k===8?dyes:k===3?skins:tones)[i];b.append(sample)
  }else{let img=new Image();img.src=portraitURL(opt);img.alt='';b.append(img)}
