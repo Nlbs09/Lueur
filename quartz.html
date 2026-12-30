@@ -4558,7 +4558,7 @@ html body #home #choicesHome #journeys #peaceMode{background:#d6efebf5!important
 body:has(#menu[open],#chCard[open])>canvas:not(#vista){visibility:hidden}
 @media(max-height:620px){html body #home #choicesHome #journeys button{height:72px!important;gap:2px}}
 </style><style id="ios-finish">
-:root{--frost:blur(26px) saturate(135%);--glass:#191d25bc;--edge:1px solid #ffffff3b;--lift:inset 0 1px 0 #ffffff22,0 10px 32px #07111f25}
+:root{--frost:blur(26px) saturate(135%);--glass:#191d25bc;--edge:0;--lift:0 10px 32px #07111f20}
 html body :is(dialog,header,footer) :is(button,h1,h2,h3,p,strong,small,em,select){font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif!important;-webkit-font-smoothing:antialiased}
 html body #home #opening h1{font-size:clamp(44px,8dvh,72px)!important;letter-spacing:-.065em!important}
 html body #home #opening h1:before{display:none!important}
@@ -4587,4 +4587,11 @@ html body footer #dockBar #help{color:white!important}
 @media(prefers-reduced-transparency:reduce){:root{--glass:#21242b;--frost:none}}
 html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open] :is(#saveWorld,#wear,#resume,#retryTile,#closeBook):enabled{background:#202125!important;color:white!important}
 @media(orientation:landscape) and (max-width:740px){html body #home #choicesHome #journeys{grid-template-columns:1fr}html body #home #choicesHome #journeys button{height:auto!important;min-height:68px}}
+</style><style>
+html body #home #choicesHome #journeys :is(#adventureMode,#peaceMode),
+html body header :is(#num,#points,#rulesBtn,#elevation,#select,#edit,nav button),
+html body dialog#menu#menu :is(#mapHead,#mapFoot,#mapNav) :is(button,select),
+html body dialog#chCard[open],html body #lab,
+html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open] :is(.sheetHead,#turn,#cost,#worldPay,#tabs,#tools,button:not(.active,.selected,[aria-pressed=true],.swatches button,.realm,.land button,#rack button)){
+border:0!important;box-shadow:none!important}
 </style></body></html>
