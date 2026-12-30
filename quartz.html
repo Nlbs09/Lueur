@@ -445,7 +445,7 @@ body #chCard[open]{display:flex!important;position:fixed!important;inset:0!impor
 #chCard #chTip{font:14px/1.45 system-ui;max-width:29ch;margin:5px auto}
 body #chCard #chPlay{background:#17171b!important;color:white!important;border-radius:15px!important;width:100%!important;height:45px!important;min-height:40px}
 @media(prefers-reduced-motion:no-preference){#chCard[open]>*{animation:chapterIn .42s ease-out both}@keyframes chapterIn{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}}
-</style><dialog id="chCard" aria-labelledby="chName"><small id="chBefore"></small><b id="chNo"></b><div id="chapterIsland" aria-hidden="true"></div><strong id="chName"></strong><b id="chTheme"></b><p id="chTip"></p><button id="chPlay"></button></dialog><dialog id="lostTile"><h2 id="lossTitle">Dalle effondrée</h2><p id="lostText"></p><button id="retryTile">Réessayer</button><button id="leaveTile">Menu</button></dialog><style>
+</style><dialog id="chCard" aria-labelledby="chName"><small id="chBefore"></small><b id="chNo"></b><div id="chapterIsland" aria-hidden="true"></div><strong id="chName"></strong><b id="chTheme"></b><p id="chTip"></p><button id="chPlay"></button></dialog><dialog id="lostTile"><h2 id="lossTitle">Dalle effondrée</h2><p id="lostText"></p><button id="retryTile">Réessayer</button><button id="rewardLife" hidden>Voir une pub · +1 ♥</button><button id="lifeMap" hidden>Chapitres</button><button id="leaveTile">Menu</button></dialog><style>
 body dialog#menu[open]{position:fixed!important;inset:0!important;transform:none!important;display:grid!important;grid-template-rows:auto auto 1fr auto!important;place-items:center!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;padding:max(15px,env(safe-area-inset-top)) 15px max(16px,env(safe-area-inset-bottom))!important;background:radial-gradient(ellipse at 75% 15%,#fce5b569,transparent 51%),linear-gradient(155deg,#d9e7e2,#9cbac1 54%,#527080)!important;color:#18323c!important;overflow:auto!important}
 #mapHead,#mapFoot,#mapNav{display:flex;align-items:center;justify-content:space-between;width:min(94vw,610px);gap:10px}
 #mapHead strong{font:800 21px system-ui;letter-spacing:-.8px}
@@ -466,7 +466,7 @@ body #menu #mapLand button[aria-pressed=true]{background:#183743!important;color
 #travelerPin{position:absolute;pointer-events:none;transform:translate(-50%,-128%);width:clamp(42px,8.5vh,68px);z-index:4;filter:drop-shadow(0 5px 3px #12283b42)}
 #travelerPin img{width:100%;display:block}
 #mapFoot{justify-content:center;flex-wrap:wrap}
-#lifeRow{display:inline-flex;gap:1px;margin-right:6px;vertical-align:middle;align-items:center}
+#lostTile button[hidden]{display:none!important}#lostTile button:disabled{opacity:.48}#lifeTimer{font:600 11px system-ui;font-variant-numeric:tabular-nums;margin-left:4px}#lifeTimer:empty{display:none}#lifeRow{display:inline-flex;gap:1px;margin-right:6px;vertical-align:middle;align-items:center}
 #lifeRow svg{width:13px!important;height:13px!important;fill:#ff998b!important;stroke:#342436!important;stroke-width:1.3!important}
 #lifeRow svg.empty{fill:#252b3b!important;stroke:#d2cbd4!important}
 @media(prefers-reduced-motion:no-preference){#lifeRow .hit{animation:lifeHit .42s ease-out}@keyframes lifeHit{40%{transform:scale(1.38);opacity:.45}}}
@@ -1486,37 +1486,93 @@ function durability(i){
  return n<12?3:[3,3.5,4,2.5][(n+cells.indexOf(i))%4]
 }
 function remaining(i){return Math.max(0,durability(i)-(i.spent||0))}
-const MAX_LIFE=5,lifeCache=new Map()
-function chapterLife(k=n){
+const MAX_LIFE=3,HEART_MS=3600000,lifeCache=new Map()
+function savePool(id,pool){
+ lifeCache.set(id,pool)
+ try{localStorage.setItem('lueur_clock_'+id,JSON.stringify(pool))}catch{}
+}
+function poolFor(k=n,now=Date.now()){
  const id=Math.floor(k/6)
- if(!lifeCache.has(id)){
- let count
- try{count=Number(localStorage.getItem('lueur_hearts_'+id))}catch{}
- lifeCache.set(id,Number.isInteger(count)&&count>0&&count<=MAX_LIFE?count:MAX_LIFE)
+ let pool=lifeCache.get(id)
+ if(!pool){
+  try{pool=JSON.parse(localStorage.getItem('lueur_clock_'+id))}catch{}
+  if(!pool||!Number.isInteger(pool.count)||pool.count<0||pool.count>3||!Number.isFinite(pool.next)||pool.count<3&&pool.next<=0)pool={count:MAX_LIFE,next:0}
+  lifeCache.set(id,pool)
  }
- return lifeCache.get(id)
+ if(pool.count<MAX_LIFE&&now>=pool.next){
+  const gained=1+Math.floor((now-pool.next)/HEART_MS)
+  pool.count=Math.min(MAX_LIFE,pool.count+gained)
+  pool.next=pool.count===MAX_LIFE?0:pool.next+gained*HEART_MS
+  savePool(id,pool)
+ }
+ return pool
 }
-function setLife(count){
- const id=Math.floor(n/6)
- riskState.lives=count;lifeCache.set(id,count)
- try{
- localStorage.setItem('lueur_hearts_'+id,count)
- if(!count)localStorage.setItem('lueur_retry_'+id,checkpoint())
- else localStorage.removeItem('lueur_retry_'+id)
- }catch{}
+function chapterLife(k=n){return poolFor(k).count}
+function adjustLife(k,amount){
+ const pool=poolFor(k)
+ pool.count=Math.max(0,Math.min(MAX_LIFE,pool.count+amount))
+ pool.next=pool.count===MAX_LIFE?0:pool.next||Date.now()+HEART_MS
+ savePool(Math.floor(k/6),pool)
+ return pool.count
 }
-function checkpoint(){return n-n%6+(n%6>=3?3:0)}
+function countdown(pool){
+ const seconds=Math.max(0,Math.ceil((pool.next-Date.now())/1000))
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+}
+function exhausted(){return livesEnabled()&&!riskState.lives}
 function retryChapter(menu){
  $('lostTile').close()
- if(!riskState.lives){n=checkpoint();setLife(MAX_LIFE)}
- start(true);if(menu)showMenu()
+ start(true)
+ if(menu)showMenu()
 }
+function lifeClock(){
+ if(!livesEnabled()||!riskState)return
+ const pool=poolFor()
+ if(riskState.lives!==pool.count){
+  riskState.lives=pool.count
+  $('lifeRow')?.remove();drawLives()
+ }
+ const timer=$('lifeTimer')
+ if(timer)timer.textContent=pool.next?countdown(pool):''
+ if($('lostTile').open&&$('lostTile').dataset.empty==='yes'){
+  $('lostText').textContent=pool.count?'Un cœur est disponible. Reprends ce niveau.':'Prochain cœur dans '+countdown(pool)+' · 1 cœur par heure.'
+  $('retryTile').disabled=!pool.count
+  $('retryTile').textContent=pool.count?'Reprendre':'En attente'
+  $('lossTitle').textContent=pool.count?'De retour !':'Plus de vies'
+  if(pool.count)$('rewardLife').hidden=true
+ }
+}
+function offerLife(){
+ const btn=$('rewardLife'),k=n
+ btn.hidden=true
+ if(sequence.indexOf(k)<12||typeof window.adBreak!=='function')return
+ let granted=false,started=false
+ try{window.adBreak({type:'reward',name:'chapter-life',
+ beforeReward:show=>{
+  if(k!==n||!exhausted()||!$('lostTile').open)return
+  btn.hidden=false;btn.onclick=()=>{if(started||n!==k||!exhausted())return;started=true;btn.hidden=true;show()}
+ },
+ adViewed:()=>{if(granted||!started)return;granted=true;adjustLife(k,1);lifeClock()},
+ adBreakDone:()=>{btn.hidden=true}
+ })}catch{btn.hidden=true}
+}
+function waitForLife(){
+ if($('lostTile').open)return
+ route=[];touch=null
+ $('lostTile').dataset.empty='yes'
+ $('lifeMap').hidden=false
+ $('lostTile').showModal();lifeClock();offerLife()
+}
+$('lifeMap').onclick=()=>{$('lostTile').close();start(true);$('select').click()}
+setInterval(lifeClock,1000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lifeClock()})
+window.addEventListener('storage',e=>{if(e.key?.startsWith('lueur_clock_')){lifeCache.clear();lifeClock()}})
 function livesEnabled(){return !training&&!review(n)&&n>=3}
 function drawLives(){
  if(!livesEnabled())return
  const row=document.createElement('span')
  row.id='lifeRow';row.setAttribute('role','img')
- row.setAttribute('aria-label',riskState.lives+' sur 5 vies du chapitre')
+ row.setAttribute('aria-label',riskState.lives+' sur 3 vies du chapitre')
  for(let j=0;j<MAX_LIFE;j++){
  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg')
  icon.setAttribute('viewBox','0 0 24 24')
@@ -1525,20 +1581,20 @@ function drawLives(){
  if(j===riskState.lives&&riskState.hurt)icon.classList.add('hit')
  row.append(icon)
  }
- $('rulesBtn').prepend(row)
+ const timer=document.createElement('small');timer.id='lifeTimer'
+ if(poolFor().next)timer.textContent=countdown(poolFor())
+ row.append(timer);$('rulesBtn').prepend(row)
  if(!riskState.hurt)return
  const reason=riskState.hurt;riskState.hurt=null
  if(!riskState.lives){
- route=[];touch=null
- $('lossTitle').textContent='Plus de vies'
- $('lostText').textContent=reason+' · Reprise au niveau '+(checkpoint()%6+1)+' du chapitre avec 5 cœurs. Les niveaux débloqués restent accessibles.'
- $('retryTile').textContent='Reprendre · 5 cœurs'
- $('lostTile').showModal()
+ waitForLife()
  }else $('msg').textContent=reason+' · −1 cœur · '+riskState.lives+(riskState.lives===1?' vie restante':' vies restantes')
 }
 function collapseSummary(){
  const broken=cells.find(i=>i.broken)
  if(!broken||$('lostTile').open)return
+ $('lostTile').dataset.empty='no';$('lifeMap').hidden=$('rewardLife').hidden=true
+ $('retryTile').disabled=false
  $('lossTitle').textContent='Dalle effondrée'
  $('retryTile').textContent='Réessayer'
  $('lostText').textContent=(livesEnabled()?'−1 cœur · '+riskState.lives+(riskState.lives===1?' vie restante. ':' vies restantes. '):'')+'La dalle reviendra au prochain essai.'+(broken.loss?'  −'+broken.loss+' pts.':'')
@@ -1618,8 +1674,8 @@ function limit(){return Math.max(0,21-riskState.paid)}
 function backFee(){return 0}
 function payLoss(cost,why){
  if(training||review(n)||n<3)return
- if(!riskState.lives)return
- riskState.wounds++;setLife(riskState.lives-1)
+ if(!chapterLife())return
+ riskState.wounds++;riskState.lives=adjustLife(n,-1)
  riskState.hurt=why
  let amount=Math.min(cost,limit(),pr.balance())
  if(amount<=0)return
@@ -1670,11 +1726,8 @@ function updateScore(){
 }
 function scoreWin(){
  const base=completed.includes(order[n])?0:7,bonus=pairEarned(path)?2:0
- if(base&&livesEnabled()&&!riskState.wounds&&riskState.lives<MAX_LIFE){
- setLife(riskState.lives+1);riskState.healed=true
- }
  const net=base+bonus-riskState.paid+(riskState.secret||0)
- riskState.result=(net>0?'+':'')+net+' pts'+(riskState.healed?' · +1 ♥':'')
+ riskState.result=(net>0?'+':'')+net+' pts'
  if(base+bonus)pr.change(base+bonus,bonus?(base?'Victoire + duo':'Duo violet'):'Première victoire')
 }
 
@@ -1685,16 +1738,6 @@ function frontier(){
 function unlocked(k){const idx=sequence.indexOf(k);return idx>=0&&idx<=frontier()}
 function start(reset=false){
  if(!training&&!unlocked(n))n=sequence[frontier()]
-if(!training){
- const id=Math.floor(n/6)
- try{
- const pending=localStorage.getItem('lueur_retry_'+id)
- if(pending!==null&&Math.floor(Number(pending)/6)===id&&unlocked(Number(pending))){
- n=Number(pending);reset=true;lifeCache.set(id,MAX_LIFE)
- localStorage.setItem('lueur_hearts_'+id,MAX_LIFE);localStorage.removeItem('lueur_retry_'+id)
- }
- }catch{}
- }
 clearCollapse();clearTimeout(flash.timeout);$("gain").textContent="";redoSteps=[];route=[];mistakes=0;hints=0;
  touch=null;
  board.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
@@ -1865,7 +1908,7 @@ let lastCard=-1;function chapterCard(prev){
  const focus=['','key','arrow','key','portal','rune','raft','raft','raft','rune','straight','corner','flip','flip','across','across','across','twin','beat'][j]
  const tip=currentRules().find(row=>row[0]===focus)
  $('chTip').textContent=review(n)?'Combine les règles déjà apprises. Aucun point perdu dans ce chapitre.':tip?.[2]||'Éclaire chaque dalle une seule fois, puis rejoins le cristal. Les trois premiers niveaux sont sans pénalité.'
- if(!review(n))$('chTheme').textContent+=' · '+chapterLife()+'/5 ♥'
+ if(!review(n))$('chTheme').textContent+=' · '+chapterLife()+'/3 ♥'
  $('chPlay').textContent=prev==null?'Jouer · 1 / 6':'Entrer dans '+chapters[j]+'  →'
  $('chPlay').onclick=()=>$('chCard').close()
  $('chCard').showModal()
@@ -1965,6 +2008,7 @@ function travel(target){
  $('msg').textContent=target.beat&&target.beat-path.length<3?'Arrive sur ce cercle dans '+(target.beat-path.length+1)+' pas.':target.phase&&phaseOf(path)!==target.phase?'Passe sur le losange + pour changer d’astre.':target.gate&&!path.some(j=>j.key===target.gate)?'Cherche d’abord la clé assortie.':target.rune&&target.rune!==1+path.filter(j=>j.rune).length?'Commence par le chiffre '+(1+path.filter(j=>j.rune).length)+'.':target===end?'Illumine les dalles avant le cristal.':target.raft?'Termine cette île avant de partir.':'3 cases maximum · choisis une dalle plus proche.'
 }
 function step(i,replaying=false){
+ if(exhausted())return
  if(i?.broken)return
  if(!i||win||riding())return
  if(training){if(training.stage===0)training.stage=1;else if(cells.indexOf(i)>=3)training.stage=cells.indexOf(i)}
@@ -2006,7 +2050,7 @@ function tileAt(e,tolerance=.1){
 }
 function clearFinger(){touch=null}
 function handles(e){return touch&&touch.id===e.pointerId}
-function lockedInput(){return !!document.querySelector('dialog[open]')||!!collapse?.dropping}
+function lockedInput(){return exhausted()||!!document.querySelector('dialog[open]')||!!collapse?.dropping}
 padInput.onpointerdown=e=>{
  if(!e.isPrimary){clearFinger();return}
  clearFinger()
@@ -2218,6 +2262,7 @@ function shortHint(){
 }
 
 function frame(now){
+ if(exhausted()&&!document.querySelector("dialog[open]"))waitForLife()
  tickCollapse(now/1000)
  if(route.length&&!touch&&now>=nextHop&&!win&&!riding()&&!document.querySelector('dialog[open]')){
   step(route.shift());nextHop=now+[165,260,116][prefs.speed]
@@ -3591,7 +3636,7 @@ $('rulesBtn').onclick=()=>{
  $('lesson').textContent=chapters[Math.floor(n/6)]+' · '+(n%6+1)
  
  let rows=currentRules()
- if(livesEnabled())rows.unshift(['hearts','Vies du chapitre','5 cœurs pour 6 niveaux. Piège, chute, impasse ou pics levés touchés : −1 cœur. Première victoire sans dégât : +1 cœur. À zéro, reprise au niveau 1 ou 4. Annuler ne rend pas de vie.','#ff998b','M12 21L3 12C-3 4 7-1 12 6C17-1 27 4 21 12Z'])
+ if(livesEnabled())rows.unshift(['hearts','Vies du chapitre','3 cœurs pour 6 niveaux. Piège, chute, impasse ou pics levés touchés : −1. Un cœur revient chaque heure, même hors ligne. À zéro, attends ou joue dans un autre chapitre.','#ff998b','M12 21L3 12C-3 4 7-1 12 6C17-1 27 4 21 12Z'])
  rows.unshift(['points','Les points','Première victoire +7 · Rejouer 0 · Duo violet +2 · Secret unique +3. '+(review(n)||n<3?'Aucune perte ici.':'Mine, dalle rouge, impasse ou chute : −7. Une pénalité par pas, maximum −21 par tentative. Autres retours gratuits.'),'#ffdb93','M4 12h16M12 4v16'])
 
  rows.push(['walk','Déplacement','Touche une dalle ou glisse depuis ton personnage. Trois cases maximum par geste. Un portail ou une traversée compte pour deux cases.','#94ffe0','M4 5h16v14H4ZM12 10a2 2 0 1 0 .01 0'])
