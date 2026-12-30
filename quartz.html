@@ -572,8 +572,37 @@ function sommet(){if(!training)for(let k of sommets[n]||[])cells[k].arrow=cells[
 const leap=(a,b)=>a.across?.includes(b)
 const near=(a,b)=>leap(a,b)||Math.abs(a.x-b.x)+Math.abs(a.z-b.z)==1
 let cells,end,path,n=0,win=0,done=false,tip,move=-1000,from
+const starts=[["RRR"],["RRRDD"],["RRDDRRR"],["RRRDDLDDR"],["RRRDDLLULDD"],["UURULLDDDLDDL","RRUULLDLLURUL","DLDRRDLLDRDDL","RRDLLDRDLDLLD","DRURRRDDRRULU"],["LLURRUUULUURDR","DDRRUURDDDRUUR","DLULLDRDLLLLUU","RULULUULDDDDLU","URRRDLLDLDLLDL"],["RDRURRURRDLDDLU","LDLULURRULURRUU","RRURRULURRDDDRU","DRRULURUULLURUL","LLLULURRDRURRUR"],["LDRRDDLULLDLLLUR","DRDLLDLDRRDLDRRU","RDRDLLULDDLLLURU","LULLUURDRURUULUR","URDRUULURRRULULL"],["LDRDLDDRURDRURRUU","ULDDLULLLDRRDLDDR","LLLDLULURURULLDLU","LLUURDRRDRURRDRUR","DRUULLDLDDLUUULDL"],["LDRDLLULUULLDRDDLL","DDRUURRULLUULUULDD","ULLLLDLUURURULULDD","UURDRURRRDLLDLDDDD","LDLULDLULLDRDRDDDD"],["ULLDRDRRDRRDLDDDRUU","LLLURULLLDDDRRDRURR","URULUULULDDRDDDDDRD","LURUURRURUULDLDLLDL","DLULDDLDLUURUUUURDR"],["RULLDDRRRUUUUULULDL","DDRRDLDLULUUUULLURU","RUUULLDRDLDLDLULULL","LDLDDRURDDRDLLDDRUR","DDLULDDLDLULDLDRRRD"],["ULLLDDRDRRURDRURULLU","URURUUUULLLDRRDDLLUL","RURUULDLLUURRUULDLLD","LDDLUUULULUUURDDRUUR","RRUURUUULDDLUULDLUUU"],["LDLUUUULURUURDDDRUUU","URDDLDDDRURDRURULULU","LLLDDRURRDLDDRDLDLDR","DLLURURULUULDLLURULU","ULURURUURDDDRDDLULDD"],["UULULURULUUUULDDDDDDL","LDLLDDRURRURRURULLLLL","DLLDLULDLUURRRRUURURR","UURDDDDRRDLLLUULULULU","DRRDDLLDRDLDRRURDDLLL"],["URRRDDLULDLDLDRDRDLDRD","LURRRDDDDRRULUURDRDDDR","RDDDRDLLULDDDLUUULDDDL","ULDLLDDDRUURDDRURDDDDR","DDDLLDRDRURURDDLDLDDLU"],["RDLDRDLLDRRDDLULDLLUULU","URDRRULULLURRULULURUURU","LLULURUURDRURRULLUULDDL","DRDDLULDLDLLDRRRDLLDLUL","LURRULLURUUULURRDDRUURU"],["URDDDRRURDDLLDRRRURDDLL","LUULLLLLDRDRURRDLDRDDDR","URURULURULLURRRDRDDLDDL","RULLURRURDRDLDDLLDDLULU","RRRDDDLLURULLDLUULULLLD"],["RUURDDDLDRRUUUURRDRDDLLU","URRRDLDRRURULULLLUULURUL","RDRRULULLLURRULLLLLURRUU","DRDLDRRRRULULULUULURRDDR","LDLDRRDRDRUURRRRDDLLLURR"],["DDLDLDLLURURURULUULDLULD","ULLURRULULLDLDRDDLULLURU","LURRDDLLDLDDRRRRRUULDLLL","RRULLURULURULULLLURURDRU","ULDDRDDDRURRDLDDLULDDRRR"],["LUUUURDDDRDRDLLDLULDLULLD","LURULURRDDDDLDRDLLLDRDLLD","LURULLLLURRRURDRURDDRUUUR","LDDRDDLLDRRRUUURDDDDLLLDL","ULULUURDRDRDDRRRDLLLDRRDD"],["ULLLURRRULULURUUUURDRDLDDD","LDDLLURULLLURRRRULLURULULU","RDDLULDDLUUULLDRDDDLDRDLDR","RUULDLDDDRDLLUUUUURULLURUU","LDLDRRRUURULLULUURDRDRUULU"]]
+let layoutCode=''
+function courses(k){
+ if(starts[k])return starts[k]
+ const m=sentiers[k]
+ if(m.includes('|'))return [m]
+ const flip=str=>str.replace(/[LR]/g,c=>c==='L'?'R':'L')
+ const rev=[...m].reverse().map(c=>({R:'L',L:'R',U:'D',D:'U'})[c]).join('')
+ return sommets[k]?[m,flip(m)]:[m,flip(m),rev,flip(rev)]
+}
+const layouts=new Map()
+function track(k){
+ const key='lueur_track77_'+order[k],opts=courses(k)
+ if(!layouts.has(k)){
+ let saved
+ try{saved=localStorage.getItem(key)}catch{}
+ const selected=opts.includes(saved)?saved:opts[Math.floor(Math.random()*opts.length)]
+ layouts.set(k,selected)
+ try{localStorage.setItem(key,selected)}catch{}
+ }
+ return layouts.get(k)
+}
+function reroll(k){
+ const opts=courses(k).filter(m=>m!==layoutCode)
+ if(!opts.length)return
+ const selected=opts[Math.floor(Math.random()*opts.length)]
+ layouts.set(k,selected)
+ try{localStorage.setItem('lueur_track77_'+order[k],selected)}catch{}
+}
 function build(m){
- if(!training)m=sentiers[n]||m
+ if(!training)layoutCode=m=track(n)||m
  let x=0,z=0;cells=[{x,z}]
  for(let k of m){
  if(k==='|'){
@@ -686,12 +715,42 @@ function carryRule(){relief()
  }
 }
 function phaseOf(p){return 1+p.filter(i=>i.flip).length%2}
+function obstacles(){
+ if(training||n<7||review(n))return
+ const plain=i=>i&&i!==end&&i!==cells[0]&&!i.arrow&&!i.kind&&!i.heat&&!i.frost&&!i.raft&&!i.exit&&!i.portal&&!i.across&&!i.relay&&!i.phase&&!i.flip&&!i.rune&&!i.gate&&!i.key&&!i.bend&&!i.beat&&!i.twin
+ const edges=[]
+ for(let k=4;k<cells.length-1;k++){
+  const i=cells[k]
+  if(!plain(i))continue
+  for(let j=1;j<k-1;j++){
+   const a=cells[j]
+   if(plain(a)&&near(a,i))edges.push([a,i,k])
+  }
+ }
+ // Grid parity is fixed for any legal route, so the spikes use a three-step cycle.
+ if(n>=12&&n%3!==0&&edges.length){
+  const idx=edges.findIndex(([a,i,k])=>(k-cells.indexOf(a)-1)%3!==0)
+  const [a,i,k]=edges.splice(idx<0?0:idx,1)[0]
+  i.spikes=k%3+1
+ }
+ if(n<12||n%3!==1){
+  let left=n>=30&&n%6>=3?2:1
+  for(const [a,i] of edges){
+   if(a.spikes||i.spikes||a.wall||i.wall)continue
+   a.wall=i;i.wall=a;a.post=true
+   if(!--left)break
+  }
+ }
+}
+function blocked(i,p){
+ return p.at(-1).wall===i||!!i.spikes&&p.length%3!==i.spikes-1
+}
 function relayOK(p,i){
  if(p.at(-2)?.relay===1)return i.relay===2
  if(p.at(-1)?.relay===1&&i.portal)return false
  return i.relay!==2
 }
-function choices(p){let a=p.at(-1),b=p.at(-2),phase=phaseOf(p);let due=cells.find(i=>i.beat===p.length&&!p.includes(i));return cells.filter(i=>!i.broken&&relayOK(p,i)&&(!due||due===i)&&(!i.beat||i.beat===p.length)&&(!a.twin||p.includes(a.twin)||a.twin===i)&&(!i.phase||i.phase===phase)&&(!a.bend||((b.x===i.x||b.z===i.z)===(a.bend===1)))&&(!i.raft||p.length===cells.indexOf(i))&&!i.exit&&(!i.portal||!p.includes(i.portal))&&(!i.rune||i.rune===1+p.filter(j=>j.rune).length)&&(!i.gate||p.some(j=>j.key===i.gate))&&(!p.at(-1).arrow||p.at(-1).arrow==i)&&near(i,p.at(-1))&&!p.includes(i)&&(i!=end||p.length==cells.length-1))}
+function choices(p){let a=p.at(-1),b=p.at(-2),phase=phaseOf(p);let due=cells.find(i=>i.beat===p.length&&!p.includes(i));return cells.filter(i=>!i.broken&&!blocked(i,p)&&relayOK(p,i)&&(!due||due===i)&&(!i.beat||i.beat===p.length)&&(!a.twin||p.includes(a.twin)||a.twin===i)&&(!i.phase||i.phase===phase)&&(!a.bend||((b.x===i.x||b.z===i.z)===(a.bend===1)))&&(!i.raft||p.length===cells.indexOf(i))&&!i.exit&&(!i.portal||!p.includes(i.portal))&&(!i.rune||i.rune===1+p.filter(j=>j.rune).length)&&(!i.gate||p.some(j=>j.key===i.gate))&&(!p.at(-1).arrow||p.at(-1).arrow==i)&&near(i,p.at(-1))&&!p.includes(i)&&(i!=end||p.length==cells.length-1))}
 function advance(p,i){return i.portal?[...p,i,i.portal]:[...p,i]}
 function solve(p,budget={left:7000}){if(--budget.left<0)return false;if(p.every((i,k)=>i===cells[k]))return true;let left=cells.filter(i=>!p.includes(i));if(left.some(i=>i!=end&&left.filter(j=>near(i,j)||i.portal===j||j.portal===i).length+Number(near(i,p.at(-1)))<2))return false;return p.at(-1)==end||choices(p).some(i=>solve(advance(p,i),budget))}
 const T=THREE,R=new T.WebGLRenderer({alpha:true,antialias:true}),s=new T.Scene,C=new T.OrthographicCamera(-4,4,4,-4,.1,100),board=new T.Group(),hero=new T.Group(),ray=new T.Raycaster()
@@ -975,6 +1034,31 @@ function fit(){
  C.left=mid.x-d*ratio;C.right=mid.x+d*ratio;C.top=mid.y+d;C.bottom=mid.y-d;C.updateProjectionMatrix();zoneFrames();activeFrame(performance.now()/1000,false)
 }
 const glyphs=new Map()
+const thornGeo=new T.ConeGeometry(.099,.32,5)
+function obstacleArt(i){
+ if(i.post){
+ const a=i.wall
+ const fence=new T.Group();board.add(fence)
+ fence.position.set((i.x+a.x)/2,.025,(i.z+a.z)/2)
+ fence.rotation.y=Math.atan2(a.x-i.x,a.z-i.z)
+ for(const x of [-.32,.32]){
+ mesh(fence,box,0x263448,x,.16,0).scale.set(.09,.32,.11)
+ mesh(fence,box,0xffccb2,x,.32,0,true).scale.set(.09,.035,.11)
+ }
+ for(const y of [.09,.235]){
+ mesh(fence,box,0x442438,0,y,0).scale.set(.64,.082,.065)
+ mesh(fence,box,0xff8667,0,y,0,true).scale.set(.63,.035,.07)
+ }
+ }
+ if(!i.spikes)return
+ i.trap=new T.Group();board.add(i.trap);i.trap.position.set(i.x,.03,i.z)
+ i.rim=mesh(board,borderShape(.405,.05),0xff7767,i.x,.033,i.z,true)
+ i.lamps=[]
+ for(const x of [-.21,0,.21]){
+ for(const z of [-.12,.12])mesh(i.trap,thornGeo,0xe85259,x,.16,z,true)
+ i.lamps.push(orb(board,i.x+x,.045,i.z+.31,.054,.022,.054,0xffffff,true))
+ }
+}
 function enamel(key){
  const id='enamel'+key
  if(glyphs.has(id))return glyphs.get(id)
@@ -988,19 +1072,23 @@ function enamel(key){
  function fade(top,bottom){const g=c.createLinearGradient(64,0,180,256);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
  c.lineCap=c.lineJoin='round'
  if(key==='rose'){
- tile(3,62,'#721736');tile(9,56,fade('#ffb3bb','#ce366a'));tile(14,51,fade('#eb4973','#a80d4c'))
+ tile(7,70,'#141931');tile(13,64,fade('#fff4d1','#bf633c'));tile(20,57,fade('#723645','#25192f'))
+ c.strokeStyle='#ffae73';c.lineWidth=7
+ for(const x of [38,218]){c.beginPath();c.moveTo(x,93);c.lineTo(x,135);c.stroke()}
  }else if(key==='direction'){
- c.strokeStyle='#fffaf1';c.lineWidth=37;c.shadowColor='#600d34aa';c.shadowBlur=8;c.shadowOffsetY=5
- c.beginPath();c.moveTo(128,49);c.lineTo(128,203);c.moveTo(54,130);c.lineTo(128,204);c.lineTo(202,130);c.stroke()
+ c.shadowColor='#ff8844';c.shadowBlur=10;c.strokeStyle=fade('#fff9dc','#ffc18c')
+ c.lineWidth=25;c.beginPath();c.moveTo(128,55);c.lineTo(128,137);c.moveTo(76,99);c.lineTo(128,151);c.lineTo(180,99);c.stroke()
+ c.lineWidth=15;c.beginPath();c.moveTo(83,158);c.lineTo(128,198);c.lineTo(173,158);c.stroke()
  }else{
- const first=key==='A'
- tile(4,77,'#0c3446');tile(12,69,fade('#c2fff0','#38bfbd'))
- tile(23,59,first?fade('#087972','#074454'):fade('#16445e','#0f203f'))
- c.fillStyle='#f7fffa';c.font='800 152px system-ui,sans-serif'
- const m=c.measureText(key)
- c.fillText(key,128+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,118+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
- c.fillStyle='#97ffe2'
- for(const x of first?[128]:[111,145]){c.beginPath();c.arc(x,202,10,0,2*Math.PI);c.fill()}
+ const first=key==='A',ink=first?'#78ffe1':'#c6b4ff'
+ function disc(r,color){c.beginPath();c.arc(128,128,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+ disc(125,'#101d34');disc(117,fade('#fffef3',ink));disc(108,first?fade('#19555d','#071e32'):fade('#443a75','#141b36'))
+ c.lineWidth=5;c.strokeStyle=ink
+ for(const angle of [0,Math.PI]){c.beginPath();c.arc(128,128,95,angle-.43,angle+.43);c.stroke()}
+ c.font='900 148px system-ui,sans-serif';c.fillStyle='#fffcf3';c.textAlign='center'
+ c.fillText(key,128,119+c.measureText(key).actualBoundingBoxAscent/2)
+ c.fillStyle=ink
+ for(const x of first?[128]:[114,142]){c.beginPath();c.arc(x,199,8,0,Math.PI*2);c.fill()}
  }
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;glyphs.set(id,tex);return tex
 }
@@ -1062,6 +1150,10 @@ function floatTiles(t,p){
  let phase=t*1.12+i.x*.67+i.z*.81
  i.lift=(i.alt||0)+(calm.matches?0:.034*Math.sin(phase)+.011*Math.sin(phase*1.42)-.115*press)
  livingBoard(i,t,age);if(i.turbines)for(const motor of i.turbines)motor.scale.y=calm.matches?.48:.5+.095*Math.sin(6*t+motor.position.x*8)
+ if(i.trap){
+ const target=i.closed?1:.025
+ i.trap.scale.y=calm.matches?target:i.trap.scale.y+(target-i.trap.scale.y)*.24
+ }
  i.float.position.y=i.lift;fall(i,t,p)
  if(i.line)i.line.material.opacity=(i.active?.08:0)+Math.max(0,press)*.48
  if(i.chev){
@@ -1213,13 +1305,13 @@ function storeRun(){
  try{
   const k='quartz1_peak_run_'+order[n]
   if(win||cells.some(i=>i.broken)||path.length===1&&!mistakes&&!hints&&!redoSteps.length&&!cells.some(i=>i.spent))localStorage.removeItem(k)
-  else localStorage.setItem(k,JSON.stringify({wear:cells.map(i=>i.spent||0),riskState,p:path.map(i=>cells.indexOf(i)),r:redoSteps.map(i=>cells.indexOf(i)),mistakes,hints}))
+  else localStorage.setItem(k,JSON.stringify({layoutCode,wear:cells.map(i=>i.spent||0),riskState,p:path.map(i=>cells.indexOf(i)),r:redoSteps.map(i=>cells.indexOf(i)),mistakes,hints}))
  }catch{}
 }
 function restoreRun(){
  try{
   const data=JSON.parse(localStorage.getItem('quartz1_peak_run_'+order[n]))
-  if(!data)return
+  if(!data||(data.layoutCode||sentiers[n])!==layoutCode)return
   if(data.riskState)riskState=data.riskState
   if(data.wear)cells.forEach((i,j)=>{if(i.kind==='crack')i.spent=Math.min(durability(i),Math.max(0,data.wear[j]||0))})
   function read(indices){
@@ -1323,7 +1415,7 @@ function specials(free){
   const i=pick(.65,j=>at(j)>=3&&cells.slice(0,at(j)-1).some(k=>near(j,k)))
   if(i){put(i,'wave');i.offset=at(i)%3}
  }
- if(n===3){put(cells[1],'crack');return}
+ if(n===3){put(cells[4],'crack');return}
  if(n===4){put(cells[3],'switch');put(cells[7],'mine');cells[7].control=cells[3];return}
  if(n===5){put(cells[2],'star');put(cells[3],'star');return}
  const patterns=[[fissure],[circuit],[combo],[fissure,circuit],[combo,fissure],[circuit,combo]]
@@ -1515,7 +1607,7 @@ clearCollapse();clearTimeout(flash.timeout);$("gain").textContent="";redoSteps=[
  board.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(training?'RRRDLLLDRRR':maps[n]);special();carryRule();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  let secretTile=cells.filter(i=>!i.relay&&i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip&&!i.twin&&!i.beat)
- riskSetup(secretTile,reset);specials(secretTile);sommet();secretTile=secretTile.filter(i=>!i.arrow&&!i.kind&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
+ riskSetup(secretTile,reset);specials(secretTile);sommet();obstacles();secretTile=secretTile.filter(i=>!i.wall&&!i.spikes&&!i.arrow&&!i.kind&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
  for(let i of cells){
  const first=board.children.length;riskArt(i);makeRift(i)
  if(n>=6&&!review(n)&&!training&&i===relic&&!prefs.found){i.secret=mesh(board,starShape,0xffdb9c,i.x,.19,i.z,true);glow(i.secret,0xffc763,.55).material.opacity=.48}
@@ -1631,7 +1723,7 @@ if(i.flip||i.phase||i.bend){
  if(i.phase===2){let moon=mesh(badge,moonGeo,hue,0,0,0,true);moon.rotation.x=-Math.PI/2;moon.rotation.z=Math.PI*.38}
 }
 i.dot=orb(board,i.x,.012,i.z,.061,.009,.061,0xc0ffdf,true)
-inlay(i);i.float=new T.Group()
+inlay(i);obstacleArt(i);i.float=new T.Group()
 for(let o of board.children.slice(first))if(!i.trail?.includes(o))i.float.add(o)
 board.add(i.float)
  }
@@ -1644,7 +1736,9 @@ board.add(i.float)
  if(!training&&!reset)restoreRun();fit();update()
 }
 const lessonsUI=[
- ['relay','Relais turquoise','Passe sur A, puis sur une seule dalle qui touche les deux lettres. Rejoins B au pas suivant.','#83e5d7','M3 16L12 6L21 16'],
+ ['wall','Barrière','Les deux rails orange bloquent le passage entre deux dalles. Contourne-les.','#ffa781','M4 5V19M20 5V19M4 9H20M4 15H20'],
+ ['spikes','Pics cycliques','Les pics se baissent un tour sur trois. Chaque point orange indique une dalle à parcourir ailleurs. Une traversée compte pour deux. Entre quand le contour devient vert.','#ff9983','M2 19L7 6L12 19L17 6L22 19Z'],
+ ['relay','Relais A / B','Passe sur A, puis sur une seule dalle qui touche les deux lettres. Rejoins B au pas suivant.','#83e5d7','M3 16L12 6L21 16'],
  ['crack','Dalle fissurée','Le temps se cumule sur chaque dalle. Pars pour suspendre son chrono. À zéro, la dalle disparaît et la tentative se termine (−7 pts maximum).','#ffbb63','M15 2L8 11H16L9 22'],
  ['mine','Mine','Marche sur la clé bleue avant la mine rouge. Une coche verte indique que le passage est sûr.','#ff877b','M12 2V22M2 12H22M5 5L19 19M19 5L5 19'],
  ['star','Duo violet','Passe sur les deux étoiles violettes en deux pas consécutifs pour gagner 2 pts à la victoire.','#df9bff','M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z'],
@@ -1662,7 +1756,7 @@ const lessonsUI=[
  ['raft','Plaque mobile','Éclaire toute ton île, puis touche le losange turquoise. La plaque te transporte automatiquement.','#80e0d4','M12 4L20 12 12 20 4 12ZM2 2h20v20H2Z'],
  ['rune','Chiffres dorés','Visite les hexagones dans l’ordre 1, 2, 3… Tu peux passer sur des dalles ordinaires entre deux chiffres.','#ffda99','M7 3h10l5 9-5 9H7l-5-9ZM10 10l3-2v8'],
  ['portal','Portail bleu','Entre sur le grand anneau. Tu ressors sur le petit. Les deux dalles sont alors éclairées.','#9ae3ff','M5 6a9 9 0 0 1 15 2M19 18a9 9 0 0 1-15-2M12 8a4 4 0 1 0 .01 0'],
- ['arrow','Dalle rose à flèche','Tu peux arriver de plusieurs côtés. Pour repartir, suis la flèche.','#ffacca','M12 20V4M5 11l7-7 7 7'],
+ ['arrow','Flèche ambrée','Tu peux arriver de plusieurs côtés. Pour repartir, suis la flèche.','#ffbd84','M12 20V9M5 16l7-7 7 7M6 9l6-6 6 6'],
  ['key','Clés et verrous','Ramasse la clé avant de passer sur le cadenas de même couleur et de même forme.','#80e0d4','M12 3a4 4 0 1 0 .01 0M12 11v10M12 16h4M12 20h4']
 ]
 function chapterNo(i){return String(1+Math.floor(sequence.indexOf(i)/6)).padStart(2,'0')}
@@ -1691,7 +1785,7 @@ function how(){
  if(opts.includes(end))return 'Bravo, rejoins le cristal doré.'
  if(a.twin&&!path.includes(a.twin))return 'Va maintenant sur l’autre anneau rose.'
  if(timer&&timer.beat===path.length)return 'Entre sur le cercle orange maintenant.'
- if(a.arrow)return 'Repars dans le sens de la flèche sur fond rose.'
+ if(a.arrow)return 'Repars dans le sens de la flèche ambrée.'
  if(a.bend)return a.bend===1?'Continue dans le même sens que ton dernier pas.':'Tourne à gauche ou à droite.'
  if(opts.some(i=>i.raft))return 'Île éclairée · monte sur la plaque turquoise.'
  if(timer)return 'Rejoins le cercle dans '+(timer.beat-path.length+1)+' pas, arrivée comprise.'
@@ -1705,7 +1799,7 @@ function how(){
  if(cells.some(i=>i.portal&&!path.includes(i)))return 'Le grand anneau mène au petit.'
  const bendAhead=cells.find(i=>i.bend&&!path.includes(i));if(bendAhead)return bendAhead.bend===1?'Deux traits blancs sur bleu · ne tourne pas sur cette dalle.':'Angle rose · tourne à 90°.'
  if(path.length===cells.length-2)return 'Encore une dalle avant le cristal.'
- return n===0?'Touche ou glisse · 3 cases maximum.':'Encore '+(cells.length-path.length-1)+' dalles avant le cristal.'
+ return n===0?'Glisse depuis ton personnage jusqu’au cristal · 3 cases.':n===1?'Suis le virage. Touche la dalle précédente pour reculer.':n===2?'Éclaire chaque dalle. Garde le cristal pour la fin.':'Encore '+(cells.length-path.length-1)+' dalles avant le cristal.'
 }
 function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();storeRun()
  $('redo').disabled=win||!redoSteps.length
@@ -1715,8 +1809,15 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  i.active=path.includes(i);if(i.relayTag){
  i.relayBase.visible=i.relayTag.visible=!i.active
  i.relayFocus=i.relay===2&&(path.at(-1)?.relay===1||path.at(-2)?.relay===1)
- i.relayBase.material.color.setHex(i.relayFocus?0x00b89c:0x14847e)
+ i.relayBase.material.color.setHex(i.relayFocus?0xb699ff:i.relay===1?0x14847e:0x67529e)
  }if(i.secret)i.secret.visible=!i.active
+ if(i.trap){
+ i.closed=!i.active&&blocked(i,path)
+ const wait=(i.spikes-1-path.length%3+3)%3
+ i.rim.material.color.setHex(i.closed?0xff635a:0x18b994)
+ i.trap.visible=i.rim.visible=!i.active
+ i.lamps.forEach((lamp,k)=>{lamp.visible=!i.active;lamp.material.color.setHex(!wait?0x39ffd4:k<wait?0xffb560:0x432f43)})
+ }
  i.possible=opts.includes(i)
  if(i.links)i.links.visible=!i.active
  if(i.timer){i.timer.visible=i.digit.visible=!i.active;if(!i.active){let left=i.beat-path.length+1;i.digit.material.map=glyph(left,"timer");i.timer.material.color.setHex(left===1?0x92ffe4:0xffbb75)}}
@@ -1772,7 +1873,7 @@ function step(i,replaying=false){
  if(training){if(training.stage===0)training.stage=1;else if(cells.indexOf(i)>=3)training.stage=cells.indexOf(i)}
  if(i==path.at(-2))return undo()
  if(!choices(path).includes(i)){if(i.raft)$('msg').textContent='Illumine toute l’île avant de partir.';if(i==end)$('msg').textContent='Garde le cristal pour la fin.';return}
- if(!replaying)redoSteps=[];from=path.at(-1);const struck=!training&&!replaying&&riskStep(i,path);path=advance(path,i);launch(from,!!i.portal);if(i.raft)cross(i,false);chime(i);if(!training){if(i===end)scoreWin();else if(i.kind!=='crack'&&!choices(path).length&&!replaying&&!struck)scoreLoss()}if(i==end&&training){win=move;gem.visible=false}else if(i==end){daily();if(!completed.includes(order[n]))completed.push(order[n]);try{localStorage.quartz1_Wins=JSON.stringify(completed)}catch{}award();win=move;gem.visible=false}update()
+ if(!replaying)redoSteps=[];from=path.at(-1);const struck=!training&&!replaying&&riskStep(i,path);path=advance(path,i);launch(from,!!i.portal);if(i.raft)cross(i,false);chime(i);if(!training){if(i===end)scoreWin();else if(i.kind!=='crack'&&!choices(path).length&&!replaying&&!struck)scoreLoss()}if(i==end&&training){win=move;gem.visible=false}else if(i==end){reroll(n);daily();if(!completed.includes(order[n]))completed.push(order[n]);try{localStorage.quartz1_Wins=JSON.stringify(completed)}catch{}award();win=move;gem.visible=false}update()
 }
 function undo(){if(training){if(training.stage!==1)return;if(riding()){setTimeout(()=>{if(training?.stage===1)undo()},100);return}training.stage=2}route=[];if(riding()||win||path.length<2)return;mistakes++;from=path.pop();redoSteps.push(from.exit?path.pop():from);launch(from,!!from.exit);if(from.dock)cross(from.raftStart,true);update()}
 function redoMove(){if(win||riding()||training||!redoSteps.length)return;route=[];let i=redoSteps.pop();step(i,true)}
@@ -1814,7 +1915,9 @@ padInput.onpointerdown=e=>{
  clearFinger()
  if(e.button!==0||lockedInput()||riding()||win&&!training||training&&route.length)return
  const tile=tileAt(e)
- touch={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,tile,origin:path.at(-1),used:0,drag:false,lesson:training?.stage}
+ const onHero=!training&&ray.intersectObject(rig,true).some(hit=>hit.object.visible&&hit.object.isMesh)
+ if(!training&&(tile||onHero))route=[]
+ touch={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,tile,onHero,origin:path.at(-1),used:0,drag:false,lesson:training?.stage}
  try{padInput.setPointerCapture(e.pointerId)}catch{}
 }
 function traceFinger(e){
@@ -1822,8 +1925,15 @@ function traceFinger(e){
  if(!g||g.finished||g.used>=MAX_STEPS||training||win||riding())return
  const x=e.clientX,y=e.clientY
  if(!g.drag){
- if(Math.hypot(x-g.x,y-g.y)<12)return
+ if(Math.hypot(x-g.x,y-g.y)<(g.onHero?20:12))return
  g.drag=true
+ if(g.onHero){
+  g.tile=g.origin
+  const rect=padInput.getBoundingClientRect()
+  const foot=new T.Vector3(g.origin.x,g.origin.lift||0,g.origin.z).project(C)
+  g.lastX=rect.left+(1+foot.x)*rect.width/2
+  g.lastY=rect.top+(1-foot.y)*rect.height/2
+ }
  g.tracing=g.tile===g.origin||!g.tile||choices(path).includes(g.tile)
  if(!g.tracing)return
  }
@@ -1842,13 +1952,14 @@ function traceFinger(e){
 padInput.onpointermove=e=>{
  if(!handles(e))return
  if(lockedInput()){clearFinger();return}
- if(touch.tile===touch.origin||touch.drag)traceFinger(e)
+ if(touch.onHero||touch.tile===touch.origin)traceFinger(e)
 }
 for(const type of ['pointercancel','lostpointercapture'])padInput.addEventListener(type,e=>{if(handles(e))clearFinger()})
-window.addEventListener('blur',clearFinger)
-document.addEventListener('visibilitychange',clearFinger)
+function haltGesture(){clearFinger();if(!training)route=[]}
+window.addEventListener('blur',haltGesture)
+document.addEventListener('visibilitychange',haltGesture)
 window.addEventListener('resize',clearFinger)
-document.addEventListener('pointerdown',e=>{if(e.target!==padInput||!e.isPrimary)clearFinger()},true)
+document.addEventListener('pointerdown',e=>{if(e.target!==padInput||!e.isPrimary)haltGesture()},true)
 function swipe(dx,dy){
  const a=path.at(-1)
  const slope=prefs.high?1.19:1.73
@@ -1858,7 +1969,7 @@ function swipe(dx,dy){
  const match=i=>i&&i[other]===a[other]&&Math.sign(i[axis]-a[axis])===sign
  const dest=choices(path).find(match)
  if(dest){route=[];step(dest)}
- else if(match(path.at(-2))&&near(a,path.at(-2))){route=[];undo()}
+ 
 }
 padInput.onpointerup=e=>{
  if(!handles(e))return
@@ -1866,10 +1977,17 @@ padInput.onpointerup=e=>{
  if(lockedInput()||riding()||win&&!training||g.lesson!==training?.stage){clearFinger();return}
  if(training){clearFinger();practice(len<14?g.tile:tileAt(e));return}
  if(!g.used&&g.origin!==path.at(-1)){clearFinger();return}
- if(len>=15||g.drag)traceFinger(e)
+ if((g.onHero||g.tile===g.origin)&&(len>=15||g.drag))traceFinger(e)
  clearFinger()
  if(g.used||win||riding())return
- if(len>=22){if(tileAt(e)!==g.origin||!g.tile)swipe(dx,dy);return}
+ if(len>=22){
+ const release=tileAt(e)
+ if(g.tile===g.origin){
+  if(release!==g.origin&&(!release||choices(path).includes(release)))swipe(dx,dy)
+  return
+ }
+ if(!g.tile||release!==g.tile)return
+ }
  if(g.drag&&len<10)return
  const target=g.tile||tileAt(e)
  const bonus=cells.find(i=>i.secret?.visible)
@@ -1880,6 +1998,8 @@ padInput.onpointerup=e=>{
  if(!target||target===path.at(-1))return
  if(target===path.at(-2)){route=[];undo();return}
  if(choices(path).includes(target)){route=[];step(target);return}
+ if(target.wall===path.at(-1)){$('msg').textContent='Barrière · contourne les rails orange.';return}
+ if(target.spikes&&blocked(target,path)&&near(target,path.at(-1))){$('msg').textContent='Pics levés · avance ailleurs avant de revenir.';return}
  if(prefs.auto&&!path.includes(target)){route=[];travel(target)}
 }
 onkeydown=e=>{
@@ -1975,10 +2095,14 @@ function activeFrame(t,dressing){
 
 
 function shortHint(){
+ const spike=cells.find(i=>i.spikes&&!i.active&&near(path.at(-1),i))
+ if(spike&&(spike.closed||choices(path).includes(spike))&&!path.at(-1).arrow&&!path.at(-1).relay&&!path.at(-2)?.relay)return spike.closed?'Pics · '+((spike.spikes-1-path.length%3+3)%3)+' pas avant ouverture.':'Pics baissés · passage ouvert ce tour.'
+ if(path.length===1&&cells.some(i=>i.spikes))return 'Pics · un point orange par pas à faire avant le vert.'
+ if(path.length===1&&cells.some(i=>i.wall))return 'Contourne les barrières orange.'
  if(!training&&path.length===1&&sommets[n])return 'Sommet · Une seule solution.'+(review(n)?' Sans pénalité.':'')
  if(path.at(-1).relay===1)return 'Une seule case entre A et B. Vise une voisine de B.'
  if(path.at(-2)?.relay===1)return 'Rejoins B maintenant.'
- if(path.length===1&&cells.some(i=>i.relay))return 'Relais turquoise · A, une dalle, puis B.'
+ if(path.length===1&&cells.some(i=>i.relay))return 'Relais A / B · A, une dalle, puis B.'
  const optsNext=choices(path);if(!optsNext.length)return 'Impasse · annule le dernier pas.'
  if(optsNext.some(i=>i.raft))return 'Monte sur la plaque turquoise.';if(path.length===1&&review(n))return 'Révision sans perte · '+themes[Math.floor(n/6)]
 
