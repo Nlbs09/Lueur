@@ -1089,7 +1089,7 @@ function fit(){
  R.setPixelRatio(Math.min(1.35,devicePixelRatio,1440/w,1240/h));R.setSize(w,h)
  let bounds=new T.Box3()
  C.position.set(10,(!training&&prefs.high)?22:10,10);C.lookAt(0,0,0);C.updateMatrixWorld()
- for(let i of cells)for(let k of [-1,1])for(let l of [-1,1])for(let y of [-1.4,1.45])bounds.expandByPoint(new T.Vector3(i.x+k*.49,y,i.z+l*.49).applyMatrix4(C.matrixWorldInverse))
+ for(let i of cells)for(let k of [-1,1])for(let l of [-1,1])for(let y of [-1.4,1.45])bounds.expandByPoint(new T.Vector3(i.x+k*.49,y+(i.alt||0),i.z+l*.49).applyMatrix4(C.matrixWorldInverse))
  let size=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3()),d=Math.max(size.x/ratio/(h<=540?.59:.955),size.y/(h<=540?.94:.59))/2
  C.left=mid.x-d*ratio;C.right=mid.x+d*ratio;C.top=mid.y+d;C.bottom=mid.y-d;C.updateProjectionMatrix();zoneFrames();activeFrame(performance.now()/1000,false)
 }
@@ -2067,12 +2067,14 @@ function tileAt(e,tolerance=.1){
  pointerRay(e)
  const {origin:o,direction:d}=ray.ray
  if(Math.abs(d.y)<.001)return
- let best=null,nearby=Infinity
+ let best=null,nearby=Infinity,legal=null,score=Infinity
+ const options=tolerance>=0?choices(path):null
  for(const i of cells){
   if(i.broken||i.dock||i.raft&&path.includes(i))continue
   const h=(i.lift||0)+(i.raft?i.deck.position.y:0)+.012
   const u=(h-o.y)/d.y,dx=Math.abs(o.x+d.x*u-i.x),dz=Math.abs(o.z+d.z*u-i.z)
   const dist=Math.max(dx,dz)+.12*Math.min(dx,dz)
+  if(options&&dist<score&&dist<.62&&options.includes(i)&&!unsafe(i,path)){legal=i;score=dist}
   if(dist<nearby&&Math.max(dx,dz)<=.5+tolerance){best=i;nearby=dist}
  }
  const current=path.at(-1)
@@ -2080,6 +2082,7 @@ function tileAt(e,tolerance=.1){
  const u=((current.raftStart.lift||0)-o.y)/d.y
  if(Math.max(Math.abs(o.x+d.x*u-current.x),Math.abs(o.z+d.z*u-current.z))<.45)return current
  }
+ if(legal&&nearby>.31&&score<nearby+.14&&!options.includes(best)&&best!==path.at(-2)&&!best?.spikes&&!(best&&unsafe(best,path)))return legal
  if(nearby<.38)return best
  if(gem.visible&&ray.intersectObject(gem,false).length&&(!best||path.length===cells.length-1))return end
  return best
@@ -2090,7 +2093,7 @@ function lockedInput(){return exhausted()||!!document.querySelector('dialog[open
 padInput.onpointerdown=e=>{
  if(!e.isPrimary){clearFinger();return}
  clearFinger()
- if(e.button!==0||lockedInput()||riding()||win&&!training||training&&route.length)return
+ if(e.button!==0||lockedInput()||(riding()&&(!flight?.jump||flight.raft||training))||win&&!training||training&&route.length)return
  const tile=tileAt(e)
  const onHero=!training&&ray.intersectObject(rig,true).some(hit=>hit.object.visible&&hit.object.isMesh)
  if(!training&&(tile||onHero))route=[]
@@ -2135,7 +2138,9 @@ for(const type of ['pointercancel','lostpointercapture'])padInput.addEventListen
 function haltGesture(){clearFinger();if(!training)route=[]}
 window.addEventListener('blur',haltGesture)
 document.addEventListener('visibilitychange',haltGesture)
-window.addEventListener('resize',clearFinger)
+window.addEventListener('resize',()=>{if(touch?.drag)clearFinger()})
+padInput.style.touchAction='none'
+padInput.addEventListener('contextmenu',e=>e.preventDefault())
 document.addEventListener('pointerdown',e=>{if(e.target!==padInput||!e.isPrimary)haltGesture()},true)
 function touchSpike(i){
  if(!i?.spikes||path.includes(i)||!near(path.at(-1),i)||!blocked(i,path)||path.at(-1).wall===i||!livesEnabled())return false
@@ -2160,6 +2165,9 @@ function swipe(dx,dy){
 padInput.onpointerup=e=>{
  if(!handles(e))return
  const g=touch,dx=e.clientX-g.x,dy=e.clientY-g.y,len=Math.hypot(dx,dy)
+ if(!lockedInput()&&riding()&&flight?.jump&&!flight.raft&&!win&&!training&&!g.used&&len<18&&g.origin===path.at(-1)&&choices(path).includes(g.tile)&&!unsafe(g.tile,path)){
+  route=[g.tile];nextHop=0;clearFinger();return
+ }
  if(lockedInput()||riding()||win&&!training||g.lesson!==training?.stage){clearFinger();return}
  if(training){clearFinger();practice(len<14?g.tile:tileAt(e));return}
  if(!g.used&&g.origin!==path.at(-1)){clearFinger();return}
@@ -2168,14 +2176,15 @@ padInput.onpointerup=e=>{
  if(g.used||win||riding())return
  if(len>=22){
  const release=tileAt(e)
- if(g.tile===g.origin){
-  if(release!==g.origin&&(!release||choices(path).includes(release)))swipe(dx,dy)
+ if(g.tile===g.origin||g.onHero||!g.tile){
+  if(release&&choices(path).includes(release)){route=[];step(release);return}
+  if(g.tile===g.origin||g.onHero)swipe(dx,dy)
   return
  }
- if(!g.tile||release!==g.tile)return
+ if(release!==g.tile)return
  }
- if(g.drag&&len<10)return
- const target=g.tile||tileAt(e)
+ const hit=tileAt(e)
+ const target=hit&&choices(path).includes(hit)&&(!g.tile||g.tile===g.origin)?hit:g.tile||hit
  const bonus=cells.find(i=>i.secret?.visible)
  if(!prefs.found&&bonus){
  pointerRay(e)
@@ -2184,6 +2193,7 @@ padInput.onpointerup=e=>{
  if(!target||target===path.at(-1))return
  if(target===path.at(-2)){route=[];undo();return}
  if(choices(path).includes(target)){route=[];step(target);return}
+ if(!choices(path).length){$('msg').textContent='Impasse · touche ↶ pour revenir en arrière.';return}
  if(target.wall===path.at(-1)){$('msg').textContent='Barrière · contourne les rails orange.';return}
  if(touchSpike(target))return
  if(prefs.auto&&!path.includes(target)){route=[];travel(target)}
@@ -2258,9 +2268,9 @@ function zoneFrames(){
  areas=areas.map(group=>{
   const bounds=new T.Box3()
   for(const i of group)for(const y of [-.85,1.05])for(const x of [-.51,.51])for(const z of [-.51,.51])
-   bounds.expandByPoint(new T.Vector3(i.x+x,y,i.z+z).applyMatrix4(C.matrixWorldInverse))
+   bounds.expandByPoint(new T.Vector3(i.x+x,y+(i.alt||0),i.z+z).applyMatrix4(C.matrixWorldInverse))
   const size=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3())
-  const d=Math.max(size.x/aspect/(innerHeight<=540?1.52:1.88),size.y/(innerHeight<=540?1.62:1.12),1.85/aspect,2.4)
+  const d=Math.max(size.x/aspect/(innerHeight<=540?1.42:1.80),size.y/(innerHeight<=540?1.62:1.12),1.85/aspect,2.4)
   return {x:mid.x,y:mid.y+.028*d,d}
  })
 }
@@ -3610,8 +3620,9 @@ $('embark').onclick=()=>{
  n=k;start();if(n%6===0)chapterCard()
 }
 let mistakes=0,hints=0,audioCtx
-const prefs={stars:[],pet:0,speed:0,auto:true,sound:false,day:'',streak:0}
+const prefs={stars:[],pet:0,speed:0,auto:true,sound:true,day:'',streak:0}
 try{Object.assign(prefs,JSON.parse(localStorage[runKey('quartz1_Book')]||'{}'))}catch{}
+if(!prefs.soundChosen)prefs.sound=true
 cometBtn.hidden=!prefs.found
 function saveBook(){try{localStorage[runKey('quartz1_Book')]=JSON.stringify(prefs)}catch{}}
 function dateKey(){let d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
@@ -3636,8 +3647,37 @@ function petStyle(){
  mote.material.color.setHex(prefs.pet===2?0x9cebff:0xffe2a2);aura.material.color.copy(mote.material.color);aura.material.opacity=.55
 }
 petStyle()
-function unlockAudio(){if(!prefs.sound)return;try{audioCtx??=new AudioContext();if(audioCtx.state==='suspended')audioCtx.resume()}catch{}}
-addEventListener('pointerdown',unlockAudio,true)
+let breeze
+function makeBreeze(ctx){
+ const bed=ctx.createGain(),buf=ctx.createBuffer(1,ctx.sampleRate*9,ctx.sampleRate)
+ const samples=buf.getChannelData(0)
+ for(let k=0;k<samples.length;k++)samples[k]=Math.random()*2-1
+ bed.gain.value=0;bed.connect(ctx.destination)
+ for(const [hz,rate,period,depth] of [[420,1,.071,130],[1050,.82,.043,245]]){
+  const wind=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),drift=ctx.createOscillator(),range=ctx.createGain()
+  wind.buffer=buf;wind.loop=true;wind.playbackRate.value=rate
+  filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=1.6
+  drift.frequency.value=period;range.gain.value=depth
+  drift.connect(range);range.connect(filter.frequency);wind.connect(filter);filter.connect(bed)
+  drift.start();wind.start()
+ }
+ bed.gain.setTargetAtTime(.052,ctx.currentTime,.65)
+ return bed
+}
+function unlockAudio(){
+ if(!prefs.sound||document.hidden)return
+ try{
+  audioCtx??=new (window.AudioContext||window.webkitAudioContext)()
+  if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{})
+  breeze??=makeBreeze(audioCtx)
+ }catch{}
+}
+for(const ev of ['pointerdown','touchend','click','keydown'])addEventListener(ev,unlockAudio,{capture:true,passive:true})
+document.addEventListener('visibilitychange',()=>{
+ if(!audioCtx)return
+ if(document.hidden)audioCtx.suspend().catch(()=>{})
+ else unlockAudio()
+})
 function chime(i){
  if(!prefs.sound||!audioCtx)return
  let t=audioCtx.currentTime,o=audioCtx.createOscillator(),v=audioCtx.createGain()
@@ -3668,7 +3708,7 @@ $('book').onclick=()=>{route=[];journal();$('journal').showModal()}
 $('closeBook').onclick=()=>$('journal').close()
 $('today').onclick=()=>{n=daily();$('journal').close();start()}
 $('surprise').onclick=()=>{const pool=sequence.slice(0,frontier()+1).filter(k=>k!==n);if(!pool.length)return;n=pool[Math.floor(Math.random()*pool.length)];$('journal').close();start()}
-$('sounds').onclick=()=>{prefs.sound=!prefs.sound;unlockAudio();chime(end);saveBook();journal()}
+$('sounds').onclick=()=>{prefs.sound=!prefs.sound;prefs.soundChosen=true;if(prefs.sound){unlockAudio();chime(end)}else audioCtx?.suspend().catch(()=>{});saveBook();journal()}
 $('speed').onclick=()=>{prefs.speed=(prefs.speed+1)%3;saveBook();journal()}
 $('auto').onclick=()=>{prefs.auto=!prefs.auto;saveBook();journal()}
 const lantern=new T.PointLight(0x9be8ff,.32,1.76);s.add(lantern)
