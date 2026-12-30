@@ -3643,7 +3643,7 @@ for(const kind of ['square','puff','brick'])for(let j=0;j<5;j++){
 }
 function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const root=new T.Group(),body=new T.Group(),head=new T.Group(),arms=[],legs=[],eyes=[]
- root.add(body);body.add(head);head.position.y=.791;let scarf=null
+ root.add(body);body.add(head);head.position.y=.812;let scarf=null
  const blend=(v,k)=>'#'+new T.Color(v).lerp(new T.Color(white),k).getHexString()
  const b=blend(tones[suit],suit===10?.035:.32),h=blend(tones[hue],.38),a=blend(tones[trim],.25),f=skins[face]
  let parent=body
@@ -3661,19 +3661,19 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const leg=new T.Group();root.add(leg);legs.push(leg);leg.position.set(u*.109,.218,0);parent=leg
  piece('square',plain?f:gear%2?ink:b,0,-.103,.009,.101,.112,.116,0,.009)
  if(!plain){
- piece('square',gear%2?b:fold,0,-.153,.117,.079,.031,.011,0,.002)
- piece('puff',a,0,-.144,.128,.045,.006,.003,u*.12,0)
+ piece('square',gear%2?b:fold,0,-.153,.13,.079,.031,.011,0,.002)
+ piece('puff',a,0,-.144,.144,.045,.006,.003,u*.12,0)
  }
- const arm=new T.Group();body.add(arm);arms.push(arm);arm.position.set(u*.188,.405,0);parent=arm
+ const arm=new T.Group();body.add(arm);arms.push(arm);arm.position.set(u*.217,.405,0);parent=arm
  piece('puff',base,0,-.137,0,.064,.148,.086,0,.009)
 
- if(!plain)piece('puff',a,0,-.181,.003,.065,.016,.082,0,.004)
+ if(!plain)piece('puff',a,0,-.185,.004,.068,.018,.089,0,.004)
 
  if(!plain){
  piece('puff',fold,u*.012,-.149,.081,.039,.008,.005,u*.25,0)
  piece('puff',seam,u*.014,-.137,.085,.028,.005,.004,u*.25,0)
  }
- if(!plain)piece('puff',f,0,-.242,.015,.065,.064,.084,0,.006)
+ if(!plain)piece('puff',f,0,-.254,.022,.065,.071,.085,0,.006)
  })
  parent=body
  piece('square',base,0,.317,0,.204,.201,.154)
@@ -3683,49 +3683,60 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  })
  parent=body
  if(rank(id)<2){
- piece('square',plain?seam:h,0,.291,-.159,.117,.106,.045,0,.006)
+ piece('square',plain?seam:h,0,.291,-.167,.117,.106,.045,0,.006)
  piece('square',plain?'#e1ded6':a,0,.334,-.201,.114,.044,.014,0,.004)
+ both(u=>piece('square',seam,u*.077,.265,-.214,.008,.047,.005,0,0))
  piece('gem',ink,0,.297,-.219,.018,.024,.008,0,0)
  }else{
  both(u=>piece('gem',a,u*.097,.231,-.214,.028,.054,.009,0,.003))
  }
  if(plain){
  piece('square',f,0,.182,.032,.199,.051,.098,0,0)
- piece('square',f,-.09,.314,.149,.047,.042,.007,-.055,.0035)
- piece('puff',ink,-.091,.337,.157,.038,.002,.003,-.04,0)
- piece('gem',a,-.09,.318,.158,.011,.014,.005,0,.001)
+ piece('square',f,-.09,.314,.163,.047,.042,.007,-.055,.0035)
+ piece('puff',ink,-.091,.337,.173,.038,.002,.003,-.04,0)
+ piece('gem',a,-.09,.318,.174,.011,.014,.005,0,.001)
  }
  if(!plain){
- if(gear%3===0)piece('square',a,0,.239,.142,.137,.052,.025,0,.005)
- if(gear%3===1)piece('square',ink,0,.292,.155,.004,.119,.004,0,0)
- if(gear%3===2)piece('square',a,0,.237,0,.211,.023,.158,0,.005)
+ if(gear%3===0)piece('square',a,0,.239,.158,.137,.052,.025,0,.005)
+ if(gear%3===1)piece('square',ink,0,.292,.166,.004,.119,.004,0,0)
+ if(gear%3===2)piece('square',a,0,.237,0,.211,.023,.169,0,.005)
  if(gear>=4){
  piece('square',a,0,.426,.009,.246,.046,.202,-.025,.007)
- piece('puff',a,.133,.411,.205,.065,.044,.036,-.25,.005)
- scarf=new T.Group();body.add(scarf);scarf.position.set(.13,.402,.203);parent=scarf
+ piece('puff',a,.13,.408,.217,.065,.044,.036,-.25,.005)
+ scarf=new T.Group();body.add(scarf);scarf.position.set(.125,.397,.227);parent=scarf
  piece('square',a,0,-.093,0,.044,.105,.019,0,.006)
  piece('square',gear===6?ink:h,0,-.163,.001,.045,.012,.02,0,0)
  piece('puff',blend(a,.32),-.021,-.077,.019,.006,.068,.004,-.08,0)
  for(let k=-1;k<=1;k++)piece('square',a,k*.029,-.205,0,.009,.017,.012,k*.11,0)
- scarf.rotation.z=.18;parent=body
+ scarf.rotation.set(-.075,0,.14)
+ piece('puff',fold,.017,-.082,.021,.005,.056,.003,.07,0)
+ parent=body
+ piece('puff',blend(a,.32),-.057,.424,.214,.122,.005,.004,-.025,0)
  }
- if(gear>=7)both(u=>piece('puff',h,u*.208,.301,.025,.077,.089,.092,-u*.17))
+ if(gear>=7){
+ both(u=>{
+ parent=arms[u===1?1:0]
+ piece('puff',h,0,-.076,.007,.077,.076,.098,-u*.1)
+ piece('puff',a,u*.013,-.089,.102,.042,.006,.005,u*.14,0)
+ })
+ parent=body
+ }
  if(gear===10)piece('gem',white,0,.298,.185,.037,.057,.014,0,.005)
 
  // Narrow welt, lapel folds and contrast stitching
  const thread=blend(a,.28)
  if(gear%3!==2)piece('square',h,0,.203,0,.201,.011,.158,0,.002)
  both(u=>{
- piece('puff',seam,u*.151,.269,.139,.008,.051,.011,-u*.24,0)
- if(gear<4)piece('square',a,u*.065,.422,.153,.069,.023,.013,u*.48,.004)
+ piece('puff',seam,u*.151,.269,.155,.008,.051,.011,-u*.24,0)
+ if(gear<4)piece('square',a,u*.065,.414,.164,.069,.023,.013,u*.48,.004)
  })
  if(gear!==10){
- for(let j=0;j<3;j++)piece('square',thread,-.119+j*.026,.295,.165,.007,.0028,.003,0,0)
- piece('square',base,-.092,.322,.154,.043,.039,.008,-.055,.004)
- piece('square',a,-.092,.349,.165,.041,.007,.004,-.055,0)
- piece('round',ink,-.092,.327,.164,.006,.006,.003,0,0)
+ for(let j=0;j<3;j++)piece('square',thread,-.119+j*.026,.295,.178,.007,.0028,.003,0,0)
+ piece('square',base,-.092,.322,.165,.043,.039,.008,-.055,.004)
+ piece('square',a,-.092,.349,.177,.041,.007,.004,-.055,0)
+ piece('round',ink,-.092,.327,.179,.006,.006,.003,0,0)
  }
- if(gear%3===1)for(let j=0;j<3;j++)piece('round',a,.023,.264+j*.047,.161,.008,.008,.005,0,.002)
+ if(gear%3===1)for(let j=0;j<3;j++)piece('round',a,.023,.264+j*.047,.172,.008,.008,.005,0,.002)
 
  }
  parent=head
@@ -3926,8 +3937,8 @@ function render(t,air,dress){
 
  head.rotation.z=.022*breath-.049*step+dir*.053*push
  if(scarf){
- scarf.rotation.z=.18+.035*breath-.391*dir*reach+.12*stride*settle
- scarf.rotation.x=-.063-.398*reach-.102*glide-.155*settle
+ scarf.rotation.z=.14+.025*breath-.23*dir*reach+.08*stride*settle
+ scarf.rotation.x=Math.min(-.075,-.09-.36*reach-.102*glide-.125*settle)
  }
  const blink=amp*Math.pow(Math.max(0,Math.cos(t*1.48+.38*Math.sin(t*.7))),220)
  for(const eye of eyes)eye.scale.y=eye.userData.rest*(1-.9*blink)
