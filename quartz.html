@@ -1127,7 +1127,7 @@ function enamel(key){
  c.lineCap=c.lineJoin='round'
  if(key==='direction'){
   const arrow=new Path2D('M128 50V201M61 134L128 201L195 134')
-  c.lineWidth=33;c.strokeStyle='#252629';c.stroke(arrow)
+  c.lineWidth=33;c.strokeStyle='#151a21a8';c.stroke(arrow)
   c.lineWidth=18;c.strokeStyle='#f6f4ee';c.stroke(arrow)
  }else{
   return seal(key,key==='A'?'#afe1d3':'#d7ccef')
@@ -1497,8 +1497,11 @@ function seal(key,color){
  const light=key==='switch'||key==='mine'
  const tone=light?'#252629':'#f6f4ee'
  c.beginPath();c.arc(128,128,119,0,Math.PI*2)
- c.fillStyle=light?'#f6f4ee':'#252629ed';c.fill()
- c.lineWidth=4;c.strokeStyle=light?'#252629':'#dadad488';c.stroke()
+ const glass=c.createLinearGradient(64,12,192,244)
+ glass.addColorStop(0,light?'#ffffffca':'#31394765')
+ glass.addColorStop(1,light?'#f6f4ee91':'#101520a0')
+ c.fillStyle=glass;c.fill()
+ c.shadowColor=light?'#ffffffaa':'#070b13b0';c.shadowBlur=9;c.shadowOffsetY=3
  c.translate(128,128);c.rotate(-Math.PI/4);c.scale(.88,1.04);c.translate(-128,-128)
  c.lineJoin=c.lineCap='round';c.lineWidth=17
  c.fillStyle=c.strokeStyle=tone
@@ -2898,27 +2901,6 @@ function decorate(i,base){
  i.motif.push(edge)
  }
 }
-function frostDeck(i){
- const cap=i.top.material,stone=i.rock.material
- const glass=scene.finish===2||(scene.finish>=14&&scene.finish<19)
- // Draw the supports before the translucent surface and its markings.
- i.pen.renderOrder=-5;i.rock.renderOrder=-4
- i.capOutline.renderOrder=-3;i.top.renderOrder=-2
- for(const rim of [i.pen,i.capOutline]){
-  rim.material.transparent=true
-  rim.material.depthWrite=false
- }
- i.pen.material.opacity=.16
- stone.transparent=true
- stone.opacity=glass?.48:.83
- const edge=i.capOutline.material
- edge.color.setHex(i.active?0xf6fffe:0xd9e6ef)
- edge.opacity=i.active?.46:.26
- cap.transparent=true
- cap.opacity=i.active?.88:glass?.54:.72
- cap.roughness=Math.min(cap.roughness,.32)
- cap.metalness=Math.min(cap.metalness,.24)
-}
 function paintTile(i){
  if(!i.rock)return
  let rock=i.rock,shape=scene.shape
@@ -2955,7 +2937,7 @@ i.etching.visible=!shape&&!scene.pattern
  mat.emissive.copy(mat.color);mat.emissiveIntensity=.72;mat.color.multiplyScalar(.2)
  rock.material.emissive.copy(rock.material.color);rock.material.emissiveIntensity=shape?.51:.045;rock.material.color.multiplyScalar(shape?.39:.89)
  }
- dressBoard(i);frostDeck(i);for(const [k,o] of i.motif.entries()){
+ dressBoard(i);for(const [k,o] of i.motif.entries()){
   o.visible=!!scene.pattern&&!i.kind&&!i.badge&&!i.rune&&!i.token&&!i.timer&&i!==end&&!i.arrow
   const a=k*Math.PI*.5+(scene.pattern===1?Math.PI*.25:0)
   o.position.set(i.x+.32*Math.cos(a),.013,i.z+.32*Math.sin(a))
