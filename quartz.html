@@ -2898,6 +2898,27 @@ function decorate(i,base){
  i.motif.push(edge)
  }
 }
+function frostDeck(i){
+ const cap=i.top.material,stone=i.rock.material
+ const glass=scene.finish===2||(scene.finish>=14&&scene.finish<19)
+ // Draw the supports before the translucent surface and its markings.
+ i.pen.renderOrder=-5;i.rock.renderOrder=-4
+ i.capOutline.renderOrder=-3;i.top.renderOrder=-2
+ for(const rim of [i.pen,i.capOutline]){
+  rim.material.transparent=true
+  rim.material.depthWrite=false
+ }
+ i.pen.material.opacity=.16
+ stone.transparent=true
+ stone.opacity=glass?.48:.83
+ const edge=i.capOutline.material
+ edge.color.setHex(i.active?0xf6fffe:0xd9e6ef)
+ edge.opacity=i.active?.46:.26
+ cap.transparent=true
+ cap.opacity=i.active?.88:glass?.54:.72
+ cap.roughness=Math.min(cap.roughness,.32)
+ cap.metalness=Math.min(cap.metalness,.24)
+}
 function paintTile(i){
  if(!i.rock)return
  let rock=i.rock,shape=scene.shape
@@ -2934,7 +2955,7 @@ i.etching.visible=!shape&&!scene.pattern
  mat.emissive.copy(mat.color);mat.emissiveIntensity=.72;mat.color.multiplyScalar(.2)
  rock.material.emissive.copy(rock.material.color);rock.material.emissiveIntensity=shape?.51:.045;rock.material.color.multiplyScalar(shape?.39:.89)
  }
- dressBoard(i);for(const [k,o] of i.motif.entries()){
+ dressBoard(i);frostDeck(i);for(const [k,o] of i.motif.entries()){
   o.visible=!!scene.pattern&&!i.kind&&!i.badge&&!i.rune&&!i.token&&!i.timer&&i!==end&&!i.arrow
   const a=k*Math.PI*.5+(scene.pattern===1?Math.PI*.25:0)
   o.position.set(i.x+.32*Math.cos(a),.013,i.z+.32*Math.sin(a))
