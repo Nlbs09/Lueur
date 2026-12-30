@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:#e9ebef;background:#08090d;text-align:center;font:14px system-ui;user-select:none;-webkit-user-select:none}
-canvas{position:fixed;inset:0;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#152232,#080d19 47%,#020307)}
+canvas{position:fixed;inset:0;touch-action:none;background:transparent}
 header,footer{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);pointer-events:none;z-index:1}
 header{top:max(7%,env(safe-area-inset-top));font:400 18px system-ui;letter-spacing:.38em;text-indent:.38em}
 small{display:block;color:#a6aeb9;font:500 10px system-ui;letter-spacing:.16em;margin-top:8px}
@@ -814,7 +814,7 @@ function choices(p){let a=p.at(-1),b=p.at(-2),phase=phaseOf(p);let due=cells.fin
 function advance(p,i){return i.portal?[...p,i,i.portal]:[...p,i]}
 function solve(p,budget={left:7000}){if(--budget.left<0)return false;if(p.every((i,k)=>i===cells[k]))return true;let left=cells.filter(i=>!p.includes(i));if(left.some(i=>i!=end&&left.filter(j=>near(i,j)||i.portal===j||j.portal===i).length+Number(near(i,p.at(-1)))<2))return false;return p.at(-1)==end||choices(p).some(i=>solve(advance(p,i),budget))}
 const T=THREE,R=new T.WebGLRenderer({alpha:true,antialias:true}),s=new T.Scene,C=new T.OrthographicCamera(-4,4,4,-4,.1,100),board=new T.Group(),hero=new T.Group(),ray=new T.Raycaster()
-document.body.append(R.domElement);s.add(board,hero,new T.HemisphereLight(0xe4efff,0x6379a0,1.23))
+R.domElement.id="vitrilBoard";document.body.append(R.domElement);s.add(board,hero,new T.HemisphereLight(0xe4efff,0x6379a0,1.23))
 let sun=new T.DirectionalLight(0xfff7ee,1.85);sun.position.set(-4,8,4);s.add(sun);let edgeLight=new T.DirectionalLight(0xa2d5ff,1.52);edgeLight.position.set(1,2,-5);s.add(edgeLight)
 function mesh(parent,g,color,x=0,y=0,z=0,lit=false){
  let o=new T.Mesh(g,lit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.65}))
@@ -2221,7 +2221,13 @@ padInput.onpointerdown=e=>{if(!nativePointer(e))boardDown(e)}
 padInput.onpointermove=e=>{if(!nativePointer(e))boardMove(e)}
 padInput.onpointerup=e=>{if(!nativePointer(e))boardUp(e)}
 if(nativeBoardTouch){
+ document.documentElement.classList.add("installedGame")
  const relayTouch=e=>{
+  if(document.querySelector('dialog[open]')||e.target.closest('button,a,input,select,textarea,[role="button"],dialog'))return
+  if(e.type==='touchstart'){
+   const p=e.changedTouches[0],r=padInput.getBoundingClientRect()
+   if(!p||!r.width||!r.height||p.clientX<r.left||p.clientX>r.right||p.clientY<r.top||p.clientY>r.bottom)return
+  }
   if(e.cancelable)e.preventDefault()
   if(e.type==='touchcancel'||e.touches.length>1){clearFinger();return}
   const start=e.type==='touchstart'
@@ -2233,7 +2239,7 @@ if(nativeBoardTouch){
   else boardUp(p)
  }
  for(const name of ['touchstart','touchmove','touchend','touchcancel'])
-  padInput.addEventListener(name,relayTouch,{passive:false})
+  document.addEventListener(name,relayTouch,{capture:true,passive:false})
 }
 onkeydown=e=>{
  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||lockedInput())return
@@ -4702,4 +4708,10 @@ html body dialog#home[open] #choicesHome #reviewLesson{margin-top:8px;padding:0 
 html body dialog#home[open] #choicesHome #journeys button:active{filter:brightness(1.25)}
 }
 @media(prefers-reduced-transparency:reduce){:root{--glass:#21242b;--frost:none}html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open]{background:#f6f6f8!important}}
-</style><style>html body #home #opening h1{display:inline-flex!important;align-items:center;gap:.22em;letter-spacing:-.04em!important;text-indent:0!important;font-size:clamp(25px,min(10vw,6.6dvh),58px)!important;font-weight:600!important;color:#fff!important;text-shadow:0 2px 12px #11192880!important}</style></body></html>
+</style><style>html body #home #opening h1{display:inline-flex!important;align-items:center;gap:.22em;letter-spacing:-.04em!important;text-indent:0!important;font-size:clamp(25px,min(10vw,6.6dvh),58px)!important;font-weight:600!important;color:#fff!important;text-shadow:0 2px 12px #11192880!important}</style><style>
+body>canvas#vitrilBoard{background:transparent!important;pointer-events:auto}
+body>canvas:is(#vista,#weatherLayer),#fallWarning,#payout,#gain{pointer-events:none!important}
+body dialog:not([open]){display:none!important}
+html.installedGame body:not(:has(dialog[open])) :is(header,footer,#lab,header *,footer *){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.installedGame body #vitrilBoard{width:100%!important;height:100%!important}
+</style></body></html>
