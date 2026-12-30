@@ -4557,4 +4557,34 @@ html body #home #choicesHome #journeys #peaceMode{background:#d6efebf5!important
 #journeys em{font-weight:650;opacity:.72;margin-top:3px}
 body:has(#menu[open],#chCard[open])>canvas:not(#vista){visibility:hidden}
 @media(max-height:620px){html body #home #choicesHome #journeys button{height:72px!important;gap:2px}}
+</style><style id="ios-finish">
+:root{--frost:blur(26px) saturate(135%);--glass:#191d25bc;--edge:1px solid #ffffff3b;--lift:inset 0 1px 0 #ffffff22,0 10px 32px #07111f25}
+html body :is(dialog,header,footer) :is(button,h1,h2,h3,p,strong,small,em,select){font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif!important;-webkit-font-smoothing:antialiased}
+html body #home #opening h1{font-size:clamp(44px,8dvh,72px)!important;letter-spacing:-.065em!important}
+html body #home #opening h1:before{display:none!important}
+html body #home #opening #subtitle{font-size:15px!important;font-weight:500;letter-spacing:-.02em}
+html body #home #choicesHome,html body:not(.rewind) footer #dockBar,html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open],html body dialog#menu#menu #mapNav{
+background:var(--glass)!important;border:var(--edge)!important;box-shadow:var(--lift)!important;-webkit-backdrop-filter:var(--frost)!important;backdrop-filter:var(--frost)!important;border-radius:30px!important;color:white!important}
+html body #home #choicesHome{width:min(93vw,398px);padding:10px 10px 4px;box-sizing:border-box;bottom:max(14px,env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;touch-action:pan-y}
+html body #home #choicesHome #journeys{gap:7px}
+html body #home #choicesHome #journeys button{background:#fffffff2!important;color:#191b20!important;box-shadow:none!important;border-radius:21px!important;padding:10px clamp(8px,3vw,16px)!important}
+html body #home #choicesHome #journeys #peaceMode{background:#ffffff21!important;color:white!important;border-color:#ffffff20!important}
+#journeys strong:after{font-size:1.15em;line-height:1;font-weight:400}
+html body #home #choicesHome .two{margin:8px 0 0;gap:7px}
+html body #home #choicesHome .two button{height:46px!important;font-size:clamp(12px,3.55vw,15px)!important;border-radius:17px!important;background:#ffffff15!important;border:0!important;gap:6px;min-width:0;padding:0 4px!important}
+html body #home #choicesHome #reviewLesson{background:transparent!important;text-shadow:none;color:#ffffffdb!important;margin:1px auto 0;height:44px;min-height:44px}
+html body :is(#world,#look,#rules,#journal,#lostTile)[open]{max-width:96vw!important}
+html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open]{background:#f6f6f8ed!important;color:#191b20!important}
+html body :is(#world,#look,#rules,#journal,#lostTile) :is(h2,h3,.sheetHead){letter-spacing:-.035em!important;color:#191b20!important}
+html body :is(#world,#look,#rules,#journal,#lostTile) :is(#saveWorld,#wear,#resume,#retryTile,#closeBook):enabled,html body dialog#menu#menu #mapFoot #embark:enabled,html body dialog#chCard#chCard #chPlay,html body.teaching.lessonDone footer #lessonStart{border-radius:100px!important;background:#fafafa!important;color:#191b20!important;box-shadow:0 3px 12px #0001!important;border:0!important}
+html body dialog#menu#menu #mapNav{padding:3px;box-sizing:border-box;max-width:94vw}
+html body dialog#menu#menu #mapNav :is(#jumpLand,button){color:white!important;background:transparent!important;box-shadow:none!important;border:0!important}
+html body dialog#menu#menu #mapFoot button,html body header nav button{border-radius:100px!important}
+html body:not(.rewind) footer #dockBar{border-radius:60px!important}
+html body footer #dockBar #help{color:white!important}
+@media(max-height:640px){html body #home #choicesHome{padding:6px 6px 0;bottom:max(4px,env(safe-area-inset-bottom));border-radius:25px!important}html body #home #choicesHome .two{margin-top:5px}}
+@media(orientation:landscape) and (max-height:600px){html body #home #choicesHome{width:46vw}}
+@media(prefers-reduced-transparency:reduce){:root{--glass:#21242b;--frost:none}}
+html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open] :is(#saveWorld,#wear,#resume,#retryTile,#closeBook):enabled{background:#202125!important;color:white!important}
+@media(orientation:landscape) and (max-width:740px){html body #home #choicesHome #journeys{grid-template-columns:1fr}html body #home #choicesHome #journeys button{height:auto!important;min-height:68px}}
 </style></body></html>
