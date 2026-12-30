@@ -3655,15 +3655,24 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const both=fn=>{for(const u of [-1,1])fn(u)}
  const plain=gear===0,base=plain?f:b
  const seam=blend(base,.34)
+ const fold='#'+new T.Color(base).lerp(new T.Color(ink),.24).getHexString()
 
  both(u=>{
  const leg=new T.Group();root.add(leg);legs.push(leg);leg.position.set(u*.109,.218,0);parent=leg
  piece('square',plain?f:gear%2?ink:b,0,-.103,.009,.101,.112,.116,0,.009)
+ if(!plain){
+ piece('square',gear%2?b:fold,0,-.153,.117,.079,.031,.011,0,.002)
+ piece('puff',a,0,-.144,.128,.045,.006,.003,u*.12,0)
+ }
  const arm=new T.Group();body.add(arm);arms.push(arm);arm.position.set(u*.188,.405,0);parent=arm
  piece('puff',base,0,-.137,0,.064,.148,.086,0,.009)
 
  if(!plain)piece('puff',a,0,-.181,.003,.065,.016,.082,0,.004)
 
+ if(!plain){
+ piece('puff',fold,u*.012,-.149,.081,.039,.008,.005,u*.25,0)
+ piece('puff',seam,u*.014,-.137,.085,.028,.005,.004,u*.25,0)
+ }
  if(!plain)piece('puff',f,0,-.242,.015,.065,.064,.084,0,.006)
  })
  parent=body
@@ -3696,6 +3705,8 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  scarf=new T.Group();body.add(scarf);scarf.position.set(.13,.402,.203);parent=scarf
  piece('square',a,0,-.093,0,.044,.105,.019,0,.006)
  piece('square',gear===6?ink:h,0,-.163,.001,.045,.012,.02,0,0)
+ piece('puff',blend(a,.32),-.021,-.077,.019,.006,.068,.004,-.08,0)
+ for(let k=-1;k<=1;k++)piece('square',a,k*.029,-.205,0,.009,.017,.012,k*.11,0)
  scarf.rotation.z=.18;parent=body
  }
  if(gear>=7)both(u=>piece('puff',h,u*.208,.301,.025,.077,.089,.092,-u*.17))
@@ -3775,9 +3786,14 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  if(hair===8&&bare)for(let j=-1;j<=1;j++)piece('cone',j?color:strand,j*.078,.335,.04,.063,.071,.103,-.24)
  }
  if(hat!==17)piece('square',color,0,.08-length*.45,-.194,.313,length+.087,.059,0,.006)
+ if(hat!==17)for(let k=-2;k<=2;k++){
+ const len=length*(1-.09*Math.abs(k))
+ piece('puff',k%2?strand:color,k*.109,.014-length*.51,-.247,.054,len,.015,k*.044,0)
+ }
  const side=audio?.262:.313
  both(u=>{
  const lock=piece('puff',color,u*side,.052-length*.42,audio?.185:.112,audio?.03:.053,length,.089,-u*.046,.005)
+ if(!audio&&hair!==8)piece('puff',strand,u*.332,.049-length*.42,.193,.011,length*.69,.009,-u*.046,0)
  if(hair===7)for(let j=0;j<4;j++)piece('puff',j===3?a:color,u*(.321+.012*(j%2)),-.142-j*.059,.042,.049,.048,.045,0,.005)
  })
  const count=hair===3?7:hair===6?2:hair===8?3:hair===1?3:5
@@ -3787,6 +3803,7 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const y=(helmet?.129:band?.089:.184)+(hair===1?.036*t:hair===6?.012:.012*Math.cos(4*j))
  const z=.025+faceDepth(kind,x,y)+.003
  if(rank(id)===3&&Math.abs(x)<.088)continue
+ if(bare&&j%2===0&&hair!==8)piece('puff',blend(color,.23),x-.009,y+.023,z+.030,hair===3?.021:.008,hair===3?.008:.032,.004,hair===6?-.29*t:-.29,0)
  piece('puff',j%3===0?strand:color,x,y,z,hair===6?.148:hair===1?.07:.059,band?.03:helmet?.049:hair===3?.061:.088,.031,hair===6?-.29*t:hair===3?0:-.29,.004)
  }
  }
