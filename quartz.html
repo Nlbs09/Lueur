@@ -4594,4 +4594,19 @@ html body dialog#menu#menu :is(#mapHead,#mapFoot,#mapNav) :is(button,select),
 html body dialog#chCard[open],html body #lab,
 html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open] :is(.sheetHead,#turn,#cost,#worldPay,#tabs,#tools,button:not(.active,.selected,[aria-pressed=true],.swatches button,.realm,.land button,#rack button)){
 border:0!important;box-shadow:none!important}
+</style><style id="glass-layer">
+@media screen {
+:root{--glass:rgba(15,20,29,.48);--frost:blur(17px) saturate(130%);--lift:0 6px 22px #09111c12}
+html body #home #choicesHome #journeys #adventureMode{background:#ffffffb8!important}
+html body #home #choicesHome #journeys #peaceMode,html body #home #choicesHome .two button{background:#09111c40!important;text-shadow:0 1px 3px #0005}
+html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open]{background:rgba(248,249,251,.69)!important}
+html body dialog:is(#rules,#journal,#lostTile)::backdrop{background:#08152830;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body dialog:is(#look,#world,#rules,#journal,#lostTile)[open] :is(button,select):not(.active,.selected,.realm,.swatches button,.land button,#colors button,#skies button,[aria-pressed=true],[style*="background"],#wear,#saveWorld,#resume,#retryTile,#closeBook,#today){background-color:#ffffff64!important;color:#141822!important}
+html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open] :is(#saveWorld,#wear,#resume,#retryTile,#closeBook):enabled{background:#10141aca!important}
+html body dialog#menu#menu #mapFoot #embark:enabled,html body dialog#chCard#chCard #chPlay,html body dialog#chCard #chTheme,html body.teaching.lessonDone footer #lessonStart,html body.teaching.rewind footer #dockBar #back{background:#ffffffbd!important;color:#121923!important;-webkit-backdrop-filter:var(--frost)!important;backdrop-filter:var(--frost)!important}
+html body dialog#menu#menu #mapFoot #again,html body dialog#menu#menu #mapHead #leaveMap{background:#10182670!important;color:white!important}
+html body dialog#menu:after,html body dialog#chCard:after{background:linear-gradient(#07152494,transparent 42%,#07152424 58%,#071524aa)}
+html body header nav button,html body header :is(#num,#points,#rulesBtn,#elevation),html body #lab,html body:not(.teaching) footer #msg:not(:empty){background:#1018246b!important;-webkit-backdrop-filter:var(--frost)!important;backdrop-filter:var(--frost)!important;border-radius:32px!important}
+}
+@media(prefers-reduced-transparency:reduce){:root{--glass:#21242b;--frost:none}html body dialog:is(#world,#look,#rules,#journal,#lostTile)[open]{background:#f6f6f8!important}}
 </style></body></html>
