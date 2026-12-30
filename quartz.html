@@ -1085,6 +1085,7 @@ let dust=new T.Points(stars,new T.PointsMaterial({color:0xc9dfff,size:1.55,trans
 const $=id=>document.getElementById(id)
 try{n=order.indexOf(Number(localStorage[runKey('quartz1_')])||0);if(!maps[n])n=0}catch{}
 function fit(){
+ if(!innerWidth||!innerHeight)return
  let w=innerWidth,h=innerHeight,ratio=w/h
  R.setPixelRatio(Math.min(1.35,devicePixelRatio,1440/w,1240/h));R.setSize(w,h)
  let bounds=new T.Box3()
@@ -2059,6 +2060,9 @@ $('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start(true)}
 $('help').onclick=()=>{route=[];if(win)return;hints++;storeRun();let i=path.every((o,k)=>cells[k]===o)?cells[path.length]:choices(path).sort((a,b)=>Number(risky(a,path))-Number(risky(b,path))).find(j=>solve(advance(path,j)));if(i){mark.visible=true;mark.tile=i;mark.position.set(i.x,.03+i.lift,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
 let touch=null
 const padInput=R.domElement
+const nativeBoardTouch=('ontouchstart' in window||navigator.maxTouchPoints>0)&&
+ (navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||!window.PointerEvent)
+function nativePointer(e){return nativeBoardTouch&&e.pointerType==='touch'}
 function pointerRay(e){
  const rect=padInput.getBoundingClientRect()
  ray.setFromCamera({x:(e.clientX-rect.left)*2/rect.width-1,y:1-(e.clientY-rect.top)*2/rect.height},C)
@@ -2090,7 +2094,7 @@ function tileAt(e,tolerance=.1){
 function clearFinger(){touch=null}
 function handles(e){return touch&&touch.id===e.pointerId}
 function lockedInput(){return exhausted()||!!document.querySelector('dialog[open]')||!!collapse?.dropping}
-padInput.onpointerdown=e=>{
+function boardDown(e){
  if(!e.isPrimary){clearFinger();return}
  clearFinger()
  if(e.button!==0||lockedInput()||(riding()&&(!flight?.jump||flight.raft||training))||win&&!training||training&&route.length)return
@@ -2098,7 +2102,7 @@ padInput.onpointerdown=e=>{
  const onHero=!training&&ray.intersectObject(rig,true).some(hit=>hit.object.visible&&hit.object.isMesh)
  if(!training&&(tile||onHero))route=[]
  touch={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,tile,onHero,origin:path.at(-1),used:0,drag:false,lesson:training?.stage}
- try{padInput.setPointerCapture(e.pointerId)}catch{}
+ if(!e.nativeTouch)try{padInput.setPointerCapture(e.pointerId)}catch{}
 }
 function traceFinger(e){
  const g=touch
@@ -2129,16 +2133,31 @@ function traceFinger(e){
  }
  g.lastX=x;g.lastY=y
 }
-padInput.onpointermove=e=>{
+function boardMove(e){
  if(!handles(e))return
  if(lockedInput()){clearFinger();return}
  if(touch.onHero||touch.tile===touch.origin)traceFinger(e)
 }
-for(const type of ['pointercancel','lostpointercapture'])padInput.addEventListener(type,e=>{if(handles(e))clearFinger()})
+for(const type of ['pointercancel','lostpointercapture'])padInput.addEventListener(type,e=>{if(!nativePointer(e)&&handles(e))clearFinger()})
 function haltGesture(){clearFinger();if(!training)route=[]}
 window.addEventListener('blur',haltGesture)
 document.addEventListener('visibilitychange',haltGesture)
-window.addEventListener('resize',()=>{if(touch?.drag)clearFinger()})
+let boardFitId=0
+function refreshBoard(){
+ cancelAnimationFrame(boardFitId)
+ boardFitId=requestAnimationFrame(()=>{
+  if(!document.hidden&&innerWidth>0&&innerHeight>0&&path.length){
+   fit();C.updateMatrixWorld(true)
+  }
+ })
+}
+function resumeBoard(){clearFinger();refreshBoard()}
+window.addEventListener('pageshow',resumeBoard)
+window.addEventListener('pagehide',clearFinger)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeBoard()})
+window.visualViewport?.addEventListener('resize',refreshBoard)
+padInput.addEventListener('webglcontextrestored',resumeBoard)
+document.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))resumeBoard()},true)
 padInput.style.touchAction='none'
 padInput.addEventListener('contextmenu',e=>e.preventDefault())
 document.addEventListener('pointerdown',e=>{if(e.target!==padInput||!e.isPrimary)haltGesture()},true)
@@ -2162,7 +2181,7 @@ function swipe(dx,dy){
  if(dest){route=[];step(dest)}else touchSpike(cells.find(i=>i.spikes&&match(i)&&near(i,a)))
  
 }
-padInput.onpointerup=e=>{
+function boardUp(e){
  if(!handles(e))return
  const g=touch,dx=e.clientX-g.x,dy=e.clientY-g.y,len=Math.hypot(dx,dy)
  if(!lockedInput()&&riding()&&flight?.jump&&!flight.raft&&!win&&!training&&!g.used&&len<18&&g.origin===path.at(-1)&&choices(path).includes(g.tile)&&!unsafe(g.tile,path)){
@@ -2197,6 +2216,24 @@ padInput.onpointerup=e=>{
  if(target.wall===path.at(-1)){$('msg').textContent='Barrière · contourne les rails orange.';return}
  if(touchSpike(target))return
  if(prefs.auto&&!path.includes(target)){route=[];travel(target)}
+}
+padInput.onpointerdown=e=>{if(!nativePointer(e))boardDown(e)}
+padInput.onpointermove=e=>{if(!nativePointer(e))boardMove(e)}
+padInput.onpointerup=e=>{if(!nativePointer(e))boardUp(e)}
+if(nativeBoardTouch){
+ const relayTouch=e=>{
+  if(e.cancelable)e.preventDefault()
+  if(e.type==='touchcancel'||e.touches.length>1){clearFinger();return}
+  const start=e.type==='touchstart'
+  const point=Array.from(e.changedTouches).find(t=>start||touch?.id==='finger-'+t.identifier)
+  if(!point)return
+  const p={clientX:point.clientX,clientY:point.clientY,pointerId:'finger-'+point.identifier,isPrimary:true,button:0,nativeTouch:true}
+  if(start)boardDown(p)
+  else if(e.type==='touchmove')boardMove(p)
+  else boardUp(p)
+ }
+ for(const name of ['touchstart','touchmove','touchend','touchcancel'])
+  padInput.addEventListener(name,relayTouch,{passive:false})
 }
 onkeydown=e=>{
  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||lockedInput())return
