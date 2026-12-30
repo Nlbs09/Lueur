@@ -445,7 +445,7 @@ body #chCard[open]{display:flex!important;position:fixed!important;inset:0!impor
 #chCard #chTip{font:14px/1.45 system-ui;max-width:29ch;margin:5px auto}
 body #chCard #chPlay{background:#17171b!important;color:white!important;border-radius:15px!important;width:100%!important;height:45px!important;min-height:40px}
 @media(prefers-reduced-motion:no-preference){#chCard[open]>*{animation:chapterIn .42s ease-out both}@keyframes chapterIn{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}}
-</style><dialog id="chCard" aria-labelledby="chName"><small id="chBefore"></small><b id="chNo"></b><div id="chapterIsland" aria-hidden="true"></div><strong id="chName"></strong><b id="chTheme"></b><p id="chTip"></p><button id="chPlay"></button></dialog><dialog id="lostTile"><h2>Dalle effondrée</h2><p id="lostText"></p><button id="retryTile">Réessayer</button><button id="leaveTile">Menu</button></dialog><style>
+</style><dialog id="chCard" aria-labelledby="chName"><small id="chBefore"></small><b id="chNo"></b><div id="chapterIsland" aria-hidden="true"></div><strong id="chName"></strong><b id="chTheme"></b><p id="chTip"></p><button id="chPlay"></button></dialog><dialog id="lostTile"><h2 id="lossTitle">Dalle effondrée</h2><p id="lostText"></p><button id="retryTile">Réessayer</button><button id="leaveTile">Menu</button></dialog><style>
 body dialog#menu[open]{position:fixed!important;inset:0!important;transform:none!important;display:grid!important;grid-template-rows:auto auto 1fr auto!important;place-items:center!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;padding:max(15px,env(safe-area-inset-top)) 15px max(16px,env(safe-area-inset-bottom))!important;background:radial-gradient(ellipse at 75% 15%,#fce5b569,transparent 51%),linear-gradient(155deg,#d9e7e2,#9cbac1 54%,#527080)!important;color:#18323c!important;overflow:auto!important}
 #mapHead,#mapFoot,#mapNav{display:flex;align-items:center;justify-content:space-between;width:min(94vw,610px);gap:10px}
 #mapHead strong{font:800 21px system-ui;letter-spacing:-.8px}
@@ -466,6 +466,10 @@ body #menu #mapLand button[aria-pressed=true]{background:#183743!important;color
 #travelerPin{position:absolute;pointer-events:none;transform:translate(-50%,-128%);width:clamp(42px,8.5vh,68px);z-index:4;filter:drop-shadow(0 5px 3px #12283b42)}
 #travelerPin img{width:100%;display:block}
 #mapFoot{justify-content:center;flex-wrap:wrap}
+#lifeRow{display:inline-flex;gap:3px;margin-right:7px;vertical-align:middle;align-items:center}
+#lifeRow svg{width:13px!important;height:13px!important;fill:#ff998b!important;stroke:#342436!important;stroke-width:1.3!important}
+#lifeRow svg.empty{fill:#252b3b!important;stroke:#d2cbd4!important}
+@media(prefers-reduced-motion:no-preference){#lifeRow .hit{animation:lifeHit .42s ease-out}@keyframes lifeHit{40%{transform:scale(1.38);opacity:.45}}}
 body #lostTile{background:#fffaf0!important;color:#182934!important;text-align:center;padding:24px!important;border-radius:24px!important;width:min(330px,85vw)!important}
 body #lostTile button{padding:10px 16px!important;background:#183743!important;color:white!important;border-radius:18px!important;margin:5px}
 @media(max-height:520px){body #menu[open]{padding:6px!important}#mapPanel{min-height:295px}#mapNav{margin:4px auto}#mapSummary,#mapState{padding:3px 0}}
@@ -1299,7 +1303,7 @@ function storeRun(){
  if(training)return
  try{
   const k='quartz1_peak_run_'+order[n]
-  if(win||cells.some(i=>i.broken)||path.length===1&&!mistakes&&!hints&&!redoSteps.length&&!cells.some(i=>i.spent))localStorage.removeItem(k)
+  if(win||riskState.lives===0||cells.some(i=>i.broken)||riskState.lives===3&&path.length===1&&!mistakes&&!hints&&!redoSteps.length&&!cells.some(i=>i.spent))localStorage.removeItem(k)
   else localStorage.setItem(k,JSON.stringify({layoutCode,wear:cells.map(i=>i.spent||0),riskState,p:path.map(i=>cells.indexOf(i)),r:redoSteps.map(i=>cells.indexOf(i)),mistakes,hints}))
  }catch{}
 }
@@ -1307,7 +1311,7 @@ function restoreRun(){
  try{
   const data=JSON.parse(localStorage.getItem('quartz1_peak_run_'+order[n]))
   if(!data||(data.layoutCode||sentiers[n])!==layoutCode)return
-  if(data.riskState)riskState=data.riskState
+  if(data.riskState)riskState={lives:3,...data.riskState,hurt:null}
   if(data.wear)cells.forEach((i,j)=>{if(i.kind==='crack')i.spent=Math.min(durability(i),Math.max(0,data.wear[j]||0))})
   function read(indices){
    let p=[cells[0]]
@@ -1456,15 +1460,42 @@ function durability(i){
  return n<12?3:[3,3.5,4,2.5][(n+cells.indexOf(i))%4]
 }
 function remaining(i){return Math.max(0,durability(i)-(i.spent||0))}
+function livesEnabled(){return !training&&!review(n)&&n>=3}
+function drawLives(){
+ if(!livesEnabled())return
+ const row=document.createElement('span')
+ row.id='lifeRow';row.setAttribute('role','img')
+ row.setAttribute('aria-label',riskState.lives+' sur 3 vies')
+ for(let j=0;j<3;j++){
+ const icon=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ icon.setAttribute('viewBox','0 0 24 24')
+ icon.innerHTML='<path style="fill:inherit;stroke:inherit" d="M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z"/>'
+ if(j>=riskState.lives)icon.classList.add('empty')
+ if(j===riskState.lives&&riskState.hurt)icon.classList.add('hit')
+ row.append(icon)
+ }
+ $('rulesBtn').prepend(row)
+ if(!riskState.hurt)return
+ const reason=riskState.hurt;riskState.hurt=null
+ if(!riskState.lives){
+ route=[];touch=null
+ $('lossTitle').textContent='Plus de vies'
+ $('lostText').textContent=reason+' · Repars au début du niveau avec 3 cœurs. Ta progression est conservée.'
+ $('retryTile').textContent='Rejouer · 3 vies'
+ $('lostTile').showModal()
+ }else $('msg').textContent=reason+' · −1 cœur · '+riskState.lives+(riskState.lives===1?' vie restante':' vies restantes')
+}
 function collapseSummary(){
  const broken=cells.find(i=>i.broken)
  if(!broken||$('lostTile').open)return
- $('lostText').textContent='Cette dalle est tombée. Elle reviendra à la prochaine tentative.'+(broken.loss?'  −'+broken.loss+' pts.':'')
+ $('lossTitle').textContent='Dalle effondrée'
+ $('retryTile').textContent='Réessayer'
+ $('lostText').textContent=(livesEnabled()?'−1 cœur · '+riskState.lives+(riskState.lives===1?' vie restante. ':' vies restantes. '):'')+'La dalle reviendra au prochain essai.'+(broken.loss?'  −'+broken.loss+' pts.':'')
  $('lostTile').showModal()
 }
 $('lostTile').oncancel=e=>e.preventDefault()
-$('retryTile').onclick=()=>{$('lostTile').close();start(true)}
-$('leaveTile').onclick=()=>{$('lostTile').close();start(true);showMenu()}
+$('retryTile').onclick=()=>{$('lostTile').close();start(true,riskState.lives||3)}
+$('leaveTile').onclick=()=>{$('lostTile').close();start(true,riskState.lives||3);showMenu()}
 addEventListener('pagehide',()=>{if(collapse&&!collapse.dropping)storeRun()})
 document.addEventListener('visibilitychange',()=>{if(collapse){collapse.last=performance.now()/1000;if(document.hidden&&!collapse.dropping)storeRun()}})
 function clearCollapse(){
@@ -1536,6 +1567,8 @@ function limit(){return Math.max(0,21-riskState.paid)}
 function backFee(){return 0}
 function payLoss(cost,why){
  if(training||review(n)||n<3)return
+ riskState.lives=Math.max(0,riskState.lives-1)
+ riskState.hurt=why
  let amount=Math.min(cost,limit(),pr.balance())
  if(amount<=0)return
  riskState.paid+=amount;changePts(-amount,why)
@@ -1595,14 +1628,14 @@ function frontier(){
  return idx<0?sequence.length-1:idx
 }
 function unlocked(k){const idx=sequence.indexOf(k);return idx>=0&&idx<=frontier()}
-function start(reset=false){
+function start(reset=false,hearts=3){
  if(!training&&!unlocked(n))n=sequence[frontier()]
 clearCollapse();clearTimeout(flash.timeout);$("gain").textContent="";redoSteps=[];route=[];mistakes=0;hints=0;
  touch=null;
  board.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(training?'RRRDLLLDRRR':maps[n]);special();carryRule();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  let secretTile=cells.filter(i=>!i.relay&&i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip&&!i.twin&&!i.beat)
- riskSetup(secretTile,reset);specials(secretTile);sommet();obstacles();secretTile=secretTile.filter(i=>!i.wall&&!i.spikes&&!i.arrow&&!i.kind&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
+ riskSetup(secretTile,reset);riskState.lives=hearts;specials(secretTile);sommet();obstacles();secretTile=secretTile.filter(i=>!i.wall&&!i.spikes&&!i.arrow&&!i.kind&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
  for(let i of cells){
  const first=board.children.length;riskArt(i);makeRift(i)
  if(n>=6&&!review(n)&&!training&&i===relic&&!prefs.found){i.secret=mesh(board,starShape,0xffdb9c,i.x,.19,i.z,true);glow(i.secret,0xffc763,.55).material.opacity=.48}
@@ -1830,8 +1863,9 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.relay&&!i.twin&&!i.beat&&!i.secret&&!i.badge&&!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end;riskUpdate(i)
  }
  $('back').disabled=path.length<2||!!win;backLabel()
- $('msg').innerHTML=win?(mistakes+hints+riskState.paid===0?'✦ Étoile parfaite · sans aide':n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):prefs.guided===false?'':shortHint()
+ $('msg').innerHTML=win?(riskState.lives===3&&mistakes+hints+riskState.paid===0?'✦ Étoile parfaite · sans aide':n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):prefs.guided===false?'':shortHint()
  $('rulesBtn').textContent='Règles  ·  '+path.length+' / '+cells.length
+ drawLives()
  if(flight?.raft&&riding()&&prefs.guided!==false)$('msg').textContent='Traversée…';if(training)teach()
 }
 const MAX_STEPS=3
@@ -1875,7 +1909,7 @@ function step(i,replaying=false){
 function undo(){if(training){if(training.stage!==1)return;if(riding()){setTimeout(()=>{if(training?.stage===1)undo()},100);return}training.stage=2}route=[];if(riding()||win||path.length<2)return;mistakes++;from=path.pop();redoSteps.push(from.exit?path.pop():from);launch(from,!!from.exit);if(from.dock)cross(from.raftStart,true);update()}
 function redoMove(){if(win||riding()||training||!redoSteps.length)return;route=[];let i=redoSteps.pop();step(i,true)}
 $('redo').onclick=redoMove
-$('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start(true)}
+$('back').onclick=undo;$('restart').onclick=()=>{if(done)n=0;start(true,done?3:riskState.lives||3)}
 $('help').onclick=()=>{route=[];if(win)return;hints++;storeRun();let i=path.every((o,k)=>cells[k]===o)?cells[path.length]:choices(path).sort((a,b)=>Number(risky(a,path))-Number(risky(b,path))).find(j=>solve(advance(path,j)));if(i){mark.visible=true;mark.tile=i;mark.position.set(i.x,.03+i.lift,i.z)}$('msg').textContent=i?'Suis le cercle doré.':'Reviens d’un pas pour changer de chemin.'}
 let touch=null
 const padInput=R.domElement
@@ -3406,7 +3440,7 @@ function daily(){
  return prefs.pick
 }
 function award(){
- if(!mistakes&&!hints&&!riskState.paid&&!prefs.stars.includes(n))prefs.stars.push(n)
+ if(riskState.lives===3&&!mistakes&&!hints&&!riskState.paid&&!prefs.stars.includes(n))prefs.stars.push(n)
  if(n===daily()&&prefs.day!==dateKey()){prefs.streak=prefs.day===dateKey()-1?prefs.streak+1:1;prefs.day=dateKey()}
  saveBook()
 }
@@ -3480,6 +3514,7 @@ $('rulesBtn').onclick=()=>{
  $('lesson').textContent=chapters[Math.floor(n/6)]+' · '+(n%6+1)
  
  let rows=currentRules()
+ if(livesEnabled())rows.unshift(['hearts','Trois vies','Un piège actif, une impasse ou une chute coûte un cœur. Annuler ou recommencer ne rend pas de vie. À zéro, rejoue le niveau gratuitement.','#ff998b','M12 21L3 12C-3 4 7-1 12 6C17-1 27 4 21 12Z'])
  rows.unshift(['points','Les points','Première victoire +7 · Rejouer 0 · Duo violet +2 · Secret unique +3. '+(review(n)||n<3?'Aucune perte ici.':'Mine, dalle rouge, impasse ou chute : −7. Une pénalité par pas, maximum −21 par tentative. Autres retours gratuits.'),'#ffdb93','M4 12h16M12 4v16'])
 
  rows.push(['walk','Déplacement','Touche une dalle ou glisse depuis ton personnage. Trois cases maximum par geste. Un portail ou une traversée compte pour deux cases.','#94ffe0','M4 5h16v14H4ZM12 10a2 2 0 1 0 .01 0'])
