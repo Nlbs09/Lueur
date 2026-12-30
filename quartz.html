@@ -1071,11 +1071,19 @@ function enamel(key){
   c.lineWidth=44;c.strokeStyle='#182331';c.stroke()
   c.lineWidth=26;c.strokeStyle='#ffda98';c.stroke()
  }else{
-  c.beginPath();c.arc(128,128,119,0,Math.PI*2)
-  c.fillStyle='#182331';c.fill()
-  c.font='700 158px system-ui,sans-serif';c.textAlign='center'
-  c.fillStyle=key==='A'?'#95efdd':'#d5c6ff'
-  c.fillText(key,128,128+c.measureText(key).actualBoundingBoxAscent/2)
+  const first=key==='A'
+  c.beginPath()
+  if(first){
+   c.moveTo(46,211);c.lineTo(128,45);c.lineTo(210,211)
+   c.moveTo(79,152);c.lineTo(177,152)
+  }else{
+   c.moveTo(68,45);c.lineTo(68,211);c.lineTo(142,211)
+   c.bezierCurveTo(221,211,221,125,142,125)
+   c.lineTo(68,125);c.lineTo(136,125)
+   c.bezierCurveTo(206,125,206,45,136,45);c.closePath()
+  }
+  c.strokeStyle='#111c30';c.lineWidth=44;c.stroke()
+  c.strokeStyle=first?'#8ff5de':'#d7c3ff';c.lineWidth=26;c.stroke()
  }
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;glyphs.set(id,tex);return tex
 }
@@ -1129,8 +1137,8 @@ function floatTiles(t,p){
  }
  if(i.relayTag&&i.relayTag.visible){
  const pulse=i.relayFocus&&!calm.matches?.5+.5*Math.sin(5*t):0
- i.relayTag.position.y=.2+.045*pulse
- i.relayTag.scale.multiplyScalar(1+.035*pulse)
+ i.relayTag.position.y=.105+.018*pulse
+ i.relayTag.scale.multiplyScalar(.94+.04*pulse)
  }
  let age=t-i.landed
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
@@ -1628,7 +1636,7 @@ clearCollapse();clearTimeout(flash.timeout);$("gain").textContent="";redoSteps=[
  mesh(i.links,box,0xfface3,0,0,.346,true).scale.set(.045,.018,.213)
 }
 if(i.relay){
- i.relayBase=mesh(board,borderShape(.424,.052),0x108b86,i.x,.035,i.z,true)
+ i.relayBase=mesh(board,borderShape(.403,.033),0x108b86,i.x,.035,i.z,true)
  i.relayTag=new T.Sprite(new T.SpriteMaterial({map:enamel(i.relay===1?'A':'B'),transparent:true,depthTest:false,depthWrite:false}))
  board.add(i.relayTag);i.relayTag.position.set(i.x,.18,i.z);i.relayTag.scale.setScalar(.54);i.relayTag.renderOrder=12
 }
@@ -1796,7 +1804,9 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  i.active=path.includes(i);if(i.relayTag){
  i.relayTag.visible=!i.active
  i.relayFocus=i.relay===2&&(path.at(-1)?.relay===1||path.at(-2)?.relay===1)
- i.relayBase.visible=i.relayFocus&&!i.active;i.relayBase.material.color.setHex(0xb699ff)
+ i.relayBase.visible=!i.active
+ i.relayBase.material.color.setHex(i.relay===1?0x159e88:i.relayFocus?0xb699ff:0x746497)
+ i.relayTag.material.opacity=i.relay===2&&!i.relayFocus?.77:1
  }if(i.secret)i.secret.visible=!i.active
  if(i.trap){
  i.closed=!i.active&&blocked(i,path)
@@ -1817,7 +1827,7 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.91}
  if(i.phase&&!i.active)i.trim.material.color.setHex(phaseOf(path)===i.phase?(i.phase===1?0xffcc88:0xb7baff):0x1b2435)
  if(i.raft)i.trim.material.color.setHex(palette.aqua)
- if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.twin&&!i.beat&&!i.secret&&!i.badge&&!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end;riskUpdate(i)
+ if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.relay&&!i.twin&&!i.beat&&!i.secret&&!i.badge&&!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end;riskUpdate(i)
  }
  $('back').disabled=path.length<2||!!win;backLabel()
  $('msg').innerHTML=win?(mistakes+hints+riskState.paid===0?'✦ Étoile parfaite · sans aide':n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):prefs.guided===false?'':shortHint()
@@ -2087,9 +2097,9 @@ function shortHint(){
  if(path.length===1&&cells.some(i=>i.spikes))return 'Pics · un point orange par pas à faire avant le vert.'
  if(path.length===1&&cells.some(i=>i.wall))return 'Contourne les barrières orange.'
  if(!training&&path.length===1&&sommets[n])return 'Sommet · Une seule solution.'+(review(n)?' Sans pénalité.':'')
- if(path.at(-1).relay===1)return 'Une seule case entre A et B. Vise une voisine de B.'
- if(path.at(-2)?.relay===1)return 'Rejoins B maintenant.'
- if(path.length===1&&cells.some(i=>i.relay))return 'Relais A / B · A, une dalle, puis B.'
+ if(path.at(-1).relay===1)return 'Choisis une dalle qui touche A et B.'
+ if(path.at(-2)?.relay===1)return 'Maintenant, touche B.'
+ if(path.length===1&&cells.some(i=>i.relay))return 'A → une dalle → B'
  const optsNext=choices(path);if(!optsNext.length)return 'Impasse · annule le dernier pas.'
  if(optsNext.some(i=>i.raft))return 'Monte sur la plaque turquoise.';if(path.length===1&&review(n))return 'Révision sans perte · '+themes[Math.floor(n/6)]
 
