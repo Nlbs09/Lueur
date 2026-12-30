@@ -3620,7 +3620,9 @@ function paint(color){
  vec3 normalPaper=normalize(paperN);
  float edgeLight=pow(1.-abs(normalPaper.z),3.);
  outgoingLight*=mix(vec3(1.),skyTint,.16+.16*max(-normalPaper.y,0.));
- outgoingLight*=.63+.37*smoothstep(-.62,.76,band);
+ outgoingLight*=.58+.42*smoothstep(-.68,.78,band);
+ float sheen=pow(max(0.,dot(normalPaper,normalize(vec3(.38,.58,.82)))),14.);
+ outgoingLight+=.045*sheen*skyTint;
  outgoingLight+=edgeLight*.058*skyTint+max(-normalPaper.y,0.)*.033*skyTint;
  #include <opaque_fragment>`)
  }
@@ -3641,9 +3643,32 @@ for(const kind of ['square','puff','brick'])for(let j=0;j<5;j++){
  }
  forms['mouth'+kind+j]=new T.TubeGeometry(new T.CatmullRomCurve3(path),36,.008,8,false)
 }
+// A fitted crown for each head profile, with a higher hairline above the eyes.
+function crownForm(kind,hair,low){
+ const key='crown_'+kind+'_'+hair+'_'+low
+ if(forms[key])return key
+ const p=2/({square:.47,puff:.68,brick:.36}[kind])
+ const vertices=[],faces=[],N=64,M=20
+ for(let j=0;j<=M;j++)for(let k=0;k<N;k++){
+  const t=k*2*Math.PI/N,x=Math.sin(t),z=Math.cos(t)
+  const front=Math.max(0,Math.min(1,(z-.24)/.42))
+  const line=.146+(hair===6?.038*Math.cos(t*5):hair===1?.043*x:.012*Math.cos(t*9))
+  const base=(1-front)*(.031+.085*Math.min(0,z))+front*line
+  const height=low?.326:.351
+  const y=height-(height-base)*Math.pow(1-j/M,2.7)
+  const radius=(Math.max(0,1-Math.abs(y/height)**p)/(Math.abs(x)**p+Math.abs(z)**p))**(1/p)
+  const wave=1+(hair===3?.025:.009)*Math.cos(t*(hair===3?16:10))*(1-j/M)
+  vertices.push(.366*x*radius*wave,y,.025+.259*z*radius*wave)
+  if(j<M){const a=j*N+k,b=j*N+(k+1)%N;faces.push(a,b,a+N);if(j<M-1)faces.push(b,b+N,a+N)}
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(faces);g.computeVertexNormals()
+ forms[key]=g
+ return key
+}
 function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const root=new T.Group(),body=new T.Group(),head=new T.Group(),arms=[],legs=[],eyes=[]
- root.add(body);body.add(head);head.position.y=.812;let scarf=null
+ root.add(body);body.add(head);head.position.y=.798;head.scale.set(.942,.942,.955);let scarf=null
  const blend=(v,k)=>'#'+new T.Color(v).lerp(new T.Color(white),k).getHexString()
  const b=blend(tones[suit],suit===10?.035:.32),h=blend(tones[hue],.38),a=blend(tones[trim],.25),f=skins[face]
  let parent=body
@@ -3792,30 +3817,32 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const bare=[0,11,14,17].includes(hat)
  const length=hair===4?.243:hair===2?.169:hair===7?.13:.084
  if(!helmet&&!band&&hat!==20){
- piece('puff',color,0,.216,.013,.353,bare?.112:.085,.258,0,.006)
- if(hair===5&&bare)piece('puff',color,0,.319,-.168,.128,.123,.114)
- if(hair===8&&bare)for(let j=-1;j<=1;j++)piece('cone',j?color:strand,j*.078,.335,.04,.063,.071,.103,-.24)
+ piece(crownForm(kind,hair,!bare&&[3,12].includes(hat)),color,0,0,0,1,1,1,0,0)
+ if(hair===5&&bare)piece('puff',color,0,.355,-.162,.128,.123,.114)
+ if(hair===8&&bare)for(let j=-1;j<=1;j++)piece('cone',j?color:strand,j*.078,.372,.04,.063,.071,.103,-.24)
  }
  if(hat!==17)piece('square',color,0,.08-length*.45,-.194,.313,length+.087,.059,0,.006)
  if(hat!==17)for(let k=-2;k<=2;k++){
  const len=length*(1-.09*Math.abs(k))
  piece('puff',k%2?strand:color,k*.109,.014-length*.51,-.247,.054,len,.015,k*.044,0)
  }
- const side=audio?.262:.313
+ const side=audio?.287:.33
  both(u=>{
  const lock=piece('puff',color,u*side,.052-length*.42,audio?.185:.112,audio?.03:.053,length,.089,-u*.046,.005)
- if(!audio&&hair!==8)piece('puff',strand,u*.332,.049-length*.42,.193,.011,length*.69,.009,-u*.046,0)
- if(hair===7)for(let j=0;j<4;j++)piece('puff',j===3?a:color,u*(.321+.012*(j%2)),-.142-j*.059,.042,.049,.048,.045,0,.005)
+ if(!audio&&hair!==8)piece('puff',strand,u*.345,.049-length*.42,.197,.011,length*.69,.009,-u*.046,0)
+ if(hair===7)for(let j=0;j<4;j++)piece('puff',j===3?a:color,u*(.343+.012*(j%2)),-.142-j*.059,.042,.049,.048,.045,0,.005)
  })
  const count=hair===3?7:hair===6?2:hair===8?3:hair===1?3:5
  for(let j=0;j<count;j++){
  let t=(j/(count-1)-.5)*2
  const x=hair===1?-.115+.089*t:hair===6?.153*t:.233*t
- const y=(helmet?.129:band?.089:.184)+(hair===1?.036*t:hair===6?.012:.012*Math.cos(4*j))
- const z=.025+faceDepth(kind,x,y)+.003
+ const y=(helmet?.111:band?.097:.184)+(hair===1?.036*t:hair===6?.012:.012*Math.cos(4*j))
+ const power=2/({square:.47,puff:.68,brick:.36}[kind])
+ const hairDepth=.259*Math.max(0,1-Math.abs(x/.366)**power-Math.abs(y/.351)**power)**(1/power)
+ const z=.025+Math.max(faceDepth(kind,x,y)+.013,helmet||band||hat===20?0:hairDepth+.004)
  if(rank(id)===3&&Math.abs(x)<.088)continue
- if(bare&&j%2===0&&hair!==8)piece('puff',blend(color,.23),x-.009,y+.023,z+.030,hair===3?.021:.008,hair===3?.008:.032,.004,hair===6?-.29*t:-.29,0)
- piece('puff',j%3===0?strand:color,x,y,z,hair===6?.148:hair===1?.07:.059,band?.03:helmet?.049:hair===3?.061:.088,.031,hair===6?-.29*t:hair===3?0:-.29,.004)
+ if(bare&&j%2===0&&hair!==8)piece('puff',blend(color,.23),x-.009,y+.023,z+.039,hair===3?.021:.008,hair===3?.008:.032,.004,hair===6?-.29*t:-.29,0)
+ piece('puff',j%3===0?strand:color,x,y,z,hair===6?.148:hair===1?.07:.059,band?.03:helmet?.049:hair===3?.068:.09,.041,hair===6?-.29*t:hair===3?0:-.29,.004)
  }
  }
  const tier=rank(id),gold=tier===3?'#ffc367':'#beb1f2',gems=['#76ede4','#ff8297','#8da2ff','#ffbf6b'],jewel=gems[Math.floor(id/15)%4]
