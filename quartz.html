@@ -1137,21 +1137,22 @@ function ringLayer(ctx,accent){
  haloSymbols.set(base,symbol)
  return [base,pen]
 }
-function hoverSymbol(item,t,angle=0){
+function hoverSymbol(item,t,angle=0,upright=false){
  if(!item?.visible)return
  const map=haloSymbols.get(item.material.map)
  if(!map)return
  let symbol=hoverItems.get(item)
  if(!symbol){
   const options={map,transparent:true,depthWrite:false,depthTest:item.material.depthTest,toneMapped:false}
-  symbol=item.isSprite?new T.Sprite(new T.SpriteMaterial(options)):new T.Mesh(enamelPlane,new T.MeshBasicMaterial(options))
-  symbol.scale.setScalar(item.isSprite?.86:.80)
+  symbol=(upright||item.isSprite)?new T.Sprite(new T.SpriteMaterial(options)):new T.Mesh(enamelPlane,new T.MeshBasicMaterial(options))
+  symbol.scale.setScalar(upright?.60:item.isSprite?.86:.80)
   symbol.renderOrder=item.renderOrder+1
   item.add(symbol);hoverItems.set(item,symbol)
  }
  symbol.material.map=map
  symbol.material.opacity=item.material.opacity
  const pulse=calm.matches?0:Math.sin(t*1.95)
+ if(upright){symbol.position.set(0,.325+.035*pulse,0);return}
  const height=.052+.018*pulse
  const offset=.052*C.position.x/C.position.y
  symbol.position.set(offset*(Math.cos(angle)-Math.sin(angle)),height,offset*(Math.cos(angle)+Math.sin(angle)))
@@ -1223,7 +1224,7 @@ function floatTiles(t,p){
  const badge=i.label||i.digit||i.relayTag||i.sign
  badge.scale.setScalar(Math.min(.85,Math.max(.61,26*(C.top-C.bottom)/innerHeight)))
  }
- hoverSymbol(i.relayTag,t);hoverSymbol(i.token,t);hoverSymbol(i.sign,t)
+ hoverSymbol(i.relayTag,t,0,true);hoverSymbol(i.token,t);hoverSymbol(i.sign,t)
  hoverSymbol(i.digit,t);hoverSymbol(i.label,t)
  if(i.chev)hoverSymbol(i.pointer,t,i.chev.rotation.y)
  if(i.badge)hoverSymbol(i.badge.children[0],t,i.badge.rotation.y)
@@ -1545,6 +1546,23 @@ function seal(key,color){
  star:'M128 46Q142 112 211 128Q142 144 128 210Q114 144 45 128Q114 112 128 46Z'
  }
  const accent=({mine:'#ff998c',safe:'#95efd7',switch:'#ffe6b4',star:'#ffe6b4',crack:'#ffc799',wave:'#a9ddf9',straight:'#a7deff',corner:'#f5bddc',flip:'#aaeadb',sun:'#ffdb9a',moon:'#c6c7ff'})[key]||color
+ if(key==='A'||key==='B'){
+  const pool=c.createRadialGradient(128,128,0,128,128,125)
+  pool.addColorStop(0,'#10172669');pool.addColorStop(.42,accent+'14')
+  pool.addColorStop(.80,accent+'51');pool.addColorStop(1,accent+'00')
+  c.fillStyle=pool;c.fillRect(0,0,256,256)
+  c.beginPath();c.arc(128,128,100,0,2*Math.PI)
+  c.strokeStyle='#09162db0';c.lineWidth=13;c.stroke()
+  c.shadowBlur=14;c.shadowColor=accent;c.lineWidth=7;c.strokeStyle=accent;c.stroke()
+  c.lineWidth=3;c.strokeStyle='#faffff';c.stroke()
+  const [ring,pen]=ringLayer(c,accent)
+  const letter=new Path2D(symbols[key])
+  pen.lineCap=pen.lineJoin='round'
+  pen.shadowBlur=0;pen.strokeStyle='#10192cd9';pen.lineWidth=36;pen.stroke(letter)
+  pen.shadowBlur=13;pen.shadowColor=accent;pen.strokeStyle=accent;pen.lineWidth=23;pen.stroke(letter)
+  pen.shadowBlur=0;pen.strokeStyle='#ffffff';pen.lineWidth=15;pen.stroke(letter)
+  signs.set(cache,ring);return ring
+ }
  haloDisc(c,accent)
  if(key==='next'){
   c.clearRect(0,0,256,256)
@@ -2121,6 +2139,13 @@ function tileAt(e,tolerance=.1){
  if(Math.abs(d.y)<.001)return
  let best=null,nearby=Infinity,legal=null,score=Infinity
  const options=tolerance>=0?choices(path):null
+ if(options)for(const tile of options){
+  if(!tile.relayTag?.visible)continue
+  const letter=hoverItems.get(tile.relayTag)
+  if(!letter)continue
+  const hit=ray.intersectObject(letter,false)[0]
+  if(hit?.uv&&Math.abs(hit.uv.x-.5)<.34&&Math.abs(hit.uv.y-.5)<.36)return tile
+ }
  for(const i of cells){
   if(i.broken||i.dock||i.raft&&path.includes(i))continue
   const h=(i.lift||0)+(i.raft?i.deck.position.y:0)+.012
