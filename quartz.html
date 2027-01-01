@@ -2380,10 +2380,10 @@ function frame(now){
  }
  animateTraveler(t,dressing?0:air,dressing)
  shadow.scale.x=shadow.scale.y=.39-.1*air+.17*compression
- shadow.material.opacity=.64-.41*air
+
  contact.visible=shadow.visible&&!dressing
  contact.position.copy(shadow.position);contact.position.y+=.009
- contact.material.opacity=.86*(1-air)**2
+
  contact.scale.setScalar(1+compression*2.7)
  sparkle(t,dressing)
  mark.scale.setScalar(training?1.27+.12*Math.sin(t*4):1+.045*Math.sin(t*2))
@@ -3199,18 +3199,21 @@ sprout.position.set(0,.204,-.025)
 const stem=mesh(sprout,new T.CylinderGeometry(.009,.015,.122,8),0x6da568,0,.048,0)
 for(let d of [-1,1]){let tip=blade(sprout,0,.097,0,d===1?.176:.218,.055,.038,d===1?0x8ad68c:0xc2ec8b);tip.rotation.z=-d*(d===1?1.19:.92)}
 const moons=['Orée','Boréale','Automne','Brume','Éclipse','Jardin']
+function horizonHue(k,id){
+ return id>=12?prismatic[id-12]:k===0&&id===0?207:[217,192,346,32,211,179,226,40,9,195,104,269][k]??207
+}
+function lightX(index){return index<2?.784:.17+.16*((index-2)%5)}
 function horizonArt(c,W,H){
  const k=scene.realm||0,id=scene.land,day=scene.day
  let seed=id*173+46
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- const hue=id>=12?prismatic[id-12]:[217,192,346,32,211,179,226,40,9,195,104,269][k]
-const h=k===0&&id===0?207:hue
+ const h=horizonHue(k,id)
  const hs=(l,s=23,a=1,hue=h)=>'hsla('+hue+','+s+'%,'+l+'%,'+a+')'
  const grad=(y,b,...colors)=>{const g=c.createLinearGradient(0,y,0,b);colors.forEach((v,j)=>g.addColorStop(j/(colors.length-1),v));return g}
  function fill(p){c.fillStyle=p;c.fillRect(0,0,W,H)}
  const sea=[2,5,9].includes(k),night=!day
  fill(grad(0,H,hs(day?66:13,31),hs(day?87:30,24),hs(day?93:54,24),hs(day?78:26)))
- const z=scene.sun-2,sx=W*(z<0?.784:.17+.16*(z%5)),sy=H*(z<0?.23:.155+.032*(z%4))
+ const z=scene.sun-2,sx=W*lightX(scene.sun),sy=H*(z<0?.23:.155+.032*(z%4))
  const sunR=Math.min(W*.06,H*.047)*(z<0?1:.71+.16*Math.floor(z/5))
  function halo(x,y,r,col){
  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'#ffe7c900');fill(g)
@@ -4046,7 +4049,7 @@ const get=i=>{
  return values
 }
 let current=acc.id, draft=get(current), page=0, mode=0
-const bounceHue=new T.Color(),skyTint={value:new T.Color('#ffffff')}
+const skyTint={value:new T.Color(0xffffff)},clothSun={value:new T.Vector3()},clothFloor={value:new T.Color()},clothKey={value:new T.Color()},ambientInk=new T.Color(0x141417)
  const pigments=new Map(),icons=new Map(),ink='#141417',white='#fffefa'
 const forms={round:new T.SphereGeometry(1,28,18),cone:new T.ConeGeometry(1,2,20),ring:new T.TorusGeometry(1,.06,8,48),gem:new T.OctahedronGeometry(1)}
 function softBox(key,power){
@@ -4062,16 +4065,19 @@ function paint(color){
  const mat=new T.MeshBasicMaterial({color})
  mat.onBeforeCompile=shader=>{
  shader.uniforms.skyTint=skyTint
- shader.fragmentShader='uniform vec3 skyTint;\n'+shader.fragmentShader
+ shader.uniforms.clothSun=clothSun;shader.uniforms.clothFloor=clothFloor;shader.uniforms.clothKey=clothKey
+ shader.fragmentShader='uniform vec3 skyTint,clothSun,clothFloor,clothKey;\n'+shader.fragmentShader
  shader.vertexShader='varying vec3 paperN;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npaperN=normalize(normalMatrix*normal);')
- shader.fragmentShader='varying vec3 paperN;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`float band=dot(normalize(paperN),normalize(vec3(.84,.24,.68)));
- vec3 normalPaper=normalize(paperN);
- float edgeLight=pow(1.-abs(normalPaper.z),3.);
- outgoingLight*=mix(vec3(1.),skyTint,.16+.16*max(-normalPaper.y,0.));
- outgoingLight*=.58+.42*smoothstep(-.68,.78,band);
- float sheen=pow(max(0.,dot(normalPaper,normalize(vec3(.38,.58,.82)))),14.);
- outgoingLight+=.045*sheen*skyTint;
- outgoingLight+=edgeLight*.058*skyTint+max(-normalPaper.y,0.)*.033*skyTint;
+ shader.fragmentShader='varying vec3 paperN;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`vec3 nCloth=normalize(paperN);
+ float sunFace=smoothstep(-.65,.85,dot(nCloth,clothSun));
+ float rimCloth=pow(clamp(1.-abs(nCloth.z),0.,1.),3.);
+ float groundFace=smoothstep(.04,.94,-nCloth.y);
+ vec3 shade=mix(vec3(.47),skyTint,.29);
+ outgoingLight*=mix(shade,clothKey,sunFace);
+ outgoingLight+=clothFloor*groundFace*(.035+.09*outgoingLight);
+ outgoingLight+=rimCloth*(.035*skyTint+.055*sunFace*clothKey);
+ float polish=pow(max(0.,dot(nCloth,normalize(clothSun+vec3(0.,0.,1.)))),18.);
+ outgoingLight+=.034*polish*clothKey;
  #include <opaque_fragment>`)
  }
  pigments.set(color,mat)
@@ -4464,7 +4470,17 @@ function render(t,air,dress){
  for(const child of hero.children)if(child!==companion)child.visible=false
  const {root,body,head,arms,legs,eyes,scarf,crest}=doll
  if(crest&&!calm.matches){crest.rotation.z=.095*Math.sin(t*1.35);crest.position.y=.68+.017*Math.sin(t*2)}
- skyTint.value.set(scene.lit).lerp(bounceHue.set(scene.rock),.30)
+ const daylight=!!scene.day,skyHue=horizonHue(scene.realm||0,scene.land)/360
+ const tint=skyTint.value.setHSL(skyHue,.36,daylight?.78:.54)
+ clothSun.value.set(scene.sun?(lightX(scene.sun)-.5)*2.65:0,.74,.62).normalize()
+ clothKey.value.setHex(daylight?0xfff6ea:0xd9e4fa).lerp(tint,daylight?.1:.18).lerp(sun.color,.13).multiplyScalar(Math.min(1.13,.91+.079*sun.intensity))
+ const footingTile=path.at(-1)
+ clothFloor.value.set(!dress&&footingTile?.active?scene.lit:scene.top).lerp(tint,.16).multiplyScalar(dress?.55:Math.max(.05,1-air))
+ lineMat.color.copy(ambientInk).lerp(tint,daylight?.038:.065)
+ shadow.material.color.setHex(0x040913).lerp(tint,.064)
+ contact.material.color.setHex(0x0b1020).lerp(tint,.09)
+ shadow.material.opacity=(daylight?.56:.44)*Math.max(0,1-.69*air)
+ contact.material.opacity=(daylight?.8:.69)*Math.pow(Math.max(0,1-air),2)
  pedestal.visible=dress
  if(dress){
  pedestal.position.copy(hero.position);pedestal.quaternion.copy(C.quaternion);pedestal.rotateX(.255)
