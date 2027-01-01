@@ -533,7 +533,7 @@ html body #soundroom #mixInfo{font:13px/1.4 system-ui!important;color:#c5d5df!im
 <div><button id="today"></button><button id="surprise">Au hasard</button></div>
 <p id="record"></p><h3>Compagnon</h3><div id="pets"></div><p id="reward"></p>
 
-<h3>Guide des dalles</h3><p id="manual">Touche une dalle ou trace ton chemin. Allume tout avant de rejoindre le cristal.<br>Clé → cadenas de même forme. Suis les flèches et les chiffres dans l’ordre.<br>Anneaux → portail. Plaque turquoise → traversée une fois l’île éclairée.<br>Double trait bleu → avance tout droit.<br>Angle rose → tourne à 90°.<br>Losange + → alterne soleil et lune. Seul l’astre allumé est accessible.<br>Chevrons turquoise → touche la dalle en face pour déployer les ailes.<br>Anneaux roses → enchaîne les deux.<br>Cercle orange → entre quand il affiche 1.</p><button id="closeBook">Retour</button></dialog>
+<h3>Guide des dalles</h3><p id="manual">Touche une dalle ou trace ton chemin. Allume tout avant de rejoindre le cristal.<br>Clé → cadenas de même forme. Suis les flèches et les chiffres dans l’ordre.<br>Anneaux → portail. Plaque turquoise → traversée une fois l’île éclairée.<br>Double trait blanc → avance tout droit.<br>Angle cerclé de rose → tourne à 90°.<br>Losange + → alterne soleil et lune. Seul l’astre allumé est accessible.<br>Chevrons turquoise → touche la dalle en face pour déployer les ailes.<br>Anneaux roses → enchaîne les deux.<br>Cercle orange → entre quand il affiche 1.</p><button id="closeBook">Retour</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="msg.textContent='Connexion requise · recharge la page'"></script>
 <script>
 const peaceful=new URLSearchParams(location.search).get('mode')==='pacifique'
@@ -1125,20 +1125,22 @@ function obstacleArt(i){
  i.lamps.push(orb(board,i.x+x,.045,i.z+.31,.054,.022,.054,0xffffff,true))
  }
 }
+function haloDisc(c,accent,light=false){
+ c.save()
+ const haze=c.createRadialGradient(128,128,89,128,128,128)
+ haze.addColorStop(0,accent+'00');haze.addColorStop(.44,accent+'82');haze.addColorStop(1,accent+'00')
+ c.fillStyle=haze;c.fillRect(0,0,256,256)
+ const surface=c.createRadialGradient(128,128,46,128,128,108)
+ surface.addColorStop(0,light?'#f8f6eafa':'#101724ed')
+ surface.addColorStop(1,light?'#eee9d9ed':'#152031de')
+ c.beginPath();c.arc(128,128,104,0,2*Math.PI)
+ c.fillStyle=surface;c.fill()
+ c.lineWidth=12;c.strokeStyle='#10172499';c.stroke()
+ c.shadowColor=accent;c.shadowBlur=12;c.strokeStyle=accent;c.lineWidth=7;c.stroke()
+ c.restore()
+}
 function enamel(key){
- const id='enamel'+key
- if(glyphs.has(id))return glyphs.get(id)
- const cv=document.createElement('canvas');cv.width=cv.height=256
- const c=cv.getContext('2d')
- c.lineCap=c.lineJoin='round'
- if(key==='direction'){
-  const arrow=new Path2D('M128 50V201M61 134L128 201L195 134')
-  c.lineWidth=33;c.strokeStyle='#151a21a8';c.stroke(arrow)
-  c.lineWidth=18;c.strokeStyle='#f6f4ee';c.stroke(arrow)
- }else{
-  return seal(key,key==='A'?'#afe1d3':'#d7ccef')
- }
- const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;glyphs.set(id,tex);return tex
+ return seal(key,key==='A'?'#afe1d3':key==='B'?'#d7ccef':'#ffe3ae')
 }
 const enamelPlane=new T.PlaneGeometry(.89,.89);enamelPlane.rotateX(-Math.PI/2)
 function inlaid(parent,key,y){
@@ -1149,12 +1151,12 @@ function inlaid(parent,key,y){
 function glyph(v,tone='gold'){
  const id=tone+v
  if(!glyphs.has(id)){
- const cv=document.createElement('canvas');cv.width=cv.height=160
+ const cv=document.createElement('canvas');cv.width=cv.height=256
  const ctx=cv.getContext('2d')
- ctx.beginPath();if(ctx.roundRect)ctx.roundRect(10,10,140,140,42);else ctx.arc(80,80,72,0,Math.PI*2);ctx.fillStyle='#172c3c';ctx.fill()
- ctx.strokeStyle=tone==='hot'?'#ff785f':tone==='cool'?'#74ffbf':typeof v==='string'?'#86f9e6':tone==='timer'?'#ff9866':'#ffdc90';ctx.lineWidth=5;ctx.stroke()
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffef5';ctx.font='650 '+(String(v).length>1?78:99)+'px system-ui'
- ctx.fillText(v,80,82)
+ haloDisc(ctx,tone==='hot'?'#ff998c':tone==='cool'?'#96efda':tone==='timer'?'#ffbd91':'#ffe4ae')
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffef8'
+ ctx.font='650 '+(String(v).length>1?112:149)+'px system-ui'
+ ctx.fillText(v,128,132,174)
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;glyphs.set(id,tex)
  }
  return glyphs.get(id)
@@ -1487,6 +1489,12 @@ function seal(key,color){
  const cv=document.createElement('canvas');cv.width=cv.height=256
  const c=cv.getContext('2d')
  const symbols={
+ direction:'M128 46V204M60 138L128 206L196 138',
+ straight:'M91 48V208M165 48V208',
+ corner:'M62 57V192H195',
+ flip:'M128 37L219 128L128 219L37 128ZM93 128H163M128 93V163',
+ sun:'M175 128A47 47 0 1 1 81 128A47 47 0 1 1 175 128ZM128 39V51M128 205V217M39 128H51M205 128H217M65 65L74 74M182 182L191 191M65 191L74 182M182 74L191 65',
+ moon:'M117 46A82 82 0 1 0 207 162A79 79 0 0 1 117 46Z',
  A:'M54 196L112 65Q128 32 144 65L202 196M84 146H172',
  B:'M78 58H139C200 58 200 123 139 123H78V58M78 123V198H144C208 198 208 123 144 123H78',
 
@@ -1500,17 +1508,22 @@ function seal(key,color){
  crack:'M148 46L78 137H141L107 211L182 117H119Z',
  star:'M128 46Q142 112 211 128Q142 144 128 210Q114 144 45 128Q114 112 128 46Z'
  }
- const light=key==='switch'||key==='mine'
- const tone=light?'#252629':'#f6f4ee'
- c.beginPath();c.arc(128,128,119,0,Math.PI*2)
- const glass=c.createLinearGradient(64,12,192,244)
- glass.addColorStop(0,light?'#ffffffca':'#31394765')
- glass.addColorStop(1,light?'#f6f4ee91':'#101520a0')
- c.fillStyle=glass;c.fill()
- c.shadowColor=light?'#ffffffaa':'#070b13b0';c.shadowBlur=9;c.shadowOffsetY=3
- c.translate(128,128);c.rotate(-Math.PI/4);c.scale(.88,1.04);c.translate(-128,-128)
- c.lineJoin=c.lineCap='round';c.lineWidth=17
- c.fillStyle=c.strokeStyle=tone
+ const accent=({mine:'#ff998c',safe:'#95efd7',switch:'#ffe6b4',star:'#ffe6b4',crack:'#ffc799',wave:'#a9ddf9',straight:'#a7deff',corner:'#f5bddc',flip:'#aaeadb',sun:'#ffdb9a',moon:'#c6c7ff'})[key]||color
+ const light=key==='switch'
+ haloDisc(c,accent,light)
+ if(key==='next'){
+  c.clearRect(0,0,256,256)
+  c.beginPath();c.arc(128,128,91,0,2*Math.PI)
+  c.strokeStyle='#143932ad';c.lineWidth=27;c.stroke()
+  c.shadowBlur=17;c.shadowColor=accent;c.lineWidth=16;c.strokeStyle=accent;c.stroke()
+ }else{
+ const straight=key==='direction'||key==='straight'||key==='corner'
+ c.translate(128,128)
+ if(!straight)c.rotate(-Math.PI/4)
+ c.scale(.82,straight?.86:.96);c.translate(-128,-128)
+ c.lineJoin=c.lineCap='round';c.lineWidth=21
+ c.fillStyle=c.strokeStyle=light?'#19202a':'#fffef8'
+ c.shadowColor=light?'#ffffff66':'#000916aa';c.shadowBlur=5
  const diamond=key.endsWith('2')
  if(key.startsWith('key')||key==='switch'){
   c.translate(128,128);c.rotate(-Math.PI/4);c.translate(-128,-128)
@@ -1524,13 +1537,14 @@ function seal(key,color){
  }else{
   c.stroke(new Path2D(symbols[key]||symbols.star))
  }
+ }
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;signs.set(cache,tex);return tex
 }
 function specialArt(i){
  const danger=risky(i,path),k=i.kind
  const key=k==='mine'&&!danger?'safe':k
  const color=danger?'#ca887e':'#c6c6bf'
- i.sign.material.map=seal(key,color);i.sign.scale.setScalar(.96)
+ i.sign.material.map=seal(key,color);i.sign.scale.setScalar(1.02)
  i.trim.material.color.set(color);i.top.material.color.lerp(new T.Color(color),.12)
 }
 let collapse=null
@@ -1884,19 +1898,12 @@ if(i.across)for(let j of i.across){
 }
 if(i.flip||i.phase||i.bend){
  let badge=i.badge=new T.Group();board.add(badge);badge.position.set(i.x,.031,i.z)
- let hue=i.flip?0x8bf6d9:i.phase===1?0xffcc88:i.phase===2?0xb7baff:i.bend===1?0x91e5ff:0xfab6df
- let line=(x,z,w,h,ang=0)=>{let o=mesh(badge,box,hue,x,0,z,true);o.scale.set(w,.015,h);o.rotation.y=ang}
- if(i.bend===1){
- const face=mesh(badge,box,0x07549a,0,0,0,true);face.scale.set(.79,.032,.79)
- hue=0xffffff
- for(let k of [-1,1]){line(k*.136,0,.115,.585);badge.children.at(-1).position.y=.026}
- }
- if(i.bend===2){line(-.135,-.016,.052,.32);line(.018,.12,.35,.052)}
- if(i.flip){mesh(badge,diamondGeo,hue,0,0,0,true).rotation.x=-Math.PI/2;line(0,0,.135,.034);line(0,0,.034,.135)}
- if(i.phase===1){orb(badge,0,0,0,.106,.014,.106,hue,true);for(let k=0;k<8;k++){let a=k*Math.PI/4;line(.195*Math.cos(a),.195*Math.sin(a),.077,.028,-a)}}
- if(i.phase===2){let moon=mesh(badge,moonGeo,hue,0,0,0,true);moon.rotation.x=-Math.PI/2;moon.rotation.z=Math.PI*.38}
+ const symbol=i.bend===1?'straight':i.bend===2?'corner':i.flip?'flip':i.phase===1?'sun':'moon'
+ inlaid(badge,symbol,.009)
+
 }
-i.dot=orb(board,i.x,.012,i.z,.061,.009,.061,0xc0ffdf,true)
+i.dot=groundMark(seal('next','#a2ffdc'));board.add(i.dot)
+i.dot.position.set(i.x,.031,i.z);i.dot.scale.setScalar(.36);i.dot.renderOrder=5
 inlay(i);obstacleArt(i);i.float=new T.Group()
 for(let o of board.children.slice(first))if(!i.trail?.includes(o))i.float.add(o)
 board.add(i.float)
@@ -1926,7 +1933,7 @@ const lessonsUI=[
  ['across','Saut ailé','Depuis un chevron, touche la dalle en face pour franchir le vide. Le saut est facultatif.','#83f9ec','M3 8l4 4-4 4M21 8l-4 4 4 4M8 12h8'],
  ['flip','Soleil et lune','Le soleil est actif au départ. Chaque losange + inverse l’astre actif. Seules les dalles de l’astre allumé sont ouvertes.','#8bf6d9','M12 2L22 12 12 22 2 12ZM8 12h8M12 8v8'],
  ['straight','Double trait','Continue dans le sens de ton dernier pas. Si tu arrives par la gauche, sors par la droite.','#91e5ff','M9 4v16M15 4v16'],
- ['corner','Angle rose','En quittant cette dalle, tourne à gauche ou à droite. Le dessin ne fixe pas le côté.','#fab6df','M5 4v15h15'],
+ ['corner','Angle cerclé de rose','En quittant cette dalle, tourne à gauche ou à droite. Le dessin ne fixe pas le côté.','#fab6df','M5 4v15h15'],
  ['raft','Plaque mobile','Éclaire toute ton île, puis touche le losange turquoise. La plaque te transporte automatiquement.','#80e0d4','M12 4L20 12 12 20 4 12ZM2 2h20v20H2Z'],
  ['rune','Chiffres dorés','Visite les hexagones dans l’ordre 1, 2, 3… Tu peux passer sur des dalles ordinaires entre deux chiffres.','#ffda99','M7 3h10l5 9-5 9H7l-5-9ZM10 10l3-2v8'],
  ['portal','Portail bleu','Entre sur le grand anneau. Tu ressors sur le petit. Les deux dalles sont alors éclairées.','#9ae3ff','M5 6a9 9 0 0 1 15 2M19 18a9 9 0 0 1-15-2M12 8a4 4 0 1 0 .01 0'],
@@ -1976,7 +1983,7 @@ function how(){
  if(cells.some(i=>i.key&&!path.includes(i)))return 'Prends la clé avant le cadenas assorti.'
  if(cells.some(i=>i.raft&&!path.includes(i)))return 'Éclaire toute l’île avant de traverser.'
  if(cells.some(i=>i.portal&&!path.includes(i)))return 'Le grand anneau mène au petit.'
- const bendAhead=cells.find(i=>i.bend&&!path.includes(i));if(bendAhead)return bendAhead.bend===1?'Deux traits blancs sur bleu · ne tourne pas sur cette dalle.':'Angle rose · tourne à 90°.'
+ const bendAhead=cells.find(i=>i.bend&&!path.includes(i));if(bendAhead)return bendAhead.bend===1?'Deux traits blancs · ne tourne pas sur cette dalle.':'Angle cerclé de rose · tourne à 90°.'
  if(path.length===cells.length-2)return 'Encore une dalle avant le cristal.'
  return n===0?'Glisse depuis ton personnage jusqu’au cristal · 3 cases.':n===1?'Suis le virage. Touche la dalle précédente pour reculer.':n===2?'Éclaire chaque dalle. Garde le cristal pour la fin.':'Encore '+(cells.length-path.length-1)+' dalles avant le cristal.'
 }
@@ -2011,7 +2018,7 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.91}
  if(i.phase&&!i.active)i.trim.material.color.setHex(phaseOf(path)===i.phase?(i.phase===1?0xffcc88:0xb7baff):0x1b2435)
  if(i.raft)i.trim.material.color.setHex(palette.aqua)
- if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.relay&&!i.twin&&!i.beat&&!i.secret&&!i.badge&&!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end;riskUpdate(i)
+ if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.gate&&!i.relay&&!i.twin&&!i.beat&&!i.secret&&!i.badge&&!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end;riskUpdate(i)
  }
  $('back').disabled=path.length<2||!!win;backLabel()
  $('msg').innerHTML=win?(!riskState.wounds&&mistakes+hints+riskState.paid===0?'✦ Étoile parfaite · sans aide':n%6===5?'Chapitre terminé · '+chapters[Math.floor(n/6)]:'Toutes les dalles brillent.'):prefs.guided===false?'':shortHint()
@@ -3920,7 +3927,7 @@ const instructions=[
  ['Touche la dalle fissurée','En jeu, elle tombe si tu restes trop longtemps dessus. Ici, le chrono est arrêté.'],
  ['Rejoins la première étoile','Le chrono se met en pause quand tu quittes la fissure. Il reprend à ton retour.'],
  ['Touche la seconde étoile','Enchaîne les deux étoiles violettes pour gagner 2 points de plus à la victoire.'],
- ['Touche les deux traits blancs','Sur cette dalle bleue, tu dois continuer tout droit. Regarde d’où tu arrives.'],
+ ['Touche les deux traits blancs','Sur cette dalle, tu dois continuer tout droit. Regarde d’où tu arrives.'],
  ['Continue tout droit','Touche la dalle dorée dans le prolongement de ton dernier pas. Tu ne peux pas tourner ici.'],
  ['Touche le cristal','Toutes les autres dalles sont éclairées. Le cristal termine le niveau.'],
  ['À toi de jouer','Éclaire chaque dalle une fois, puis rejoins le cristal. Touche « Règles » pour retrouver les symboles.']
