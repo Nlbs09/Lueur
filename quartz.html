@@ -4114,6 +4114,25 @@ function crownForm(kind,hair,low){
  forms[key]=g
  return key
 }
+// Shared tailoring geometry in torso coordinates. Follow the same superellipse as softBox.
+const tailoring=new Map()
+function coatPatch(shape,x,y,z,w,l,d,angle){
+ const key=[shape,x,y,z,w,l,d,angle].join(':')
+ if(tailoring.has(key))return tailoring.get(key)
+ const g=forms[shape].clone(),pos=g.attributes.position
+ const c=Math.cos(angle),sn=Math.sin(angle),p=2/.47
+ const layer=Math.max(.002,Math.min(.022,(z-.158)*.48+.003))
+ for(let j=0;j<pos.count;j++){
+  const u=w*pos.getX(j),v=l*pos.getY(j)
+  let X=x+u*c-v*sn,Y=y+u*sn+v*c
+  let r=(Math.abs(X/.204)**p+Math.abs((Y-.317)/.201)**p)**(1/p)
+  if(r>.965){const t=.965/r;X*=t;Y=.317+(Y-.317)*t;r=.965}
+  const skin=.154*Math.pow(1-r**p,1/p)
+  const front=layer+Math.min(d,.015)
+  pos.setXYZ(j,X,Y,skin-.003+(front+.003)*(.5+.5*pos.getZ(j)))
+ }
+ g.computeVertexNormals();g.computeBoundingSphere();tailoring.set(key,g);return g
+}
 function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const root=new T.Group(),body=new T.Group(),head=new T.Group(),arms=[],legs=[],eyes=[]
  root.add(body);body.add(head);head.position.y=.798;head.scale.set(.942,.942,.955);let scarf=null,crest=null
@@ -4121,6 +4140,10 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const b=blend(tones[suit],suit===10?.035:.32),h=blend(tones[hue],.38),a=blend(tones[trim],.25),f=skins[face]
  let parent=body
  function piece(shape,col,x,y,z,w,l,d,angle=0,stroke=.009){
+ if(parent===body&&z>=.13&&z<=.2&&y>=.14&&y<=.46&&d<=.026){
+  const patch=new T.Mesh(coatPatch(shape,x,y,z,w,l,d,angle),paint(col))
+  parent.add(patch);return patch
+ }
  const geo=forms[shape],m=new T.Mesh(geo,paint(col));m.castShadow=w>.06&&l>.065;m.position.set(x,y,z);m.scale.set(w,l,d);m.rotation.z=angle;parent.add(m)
  if(stroke){const rim=new T.Mesh(geo,lineMat);rim.scale.set(1+stroke/w,1+stroke/l,1+stroke/d);m.add(rim)}
  return m
@@ -4137,7 +4160,8 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  piece('square',gear%2?b:fold,0,-.153,.13,.079,.031,.011,0,.002)
  piece('puff',a,0,-.144,.144,.045,.006,.003,u*.12,0)
  }
- const arm=new T.Group();body.add(arm);arms.push(arm);arm.position.set(u*.217,.405,0);parent=arm
+ const arm=new T.Group();body.add(arm);arms.push(arm);arm.position.set(u*.203,.393,0);parent=arm
+ piece('puff',base,0,-.024,0,.074,.072,.089,0,.004)
  piece('puff',base,0,-.137,0,.064,.148,.086,0,.009)
 
  if(!plain)piece('puff',a,0,-.185,.004,.068,.018,.089,0,.004)
@@ -4156,8 +4180,8 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  })
  parent=body
  if(rank(id)<2){
- piece('square',plain?seam:h,0,.291,-.167,.117,.106,.045,0,.006)
- piece('square',plain?'#e1ded6':a,0,.334,-.201,.114,.044,.014,0,.004)
+ if(!rank(id))piece('square',plain?seam:h,0,.291,-.161,.117,.106,.045,0,.006)
+ piece('square',plain?'#e1ded6':a,0,.321,-.196,.114,.042,.016,0,.004)
  both(u=>piece('square',seam,u*.077,.265,-.214,.008,.047,.005,0,0))
  piece('gem',ink,0,.297,-.219,.018,.024,.008,0,0)
  }else{
@@ -4178,11 +4202,11 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  const wrap=(col,angle)=>panel(col,0,.317,.029,.181,angle,.184)
  const hem=(col,y)=>piece('square',col,0,y,0,.211,.014,.162,0,.003)
  const lapels=()=>both(u=>panel(h,u*.065,.389,.038,.086,-u*.66,.182))
- const flaps=()=>both(u=>{panel(b,u*.107,.16,.098,.065,-u*.06,.155);panel(a,u*.107,.112,.093,.007,-u*.06,.168)})
+ const flaps=()=>both(u=>{piece('square',b,u*.096,.166,.087,.102,.069,.061,-u*.045,.003);piece('square',a,u*.098,.119,.122,.091,.008,.014,-u*.045,0)})
  both(u=>{
   parent=arms[u===1?1:0]
   piece('puff',styleId===3?seam:h,0,-.093,0,.071,.103,.096,0,.004)
-  piece('puff',metal,0,-.169,.001,.067,.009,.094,0,.001)
+  if(!rank(id))piece('puff',metal,0,-.169,.001,.067,.009,.094,0,.001)
   parent=body
   panel(fold,u*.177,.28,.005,.075,-u*.08,.137)
  })
@@ -4341,17 +4365,19 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  }
  })
  parent=body
- both(u=>piece('square',metal,u*.082,.383,.18,.077,.009,.005,u*.42,.002))
+ if(gear<11)both(u=>piece('square',metal,u*.082,.383,.18,.077,.009,.005,u*.42,.002))
  if(tier===1){
- piece('square',h,0,.23,-.183,.156,.121,.023,0,.004)
- piece('square',metal,0,.134,-.206,.148,.009,.006,0,0)
+ piece('square',h,0,.23,-.157,.156,.121,.044,0,.004)
+ piece('square',metal,0,.15,-.189,.137,.009,.008,0,0)
  }
- piece('gem',tier===1?a:gold,0,.341,.174,.046,.057,.024,0,.004)
+ piece('gem',tier===1?a:gold,0,.39,.184,.035,.042,.022,0,.003)
  if(tier>=2){
  both(u=>{
  piece('square',ink,u*.109,.247,-.155,.112,.216,.041,u*.12,.005)
  piece('square',gold,u*.129,.098,-.2,.104,.016,.009,u*.12,0)
- piece('gem',jewel,u*.207,.39,.066,.081,.065,.09,u*.28,.006)
+ parent=arms[u===1?1:0]
+ piece('gem',jewel,u*.009,-.016,.046,.078,.061,.077,u*.28,.004)
+ parent=body
  piece('square',metal,u*.221,.255,-.188,.009,.184,.012,u*.12,0)
  if(tier===2){
  const sweep=family%3
@@ -4359,7 +4385,7 @@ function figure([cut,hue,suit,face,hat,trim,gear,hair=0,dye=0],id){
  piece('gem',jewel,u*.284,.35,-.101,.039,.102+sweep*.02,.018,-u*(.54+sweep*.23),0)
  }
  })
- piece('gem',jewel,0,.344,.2,.025,.034,.013,0,0)
+ piece('gem',jewel,0,.39,.198,.018,.024,.016,0,0)
  }
  if(tier===3){
  const variant=family%4
