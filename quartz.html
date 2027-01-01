@@ -358,7 +358,7 @@ body #lab{bottom:max(9px,env(safe-area-inset-bottom));height:25px}
 body #progress{background:#88898b;border-radius:8px}body #bar{background:#18181b}
 body #look,body #world,body dialog:not(#home){background:#f8f7f3!important;color:#141418!important;border:2px solid #141418!important;box-shadow:0 4px #141418!important;border-radius:22px!important}
 body #look #atelier,body #look #atelier #tools,body #look #atelier #tabs,body #worldTabs,body #world #optionsWorld .subWorld{background:#f8f7f3!important;color:#171719!important;box-shadow:none!important}
-body #look button,body #look #atelier button,body #world button:not(.swatches button,.land button),body #look #atelier select,body dialog:not(#home):not(#world):not(#look) button{background:#fffefa!important;color:#18181b!important;border:1.5px solid #222!important;box-shadow:none!important;border-radius:12px!important}
+body #look button,body #look #atelier button,body #world button:not(.swatches button,.land button),body #look #atelier select,body dialog:not(#home):not(#world):not(#look):where(:not(#quickPrefs,#soundroom,#journal)) button,body dialog#journal:not(#home):not(#look) button:where(:not(#quickBook)){background:#fffefa!important;color:#18181b!important;border:1.5px solid #222!important;box-shadow:none!important;border-radius:12px!important}
 body #look #portrait,body #look #cost,body #look #rack small,body #worldBill,body #world #optionsWorld b,body #optionsWorld section:not(.land) small,body dialog:not(#home) h2,body dialog:not(#home) p{color:#232326!important}
 body #look #atelier #rack button{background:#ecebe7!important}
 body #look #atelier #rack button.locked img{opacity:.62;filter:grayscale(.56)}
@@ -403,7 +403,7 @@ body #home #opening h1{letter-spacing:-.055em}
 #home .two button svg{width:21px;height:21px;flex-shrink:0}
 body #home button:active,body #dockBar button:active{transform:translateY(2px);box-shadow:none!important}
 body #look,body #world,body dialog:not(#home){background:radial-gradient(#39302815 .8px,transparent 1px) 0 0/14px 14px,#f8f7f3!important}
-body .sheetHead b:before,body dialog:not(#home) h2:before{content:'✧';display:inline-block;margin-right:8px;font-size:.84em;transform:rotate(10deg)}
+body .sheetHead b:before,body dialog:not(#home):where(:not(#quickPrefs,#soundroom)) h2:before{content:'✧';display:inline-block;margin-right:8px;font-size:.84em;transform:rotate(10deg)}
 body #look #atelier #rack button:not(.picked){background:linear-gradient(155deg,#fffefa,#e4e3df)!important}
 body #look #atelier #rack button img{filter:drop-shadow(0 2px 0 #14141722)}
 body #look #atelier #rack button.locked img{filter:grayscale(.45) drop-shadow(0 2px 0 #14141722)}
@@ -4877,4 +4877,38 @@ html body dialog#quickPrefs #quickRows button[aria-pressed=true]{background:#d1e
 #quickPrefs small{display:block;text-align:center;color:#c7cfd8;font:12px system-ui}
 @media(max-width:520px) and (orientation:portrait){html body #home #opening{top:max(11dvh,calc(env(safe-area-inset-top) + 60px))}}
 @media(orientation:landscape) and (max-height:540px){html body #home #quickHome{left:auto;right:72px}}
+</style><style id="compact-settings">
+html body dialog:is(#quickPrefs,#soundroom)[open]{
+ position:fixed;inset:0;margin:auto!important;height:fit-content;
+ max-height:calc(100vh - 32px);max-height:min(90dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px));
+ width:min(420px,calc(100vw - 24px));max-width:100%;
+ padding:0 clamp(12px,4vw,18px) 16px!important;overflow-x:hidden;overflow-y:auto;
+ text-size-adjust:100%;-webkit-text-size-adjust:100%;color-scheme:dark;scroll-padding-top:72px
+}
+html body :is(#quickPrefs,#soundroom)>section:first-child{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;background:#191f28}
+html body :is(#quickPrefs,#soundroom) :is(#prefTitle,#roomTitle){margin:0;line-height:1.2!important;font-size:21px!important;letter-spacing:-.03em}
+html body :is(#quickPrefs,#soundroom) :is(#quickDone,#mixDone){height:44px;min-width:52px;color:#bde8dd!important;font-weight:650!important}
+html body #quickPrefs #quickRows section{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+html body #quickPrefs #quickRows b{margin:8px 0 5px}
+html body #quickPrefs #quickRows button{font-size:clamp(12px,3.55vw,14px)!important;letter-spacing:0;line-height:1.15!important;white-space:normal}
+html body #quickPrefs small{letter-spacing:0;line-height:1.4;margin:0}
+html body #soundroom label{grid-template-columns:clamp(74px,23vw,94px) minmax(0,1fr) 42px;gap:5px;font-size:13px}
+html body #soundroom input{display:block;max-width:100%;padding:0}
+html body #soundroom #mixScenes button{min-width:0;height:44px;padding:0 4px!important}
+html body #home #choicesHome #journeys button :is(small,em){color:inherit!important;letter-spacing:0;margin:0}
+@media (orientation:landscape) and (max-height:540px){
+ html body #home #opening,html body #home #choicesHome{left:calc(24vw + env(safe-area-inset-left,0px)/2);width:min(44vw,380px)}
+ html body #home #opening{top:8px}
+ html body #home #opening h1{font-size:27px!important}
+ html body #home #opening #subtitle{display:none}
+ html body #home #choicesHome{bottom:max(4px,env(safe-area-inset-bottom));max-height:calc(100dvh - 54px - env(safe-area-inset-bottom));padding:4px}
+ html body #home #choicesHome #journeys{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body #home #choicesHome #journeys strong{font-size:14px}
+ html body #home #choicesHome #journeys button{padding:6px!important}
+ html body #home #choicesHome #journeys :is(small,em){font-size:11px}
+ html body #home #choicesHome .two button{font-size:12px!important}
+ html body #home #roomHome{right:max(12px,env(safe-area-inset-right))}
+ html body #home #quickHome{left:auto;right:calc(max(12px,env(safe-area-inset-right)) + 52px)}
+}
+@media(max-width:350px),(orientation:landscape) and (max-width:670px){html body #home .two button svg{display:none}}
 </style></body></html>
