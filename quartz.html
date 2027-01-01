@@ -1125,6 +1125,37 @@ function obstacleArt(i){
  i.lamps.push(orb(board,i.x+x,.045,i.z+.31,.054,.022,.054,0xffffff,true))
  }
 }
+const hoverItems=new WeakMap(),haloSymbols=new WeakMap()
+function ringLayer(ctx,accent){
+ const base=new T.CanvasTexture(ctx.canvas)
+ base.colorSpace=T.SRGBColorSpace;base.anisotropy=4
+ const cv=document.createElement('canvas');cv.width=cv.height=256
+ const pen=cv.getContext('2d')
+ pen.shadowColor=accent;pen.shadowBlur=15
+ const symbol=new T.CanvasTexture(cv)
+ symbol.colorSpace=T.SRGBColorSpace;symbol.anisotropy=4
+ haloSymbols.set(base,symbol)
+ return [base,pen]
+}
+function hoverSymbol(item,t,angle=0){
+ if(!item?.visible)return
+ const map=haloSymbols.get(item.material.map)
+ if(!map)return
+ let symbol=hoverItems.get(item)
+ if(!symbol){
+  const options={map,transparent:true,depthWrite:false,depthTest:item.material.depthTest,toneMapped:false}
+  symbol=item.isSprite?new T.Sprite(new T.SpriteMaterial(options)):new T.Mesh(enamelPlane,new T.MeshBasicMaterial(options))
+  symbol.scale.setScalar(item.isSprite?.86:.80)
+  symbol.renderOrder=item.renderOrder+1
+  item.add(symbol);hoverItems.set(item,symbol)
+ }
+ symbol.material.map=map
+ symbol.material.opacity=item.material.opacity
+ const pulse=calm.matches?0:Math.sin(t*1.95)
+ const height=.052+.018*pulse
+ const offset=.052*C.position.x/C.position.y
+ symbol.position.set(offset*(Math.cos(angle)-Math.sin(angle)),height,offset*(Math.cos(angle)+Math.sin(angle)))
+}
 function haloDisc(c,accent,light=false){
  c.save()
  const haze=c.createRadialGradient(128,128,89,128,128,128)
@@ -1152,12 +1183,14 @@ function glyph(v,tone='gold'){
  const id=tone+v
  if(!glyphs.has(id)){
  const cv=document.createElement('canvas');cv.width=cv.height=256
- const ctx=cv.getContext('2d')
- haloDisc(ctx,tone==='hot'?'#ff998c':tone==='cool'?'#96efda':tone==='timer'?'#ffbd91':'#ffe4ae')
+ const ringCtx=cv.getContext('2d')
+ const hue=tone==='hot'?'#ff998c':tone==='cool'?'#96efda':tone==='timer'?'#ffbd91':'#ffe4ae'
+ haloDisc(ringCtx,hue)
+ const [tex,ctx]=ringLayer(ringCtx,hue)
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffef8'
  ctx.font='650 '+(String(v).length>1?112:149)+'px system-ui'
  ctx.fillText(v,128,132,174)
- const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;glyphs.set(id,tex)
+ glyphs.set(id,tex)
  }
  return glyphs.get(id)
 }
@@ -1190,10 +1223,13 @@ function floatTiles(t,p){
  const badge=i.label||i.digit||i.relayTag||i.sign
  badge.scale.setScalar(Math.min(.85,Math.max(.61,26*(C.top-C.bottom)/innerHeight)))
  }
+ hoverSymbol(i.relayTag,t);hoverSymbol(i.token,t);hoverSymbol(i.sign,t)
+ hoverSymbol(i.digit,t);hoverSymbol(i.label,t)
+ if(i.chev)hoverSymbol(i.pointer,t,i.chev.rotation.y)
+ if(i.badge)hoverSymbol(i.badge.children[0],t,i.badge.rotation.y)
  if(i.relayTag&&i.relayTag.visible){
- const pulse=i.relayFocus&&!calm.matches?.5+.5*Math.sin(5*t):0
- i.relayTag.position.y=.042+.004*pulse
- i.relayTag.scale.setScalar(.96+.035*pulse)
+ i.relayTag.position.y=.042
+ i.relayTag.scale.setScalar(.96)
  }
  let age=t-i.landed
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
@@ -1210,7 +1246,7 @@ function floatTiles(t,p){
  const here=i===p
  i.chev.visible=!i.active||here
  i.chev.scale.setScalar(here?.7:1)
- i.pointer.position.z=here&&!calm.matches?.015*Math.sin(3*t):0
+ i.pointer.position.z=0
  i.chev.position.x=i.x+(here?.46:0)*Math.sin(i.chev.rotation.y)
  i.chev.position.z=i.z+(here?.46:0)*Math.cos(i.chev.rotation.y)
  i.chev.position.y=here?.095:.044
@@ -1487,7 +1523,7 @@ function seal(key,color){
  const cache='seal'+key+color
  if(signs.has(cache))return signs.get(cache)
  const cv=document.createElement('canvas');cv.width=cv.height=256
- const c=cv.getContext('2d')
+ let c=cv.getContext('2d'),tex
  const symbols={
  direction:'M128 46V204M60 138L128 206L196 138',
  straight:'M91 48V208M165 48V208',
@@ -1509,21 +1545,21 @@ function seal(key,color){
  star:'M128 46Q142 112 211 128Q142 144 128 210Q114 144 45 128Q114 112 128 46Z'
  }
  const accent=({mine:'#ff998c',safe:'#95efd7',switch:'#ffe6b4',star:'#ffe6b4',crack:'#ffc799',wave:'#a9ddf9',straight:'#a7deff',corner:'#f5bddc',flip:'#aaeadb',sun:'#ffdb9a',moon:'#c6c7ff'})[key]||color
- const light=key==='switch'
- haloDisc(c,accent,light)
+ haloDisc(c,accent)
  if(key==='next'){
   c.clearRect(0,0,256,256)
   c.beginPath();c.arc(128,128,91,0,2*Math.PI)
   c.strokeStyle='#143932ad';c.lineWidth=27;c.stroke()
   c.shadowBlur=17;c.shadowColor=accent;c.lineWidth=16;c.strokeStyle=accent;c.stroke()
  }else{
+ ;[tex,c]=ringLayer(c,accent)
  const straight=key==='direction'||key==='straight'||key==='corner'
  c.translate(128,128)
  if(!straight)c.rotate(-Math.PI/4)
  c.scale(.82,straight?.86:.96);c.translate(-128,-128)
  c.lineJoin=c.lineCap='round';c.lineWidth=21
- c.fillStyle=c.strokeStyle=light?'#19202a':'#fffef8'
- c.shadowColor=light?'#ffffff66':'#000916aa';c.shadowBlur=5
+ c.fillStyle=c.strokeStyle=key==='switch'?'#ffe6b4':'#fffef8'
+ c.lineWidth=24
  const diamond=key.endsWith('2')
  if(key.startsWith('key')||key==='switch'){
   c.translate(128,128);c.rotate(-Math.PI/4);c.translate(-128,-128)
@@ -1538,7 +1574,7 @@ function seal(key,color){
   c.stroke(new Path2D(symbols[key]||symbols.star))
  }
  }
- const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;signs.set(cache,tex);return tex
+ tex??=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;signs.set(cache,tex);return tex
 }
 function specialArt(i){
  const danger=risky(i,path),k=i.kind
@@ -1766,13 +1802,13 @@ function riskHelp(opts){
  if(a.kind==='crack')return 'Avance ou annule avant la chute.'
  if(a.kind==='star'&&!pairEarned(path)&&opts.some(i=>i.kind==='star'))return 'Enchaîne la deuxième étoile pour gagner 2 pts.'
  if(livesEnabled()&&opts.some(i=>risky(i,path))){
-  if(opts.some(i=>i.kind==='mine'&&risky(i,path)))return 'Mine rouge −1 ♥ · vise d’abord la clé sur fond clair.'
+  if(opts.some(i=>i.kind==='mine'&&risky(i,path)))return 'Mine rouge −1 ♥ · vise d’abord la clé dorée.'
   if(opts.some(i=>i.kind==='wave'&&risky(i,path)))return 'Onde rouge −1 ♥ · avance ailleurs pour la rendre verte.'
   return 'Dalle rouge −1 ♥ · cherche un autre passage.'
  }
  if(path.length===1){
   if(cells.some(i=>i.kind==='wave'))return 'Onde · rouge un pas sur trois. Passe au vert.'
-  if(cells.some(i=>i.kind==='mine'))return 'La clé sur fond clair désamorce la mine rouge.'
+  if(cells.some(i=>i.kind==='mine'))return 'La clé dorée désamorce la mine rouge.'
   if(cells.some(i=>i.kind==='star'))return 'Deux étoiles violettes à la suite · +2 à la victoire.'
   if(cells.some(i=>i.kind==='crack'))return 'Dalle fissurée · le temps déjà utilisé reste décompté.'
   if(cells.some(i=>i.frost))return 'Chiffre vert · passe avant la fin du compte.'
@@ -1921,7 +1957,7 @@ const lessonsUI=[
  ['spikes','Pics cycliques','Toucher des pics levés coûte un cœur. Ils se baissent un tour sur trois. Chaque point orange indique une dalle à parcourir ailleurs. Une traversée compte pour deux. Entre quand le contour devient vert.','#ff9983','M2 19L7 6L12 19L17 6L22 19Z'],
  ['relay','Relais A / B','Passe sur A, puis sur une seule dalle qui touche les deux lettres. Rejoins B au pas suivant.','#83e5d7','M3 16L12 6L21 16'],
  ['crack','Dalle fissurée','Le temps se cumule sur chaque dalle. Pars pour suspendre son chrono. À zéro, la dalle disparaît et la tentative se termine (−7 pts maximum).','#ffbb63','M15 2L8 11H16L9 22'],
- ['mine','Mine','Marche sur la clé sur fond clair avant la mine rouge. Une coche indique que le passage est sûr.','#ff877b','M12 2V22M2 12H22M5 5L19 19M19 5L5 19'],
+ ['mine','Mine','Marche sur la clé dorée avant la mine rouge. Une coche indique que le passage est sûr.','#ff877b','M12 2V22M2 12H22M5 5L19 19M19 5L5 19'],
  ['star','Duo violet','Passe sur les deux étoiles violettes en deux pas consécutifs pour gagner 2 pts à la victoire.','#df9bff','M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z'],
  ['wave','Onde','La vague est rouge un pas sur trois. Elle change à chaque dalle visitée. Passe au vert.','#8fffd4','M2 10L7 5L17 15L22 10M2 16L7 11L17 21L22 16'],
 
@@ -2350,7 +2386,7 @@ function activeFrame(t,dressing){
 function shortHint(){
  if(peaceful&&!training&&path.length===1&&n===0)return 'Toutes les dalles · 1 avant 2 · cristal en dernier.'
  if(path.at(-1).kind==='switch')return 'Mine désamorcée · la coche indique le passage sûr.'
- if(path.length===1&&cells.some(i=>i.kind==='switch'))return 'Passe sur la clé sur fond clair avant la mine rouge.'
+ if(path.length===1&&cells.some(i=>i.kind==='switch'))return 'Passe sur la clé dorée avant la mine rouge.'
  const spike=cells.find(i=>i.spikes&&!i.active&&near(path.at(-1),i))
  if(spike&&(spike.closed||choices(path).includes(spike))&&!path.at(-1).arrow&&!path.at(-1).relay&&!path.at(-2)?.relay)return spike.closed?'Pics · '+((spike.spikes-1-path.length%3+3)%3)+' pas avant ouverture.':'Pics baissés · passage ouvert ce tour.'
  if(path.length===1&&cells.some(i=>i.spikes))return 'Pics levés : −1 ♥. Attends le vert.'
@@ -3922,7 +3958,7 @@ const instructions=[
  ['Touche la dalle dorée','Éclaire chaque dalle une seule fois. Le cristal se rejoint en dernier.'],
  ['Touche « Annuler »','Tu reviendras sur la case de départ. Ici, tu ne perds aucun point.'],
  ['Avance de trois cases','Touche la dalle dorée au bout de la ligne. Les deux cases du milieu s’allument au passage.'],
- ['Touche la clé sur fond clair','Elle désactive la mine rouge. Une mine active coûte un cœur et jusqu’à 7 points hors entraînement.'],
+ ['Touche la clé dorée','Elle désactive la mine rouge. Une mine active coûte un cœur et jusqu’à 7 points hors entraînement.'],
  ['Traverse la mine','La coche te dit que la voie est libre. Touche cette dalle.'],
  ['Touche la dalle fissurée','En jeu, elle tombe si tu restes trop longtemps dessus. Ici, le chrono est arrêté.'],
  ['Rejoins la première étoile','Le chrono se met en pause quand tu quittes la fissure. Il reprend à ton retour.'],
@@ -3951,7 +3987,7 @@ function practice(i){
  if(training.stage===8&&i===cells[10])i=cells[9]
  if(!i||i!==mark.tile){teach()
  if(i===end)$('msg').innerHTML='<strong>Pas encore</strong>Éclaire toutes les autres dalles avant le cristal.'
- else if(i?.kind==='mine'&&!path.includes(i.control))$('msg').innerHTML='<strong>Mine active</strong>Passe d’abord sur la clé sur fond clair.'
+ else if(i?.kind==='mine'&&!path.includes(i.control))$('msg').innerHTML='<strong>Mine active</strong>Passe d’abord sur la clé dorée.'
  return}
  if(training.stage===2){route=cells.slice(1,4);nextHop=0}
  else step(i)
