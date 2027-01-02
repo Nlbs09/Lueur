@@ -1151,10 +1151,13 @@ function miniatureFinish(shader){
  vec3 satin=mix(silk,min(outgoingLight,base*1.16+.06),.24);
  float edge=pow(1.-clamp(N.z,0.,1.),1.8);
  float lightBand=smoothstep(.68,.98,dot(N,normalize(vec3(-.44,.68,.52))));
- outgoingLight=satin*(1.-edge*.58)+.26*lightBand*sky+.055*modelGround*(1.-up);
+ float paleTile=smoothstep(.35,.82,dot(modelGround,vec3(.2126,.7152,.0722)));
+ float bevelShade=1.-smoothstep(.28,.92,N.z);
+ vec3 glaze=mix(satin, satin*vec3(.68,.74,.82),paleTile*.76);
+ outgoingLight=glaze*(1.-edge*.38-bevelShade*(.16+.36*paleTile))+.21*lightBand*sky+.037*modelGround*(1.-up);
  #include <opaque_fragment>`)
 }
-const iconProfiles={"key":"M -24 9 C -24 40 -116 31 -116 134 C -116 285 116 285 116 134 C 116 31 24 40 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","keyD":"M -24 9 L -119 110 Q -140 132 -119 154 L -22 250 Q 0 271 22 250 L 119 154 Q 140 132 119 110 L 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","hole":"M 0 62 C 94 62 94 204 0 204 C -94 204 -94 62 0 62 Z","holeD":"M 0 53 L 79 132 L 0 211 L -79 132 Z","lock":"M -167 -125 L -167 -15 Q -167 41 -110 41 L 110 41 Q 167 41 167 -15 L 167 -125 Q 167 -194 98 -194 L -98 -194 Q -167 -194 -167 -125 Z","latch":"M -131 12 L -131 87 C -131 266 131 266 131 87 L 131 12 L 86 12 L 86 87 C 86 204 -86 204 -86 87 L -86 12 Z","slot":"M -22 -80 C -69 -106 -80 -7 0 -7 C 80 -7 69 -106 22 -80 L 29 -136 L -29 -136 Z","slotD":"M -22 -87 L -65 -48 L 0 10 L 65 -48 L 22 -87 L 31 -139 L -31 -139 Z","arrow":"M -32 181 Q -32 213 0 213 Q 32 213 32 181 L 32 -67 L 143 37 C 175 67 220 23 189 -10 L 25 -181 Q 0 -207 -25 -181 L -189 -10 C -220 23 -175 67 -143 37 L -32 -67 Z","star":"M -17 203 Q 0 245 17 203 Q 42 45 179 16 Q 220 0 179 -16 Q 42 -45 17 -203 Q 0 -245 -17 -203 Q -42 -45 -179 -16 Q -220 0 -179 16 Q -42 45 -17 203 Z","moon":"M 12 207 C -270 169 -185 -249 75 -167 Q 154 -141 181 -65 C 22 -137 -125 75 12 207 Z","elbow":"M -174 151 C -174 197 -105 197 -105 151 L -105 -22 Q -105 -102 -25 -102 L 151 -102 C 197 -102 197 -171 151 -171 L -28 -171 Q -174 -171 -174 -25 Z","check":"M -205 -2 C -229 26 -187 73 -156 45 L -64 -44 L 154 164 C 185 193 227 144 202 118 L -40 -123 Q -65 -148 -90 -121 Z"}
+const iconProfiles={"key":"M -24 9 C -24 40 -116 31 -116 134 C -116 285 116 285 116 134 C 116 31 24 40 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","keyD":"M -24 9 L -119 110 Q -140 132 -119 154 L -22 250 Q 0 271 22 250 L 119 154 Q 140 132 119 110 L 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","hole":"M 0 62 C 94 62 94 204 0 204 C -94 204 -94 62 0 62 Z","holeD":"M 0 53 L 79 132 L 0 211 L -79 132 Z","lock":"M -167 -125 L -167 -15 Q -167 41 -110 41 L 110 41 Q 167 41 167 -15 L 167 -125 Q 167 -194 98 -194 L -98 -194 Q -167 -194 -167 -125 Z","latch":"M -131 12 L -131 87 C -131 266 131 266 131 87 L 131 12 L 86 12 L 86 87 C 86 204 -86 204 -86 87 L -86 12 Z","slot":"M -22 -80 C -69 -106 -80 -7 0 -7 C 80 -7 69 -106 22 -80 L 29 -136 L -29 -136 Z","slotD":"M -22 -87 L -65 -48 L 0 10 L 65 -48 L 22 -87 L 31 -139 L -31 -139 Z","arrow":"M -32 181 Q -32 213 0 213 Q 32 213 32 181 L 32 -67 L 143 37 C 175 67 220 23 189 -10 L 25 -181 Q 0 -207 -25 -181 L -189 -10 C -220 23 -175 67 -143 37 L -32 -67 Z","star":"M -17 203 Q 0 245 17 203 Q 42 45 179 16 Q 220 0 179 -16 Q 42 -45 17 -203 Q 0 -245 -17 -203 Q -42 -45 -179 -16 Q -220 0 -179 16 Q -42 45 -17 203 Z","moon":"M 12 207 C -270 169 -185 -249 75 -167 Q 154 -141 181 -65 C 22 -137 -125 75 12 207 Z","elbow":"M -174 151 C -174 197 -105 197 -105 151 L -105 -22 Q -105 -102 -25 -102 L 151 -102 C 197 -102 197 -171 151 -171 L -28 -171 Q -174 -171 -174 -25 Z","check":"M -205 -2 C -229 26 -187 73 -156 45 L -64 -44 L 154 164 C 185 193 227 144 202 118 L -40 -123 Q -65 -148 -90 -121 Z","wave":"M -214 -10 C -125 81 -72 65 10 18 Q 109 -40 183 32 C 211 54 237 19 214 -6 Q 119 -96 -12 -20 Q -108 39 -180 -38 C -206 -61 -239 -35 -214 -10 Z","slitL":"M -152 163 L 9 163 L -73 7 L -7 7 L -93 -161 L -152 -161 Q -205 -161 -205 -108 L -205 110 Q -205 163 -152 163 Z","slitR":"M 152 -161 L -20 -161 L 67 42 L 1 42 L 82 163 L 152 163 Q 205 163 205 110 L 205 -108 Q 205 -161 152 -161 Z","rail":"M -26 -170 L -26 170 C -26 205 26 205 26 170 L 26 -170 C 26 -205 -26 -205 -26 -170 Z","raylet":"M -12 143 Q 0 124 12 143 L 12 185 Q 0 218 -12 185 Z","prism":"M -168 18 L -18 168 Q 0 186 18 168 L 168 18 Q 186 0 168 -18 L 18 -168 Q 0 -186 -18 -168 L -168 -18 Q -186 0 -168 18 Z","plus":"M -23 23 L -23 83 L 23 83 L 23 23 L 83 23 L 83 -23 L 23 -23 L 23 -83 L -23 -83 L -23 -23 L -83 -23 L -83 23 Z"}
 function traceProfile(name,hole=false){
  const commands=iconProfiles[name].split(' '),p=hole?new T.Path():new T.Shape()
  let j=0
@@ -1192,14 +1195,6 @@ function makeMiniature(key,tint){
  function arc(x,y,z,r,d,col,angle=2*Math.PI){
   return part(geometry('arc'+[r,d,angle],()=>new T.TorusGeometry(r,d,12,44,angle)),col,x,y,z)
  }
- function cut(name,points,col,depth=.05){
-  return part(geometry('cut'+name,()=>{
-   const p=new T.Shape()
-   points.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y));p.closePath()
-   const g=new T.ExtrudeGeometry(p,{depth,bevelSegments:3,bevelSize:.012,bevelThickness:.011,steps:1})
-   g.translate(0,0,-depth/2);return g
-  }),col)
- }
  function sculpt(name,col,depth=.055,hole='',bevel=.009){
   return part(geometry('sculpt:'+name+hole,()=>{
    const p=traceProfile(name)
@@ -1227,25 +1222,22 @@ function makeMiniature(key,tint){
   arc(0,0,.139,.076,.012,metal)
   bead(0,0,.147,.061,0xff634a).material.emissiveIntensity=.9
  }else if(key==='crack'){
-  cut('left',[[-.21,-.16],[-.016,-.16],[-.068,-.025],[.012,.027],[-.04,.16],[-.21,.16]],tint,.084).rotation.y=-.14
-  cut('right',[[.031,-.16],[.21,-.16],[.21,.16],[.005,.16],[.065,.01],[-.011,-.042]],milk,.084).rotation.y=.14
+  sculpt('slitL',0xf3b080,.066,'',.006).rotation.y=-.09
+  sculpt('slitR',milk,.066,'',.006).rotation.y=.09
  }else if(key==='wave'){
-  for(let j=0;j<2;j++){
-   const g=geometry('wave',()=>new T.TubeGeometry(new T.CatmullRomCurve3([[-.21,0],[-.11,.049],[0,0],[.11,-.049],[.21,0]].map(([x,y])=>new T.Vector3(x,y,0))),24,.024,7,false))
-   part(g,j?tint:milk,0,j?.064:-.064,0)
-  }
+  for(const u of [-1,1])sculpt('wave',u===1?0x94d8ed:milk,.036,'',.006).position.y=u*.073
  }else if(key==='sun'){
-  bead(0,0,0,.109,tint)
-  for(let j=0;j<8;j++){const a=j*Math.PI/4;bar(.175*Math.sin(a),.175*Math.cos(a),0,.027,.073,.04,tint,-a)}
+  bead(0,0,0,.103,0xffcb76)
+  for(let j=0;j<8;j++)sculpt('raylet',tint,.029,'',.006).rotation.z=j*Math.PI/4
  }else if(key==='moon'){
   sculpt('moon',tint,.048,'',.005).rotation.z=.28
  }else if(key==='flip'){
-  bar(0,0,0,.278,.278,.061,tint,Math.PI/4)
-  bar(0,0,.037,.139,.032,.018,dark);bar(0,0,.037,.032,.139,.018,dark)
+  sculpt('prism',tint,.05,'plus',.008)
+  bar(0,0,-.018,.182,.182,.012,dark)
  }else if(key==='direction'){
   sculpt('arrow',0xffe6b2,.045)
  }else if(key==='straight'){
-  for(const u of [-1,1])bar(.077*u,0,0,.068,.40,.061,0xbbe7fa)
+  for(const u of [-1,1])sculpt('rail',0xbbe7fa,.044).position.x=.077*u
  }else if(key==='corner'){
   sculpt('elbow',0xf3c8dc,.042)
  }else if(key==='safe'){
