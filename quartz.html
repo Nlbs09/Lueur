@@ -2250,7 +2250,7 @@ const lessonsUI=[
  ['wall','Barrière','Les deux rails orange bloquent le passage entre deux dalles. Contourne-les.','#ffa781','M4 5V19M20 5V19M4 9H20M4 15H20'],
  ['spikes','Pics cycliques','Toucher des pics levés coûte un cœur. Ils se baissent un tour sur trois. Chaque point orange indique une dalle à parcourir ailleurs. Une traversée compte pour deux. Entre quand le contour devient vert.','#ff9983','M2 19L7 6L12 19L17 6L22 19Z'],
  ['relay','Relais A / B','Passe sur A, puis sur une seule dalle qui touche les deux lettres. Rejoins B au pas suivant.','#83e5d7','M3 16L12 6L21 16'],
- ['crack','Dalle fissurée',fragileTime()+' par dalle dans ce niveau. Le chrono reprend à chaque retour. À zéro, tu tombes et perds un cœur.','#ffbb63','M15 2L8 11H16L9 22'],
+ ['crack','Dalle fissurée',()=>fragileTime()+' par dalle dans ce niveau. Le chrono reprend à chaque retour. À zéro, tu tombes et perds un cœur.','#ffbb63','M15 2L8 11H16L9 22'],
  ['mine','Mine','Marche sur la clé dorée avant la mine rouge. Une coche indique que le passage est sûr.','#ff877b','M12 2V22M2 12H22M5 5L19 19M19 5L5 19'],
  ['star','Duo violet','Passe sur les deux étoiles violettes en deux pas consécutifs pour gagner 2 pts à la victoire.','#df9bff','M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z'],
  ['wave','Onde','La vague est rouge un pas sur trois. Elle change à chaque dalle visitée. Passe au vert.','#8fffd4','M2 10L7 5L17 15L22 10M2 16L7 11L17 21L22 16'],
@@ -2294,7 +2294,7 @@ let lastCard=-1;function chapterCard(prev){
  if(worldMap)worldMap.travel=null
  try{drawArchipelago([[200,262]],[n],Math.floor(n/6),true)}catch(e){worldMap=null;$('chapterIsland').hidden=true}
 }
-function currentRules(){return lessonsUI.filter(([id])=>cells.some(i=>i.kind===id|| (id==='straight'?i.bend===1:id==='corner'?i.bend===2:id==='portal'?i.portal&&!i.raft:i[id])))}
+function currentRules(){return lessonsUI.filter(([id])=>cells.some(i=>i.kind===id|| (id==='straight'?i.bend===1:id==='corner'?i.bend===2:id==='portal'?i.portal&&!i.raft:i[id]))).map(row=>typeof row[2]==='function'?[row[0],row[1],row[2](),...row.slice(3)]:row)}
 function how(){
  let a=path.at(-1),opts=choices(path),timer=cells.find(i=>i.beat&&!path.includes(i)),r=cells.find(i=>i.rune&&!path.includes(i))
  if(!opts.length)return 'Impasse · utilise la flèche de retour.'
