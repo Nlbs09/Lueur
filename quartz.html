@@ -1640,7 +1640,7 @@ function storeRun(){
  try{
   const k=runKey('quartz1_peak_run_'+order[n])
   if(win||riskState.lives===0||cells.some(i=>i.broken)||!riskState.wounds&&path.length===1&&!mistakes&&!hints&&!redoSteps.length&&!cells.some(i=>i.spent))localStorage.removeItem(k)
-  else localStorage.setItem(k,JSON.stringify({layoutCode,wear:cells.map(i=>i.spent||0),riskState,p:path.map(i=>cells.indexOf(i)),r:redoSteps.map(i=>cells.indexOf(i)),mistakes,hints}))
+  else localStorage.setItem(k,JSON.stringify({layoutCode,wearVersion:2,wear:cells.map(i=>i.spent||0),riskState,p:path.map(i=>cells.indexOf(i)),r:redoSteps.map(i=>cells.indexOf(i)),mistakes,hints}))
  }catch{}
 }
 function restoreRun(){
@@ -1648,7 +1648,12 @@ function restoreRun(){
   const data=JSON.parse(localStorage.getItem(runKey('quartz1_peak_run_'+order[n])))
   if(!data||(data.layoutCode||sentiers[n])!==layoutCode)return
   if(data.riskState)riskState={wounds:0,...data.riskState,lives:livesEnabled()?chapterLife():MAX_LIFE,hurt:null}
-  if(data.wear)cells.forEach((i,j)=>{if(i.kind==='crack')i.spent=Math.min(durability(i),Math.max(0,data.wear[j]||0))})
+  if(data.wear)cells.forEach((i,j)=>{
+   if(i.kind!=='crack')return
+   const used=Math.max(0,Number(data.wear[j])||0)
+   const oldLimit=n<12?3:[3,3.5,4,2.5][(n+j)%4]
+   i.spent=Math.min(durability(),data.wearVersion===2?used:used*durability()/oldLimit)
+  })
   function read(indices){
    let p=[cells[0]]
    while(p.length<indices.length){
@@ -1761,7 +1766,13 @@ function specials(free){
  if(n>=13&&n%4===1)list=[tide,...list]
  if(n>=40&&n%6===5)list=[circuit,fissure,tide]
  for(const fn of list.slice(0,n<10?1:n<28?2:3))fn()
- if(n>=18&&n%3===0)put(pick(.79,i=>!cells[at(i)+1]?.portal&&!cells[at(i)+1]?.exit),'crack')
+ const extraCrack=()=>put(pick(.79,i=>!cells[at(i)+1]?.portal&&!cells[at(i)+1]?.exit&&
+  pool.every(j=>j.kind!=='crack'||Math.abs(at(i)-at(j))>=3)),'crack')
+ if(n>=18&&n%3===0)extraCrack()
+ const has=k=>pool.some(i=>i.kind===k)
+ if(n>=36&&n%6===2&&!has('crack'))extraCrack()
+ else if(n>=60&&n%6===1&&!has('wave'))tide()
+ else if(n>=84&&n%6===4&&!has('mine'))circuit()
 }
 function risky(i,p){
  if(i.kind==='mine')return !p.includes(i.control)
@@ -1808,9 +1819,12 @@ function specialArt(i){
  i.trim.material.color.set(color);i.top.material.color.lerp(new T.Color(color),.12)
 }
 let collapse=null
-function durability(i){
- return n<12?3:[3,3.5,4,2.5][(n+cells.indexOf(i))%4]
+// Regular levels use IDs 0..113. Interludes have no collapsing tiles.
+function durability(){
+ if(training)return 3
+ return Math.max(15,30-Math.floor(Math.max(0,n-3)/7))/10
 }
+function fragileTime(){return durability().toFixed(1).replace('.',',')+' s'}
 function remaining(i){return Math.max(0,durability(i)-(i.spent||0))}
 const MAX_LIFE=3,HEART_MS=3600000,lifeCache=new Map()
 function savePool(id,pool){
@@ -2042,7 +2056,7 @@ function riskHelp(opts){
   if(cells.some(i=>i.kind==='wave'))return 'Onde · rouge un pas sur trois. Passe au vert.'
   if(cells.some(i=>i.kind==='mine'))return 'La clé dorée désamorce la mine rouge.'
   if(cells.some(i=>i.kind==='star'))return 'Deux étoiles violettes à la suite · +2 à la victoire.'
-  if(cells.some(i=>i.kind==='crack'))return 'Dalle fissurée · le temps déjà utilisé reste décompté.'
+  if(cells.some(i=>i.kind==='crack'))return 'Dalle fragile · '+fragileTime()+' au total par dalle. Pars pour suspendre le chrono.'
   if(cells.some(i=>i.frost))return 'Chiffre vert · passe avant la fin du compte.'
   if(cells.some(i=>i.heat))return 'Braise · attends le vert en visitant d’autres dalles.'
  }
@@ -2188,7 +2202,7 @@ const lessonsUI=[
  ['wall','Barrière','Les deux rails orange bloquent le passage entre deux dalles. Contourne-les.','#ffa781','M4 5V19M20 5V19M4 9H20M4 15H20'],
  ['spikes','Pics cycliques','Toucher des pics levés coûte un cœur. Ils se baissent un tour sur trois. Chaque point orange indique une dalle à parcourir ailleurs. Une traversée compte pour deux. Entre quand le contour devient vert.','#ff9983','M2 19L7 6L12 19L17 6L22 19Z'],
  ['relay','Relais A / B','Passe sur A, puis sur une seule dalle qui touche les deux lettres. Rejoins B au pas suivant.','#83e5d7','M3 16L12 6L21 16'],
- ['crack','Dalle fissurée','Le temps se cumule sur chaque dalle. Pars pour suspendre son chrono. À zéro, la dalle disparaît et la tentative se termine (−7 pts maximum).','#ffbb63','M15 2L8 11H16L9 22'],
+ ['crack','Dalle fissurée',fragileTime()+' par dalle dans ce niveau. Le chrono reprend à chaque retour. À zéro, tu tombes et perds un cœur.','#ffbb63','M15 2L8 11H16L9 22'],
  ['mine','Mine','Marche sur la clé dorée avant la mine rouge. Une coche indique que le passage est sûr.','#ff877b','M12 2V22M2 12H22M5 5L19 19M19 5L5 19'],
  ['star','Duo violet','Passe sur les deux étoiles violettes en deux pas consécutifs pour gagner 2 pts à la victoire.','#df9bff','M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z'],
  ['wave','Onde','La vague est rouge un pas sur trois. Elle change à chaque dalle visitée. Passe au vert.','#8fffd4','M2 10L7 5L17 15L22 10M2 16L7 11L17 21L22 16'],
