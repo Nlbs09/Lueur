@@ -848,11 +848,24 @@ function makeRenderer(){
  const size=w/(camera.right-camera.left)*camera.zoom
  function poly(pts,color){ctx.beginPath();for(const p of pts)ctx.lineTo(p[0],p[1]);ctx.closePath();ctx.fillStyle=color;ctx.fill()}
  if(!board.visible){traveler(w/2,h*.58,Math.min(w,h)*.3,stage.userData.figureId);return}
+ if(scene.realm===12)for(let j=0;j<6;j++){
+  const phase=calm.matches?j:now*.00033+j*2.7
+  const r=Math.min(w,h)*(.059+.008*(j%3)),type=j%3+1,d=type===1?.24:.46
+  ctx.save();ctx.translate(w*(.5+(j%2?1:-1)*(.431+.023*Math.cos(phase))),h*(.224+.265*Math.floor(j/2)+.032*Math.sin(phase)))
+  ctx.rotate(j+.46*Math.cos(phase));ctx.scale(r,r)
+  ctx.fillStyle=brickPaint[j];ctx.fillRect(-d,-.34,2*d,.94)
+  ctx.fillStyle='#10153066';ctx.fillRect(-d,.34,2*d,.26)
+  ctx.scale(1,.74)
+  eachStud(type,(a,b,rad)=>{for(const [v,col] of [[.045,'#18243166'],[-.035,brickPaint[j]],[-.035,'#ffffff44']]){
+   ctx.beginPath();ctx.arc(a,b+v,rad,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()
+  }})
+  ctx.restore()
+ }
  const list=cells.filter(i=>!i.broken&&!i.dock).map(i=>{
  const y=(i.lift||0)+(i.raft?i.deck.position.y:0)
  return {i,y,p:pos(i.x,y,i.z)}}).sort((a,b)=>b.p[2]-a.p[2])
  for(const {i,y,p:[x,z]} of list){
- const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>pos(i.x+a*.46,y,i.z+b*.46))
+ const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>pos(i.x+a*.46,y-(scene.realm===12&&!scene.shape?.09:0),i.z+b*.46))
  const toy=scene.realm===12&&!scene.shape,paint=toy?toyColor(i):scene.rock
  const lower=q.map(([a,b])=>[a,b+size*(toy?.31:.24)])
  for(let j=0;j<4;j++){
@@ -862,14 +875,15 @@ function makeRenderer(){
  }
  poly(q,toy?paint:i.active?scene.lit:scene.top)
  if(toy){
-  const inset=q.map(([a,b])=>[x+(a-x)*.76,z+(b-z)*.76])
-  ctx.lineWidth=size*.044;ctx.lineJoin='round';poly(inset,i.active?scene.lit:scene.top);ctx.strokeStyle=ctx.fillStyle;ctx.stroke()
-  for(const [a,b] of q){
-   const px=x+(a-x)*.824,py=z+(b-z)*.824
-   for(const [offset,col] of [[.013,'#10193766'],[-.019,paint],[-.026,'#ffffff55']]){
-    ctx.beginPath();ctx.ellipse(px,py+offset*size,size*.052,size*.031,0,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()
+  ctx.strokeStyle='#ffffff63';ctx.lineWidth=1.2;ctx.stroke()
+  eachStud(studLayout(i),(a,b,r)=>{
+   const [px,py]=pos(i.x+a,y,i.z+b)
+   const radius=size*r
+   for(const [offset,col] of [[.072,'#10193766'],[.047,paint],[.043,'#10203860'],[0,paint],[0,'#ffffff27']]){
+    ctx.beginPath();ctx.ellipse(px,py+offset*size,radius,radius*.61,0,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()
    }
-  }
+   ctx.beginPath();ctx.ellipse(px,py,radius,radius*.61,0,Math.PI,Math.PI*1.82);ctx.strokeStyle='#ffffff88';ctx.stroke()
+  })
  }else{ctx.strokeStyle='#182a423a';ctx.lineWidth=1;ctx.stroke()}
  const danger=risky(i,path)||i.spikes&&blocked(i,path)
  const icon=i===end?'◆':i.relay?['','A','B'][i.relay]:i.rune||i.beat||(i.token?.visible?(i.key?'⚿':'▣')+(i.key||i.gate):i.arrow?'➜':i.bend===1?'Ⅱ':i.bend?'↱':i.portal||i.exit?'◎':i.raft?'⇆':i.flip?'✚':i.phase===1?'☀':i.phase?'☾':i.twin?'∞':i.spikes?'▲':i.heat||i.frost?'!':({crack:'ϟ',mine:danger?'✹':'✓',switch:'⚿',star:'✦',wave:'≈'})[i.kind])
@@ -2769,7 +2783,7 @@ function frame(now){
   o.position.set(x,y,.16).unproject(C);o.scale.setScalar((C.top-C.bottom)*(.009+.005*(j%3)))
   o.material.opacity=.13+.63*(.5+.5*Math.sin(t*(.67+j*.029)+j))**3
  })
- atmosphere(t);renderFigure(t,air,dressing);if(($('menu').open||$('chCard').open)&&worldMap?.paint)worldMap.paint(now);else R.render(s,C);requestAnimationFrame(frame)
+ driftBricks(t,dressing);atmosphere(t);renderFigure(t,air,dressing);if(($('menu').open||$('chCard').open)&&worldMap?.paint)worldMap.paint(now);else R.render(s,C);requestAnimationFrame(frame)
 }
 
 let completed=[],skin=6,hat=4
@@ -2936,7 +2950,7 @@ const rkGeo=new Map()
 function cachedShape(id,make){if(!rkGeo.has(id))rkGeo.set(id,make());return rkGeo.get(id)}
 const decks=[paperCap,new T.CylinderGeometry(.495,.495,.094,48),new T.CylinderGeometry(.419,.406,.094,32),polishedBlock(.094,.02),new T.CylinderGeometry(.538,.504,.094,6).rotateY(Math.PI/6),polishedBlock(.094,.026)]
 decks.push(decks[1],decks[4],decks[3],decks[2],new T.CylinderGeometry(.476,.48,.094,12),polishedBlock(.094,.067))
-decks.push(polishedBlock(.094,.046))
+decks.push(polishedBlock(.094,.02))
 const pathMarks=decks.map((_,k)=>[1,2,4,6,7,9,10].includes(k)?new T.RingGeometry(k===4?.37:.36,k===4?.393:.383,k===4||k===7?6:48).rotateX(-Math.PI/2):engraving)
 const deckBox=new T.BoxGeometry(1,1,1),pearl=new T.SphereGeometry(1,14,9)
 const rimPrints=new Map()
@@ -2989,9 +3003,55 @@ function rimPrint(k){
  }
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;rimPrints.set(k,tex);return tex
 }
+const brickPaint=['#d74230','#2166c2','#f4ac17','#197d68','#dd5227','#3056ac']
 function toyColor(i){
- const colors=['#cb4736','#2366b1','#e69a19','#19847e','#b54632','#38589a']
- return colors[((Math.round(i.x)+2*Math.round(i.z)+n)%6+6)%6]
+ return i.active?scene.lit:brickPaint[((Math.round(i.x)+2*Math.round(i.z)+n)%6+6)%6]
+}
+function studLayout(i){
+ if(i.kind||i.arrow||i.bend||i.rune||i.key||i.gate||i.beat||i.portal||i.exit||i.spikes||i.relay||i.flip||i.phase||i.twin||i.raft||i.heat||i.frost||i===end)return 0
+ return Math.abs(Math.round(i.x-i.z))%3===1?3:2
+}
+function eachStud(type,fn){
+ const cols=type===1?[0]:type===3?[-.305,0,.305]:type===0?[-.349,.349]:[-.234,.234]
+ const offset=type===0?.349:.234
+ for(const x of cols)for(const z of [-offset,offset])fn(x,z,[.084,.143,.143,.104][type])
+}
+function studMesh(type){
+ return cachedShape('brickPins'+type,()=>{
+  const coords=[],ns=[]
+  eachStud(type,(x,z,r)=>{
+   const geo=new T.LatheGeometry([[0,0],[r,0],[r,.077],[r-.006,.087],[r-.015,.091],[0,.091]].map(([a,b])=>new T.Vector2(a,b)),24)
+   const pos=geo.attributes.position,norm=geo.attributes.normal
+   for(const j of geo.index.array){
+    coords.push(pos.getX(j)+x,pos.getY(j),pos.getZ(j)+z);ns.push(norm.getX(j),norm.getY(j),norm.getZ(j))
+   }
+   geo.dispose()
+  })
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+  g.setAttribute('normal',new T.Float32BufferAttribute(ns,3));return g
+ })
+}
+const looseBricks=new T.Group()
+s.add(looseBricks)
+function driftBricks(t,dress){
+ looseBricks.visible=scene.realm===12&&!dress&&!R.fallback
+ if(!looseBricks.visible)return
+ if(!looseBricks.children.length)for(let j=0;j<6;j++){
+  const group=new T.Group(),type=j%3+1
+  const mat=new T.MeshStandardMaterial({color:brickPaint[j],roughness:.31,emissive:brickPaint[j],emissiveIntensity:.13})
+  const base=new T.Mesh(cachedShape('looseBlock',()=>polishedBlock(.44,.026)),mat)
+  base.scale.set(type===1?.46:.93,1,.93)
+  const pins=new T.Mesh(studMesh(type),mat);pins.position.y=.219
+  group.add(base,pins);looseBricks.add(group)
+ }
+ const size=Math.min(C.right-C.left,C.top-C.bottom)/C.zoom
+ looseBricks.children.forEach((g,j)=>{
+  const phase=calm.matches?j:t*.33+j*2.7
+  g.position.set((j%2?1:-1)*(.864+.044*Math.cos(phase)),.55-.53*Math.floor(j/2)+.062*Math.sin(phase),.55).unproject(C)
+  g.rotation.set(.28+.33*Math.sin(phase),j+phase*.62,.38*Math.cos(phase))
+  g.scale.setScalar(size*(.061+.009*(j%3)))
+ })
 }
 function construction(i,k){
  if(i.structure){i.float.remove(i.structure);i.structure.traverse(o=>{if(o.material)o.material.dispose()})}
@@ -3010,7 +3070,7 @@ function construction(i,k){
  {
  const decal=add(cachedShape('rimPlane',()=>new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)),0xffffff,0,.001,0,1,1,1,true)
  Object.assign(decal.material,{map:rimPrint(k),transparent:true,depthWrite:false})
- if(k===12)decal.position.y=.006
+ if(k===12)decal.visible=false
  if(exposed&&k===6)for(let j of [-1,1])i.dancers.push(add(pearl,0xb3d6ff,j*.23,-.52,.17,.032,.066,.032))
  if(exposed&&k===8)for(let v of [-1,1]){
  block(0x563339,.394,-.183,v*.397,.014,.15,.014)
@@ -3089,29 +3149,9 @@ function construction(i,k){
  let o=add(pearl,j%2?0x8c5a36:0x56352e,.25*Math.cos(a),-.49,.25*Math.sin(a),.073,.245,.073);o.rotation.order='YXZ';o.rotation.y=-a;o.rotation.z=.39}
  }else if(k===12){
   const paint=toyColor(i)
-  const shell=add(cachedShape('toyShell',()=>polishedBlock(.405,.075)),paint,0,-.224,0,.948,1,.948)
-  shell.material.roughness=.32
-  add(cachedShape('toyFoot',()=>polishedBlock(.079,.034)),'stone',0,-.429,0,.815,1,.815)
-  const lid=add(cachedShape('toyLid',()=>polishedBlock(.076,.036)),0xffffff,0,-.034,0,.735,1,.735)
-  lid.userData.toyLid=true
-  const studs=cachedShape('toyStuds',()=>{
-   const geo=new T.LatheGeometry([[0,0],[.055,0],[.055,.025],[.052,.035],[.045,.04],[0,.04]].map(([x,y])=>new T.Vector2(x,y)),16)
-   const pos=geo.attributes.position,norm=geo.attributes.normal,coords=[],ns=[]
-   for(const a of [-.371,.371])for(const b of [-.371,.371])for(const j of geo.index.array){
-    coords.push(pos.getX(j)+a,pos.getY(j),pos.getZ(j)+b);ns.push(norm.getX(j),norm.getY(j),norm.getZ(j))
-   }
-   geo.dispose()
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute(coords,3))
-   g.setAttribute('normal',new T.Float32BufferAttribute(ns,3));return g
-  })
-  const pins=add(studs,paint,0,-.004,0);pins.material.roughness=.23
-  if(exposed)for(let side=0;side<2;side++){
-   if(cells.some(p=>p.x===i.x+side&&p.z===i.z+1-side))continue
-   const peg=add(cachedShape('toySocket',()=>new T.CylinderGeometry(.113,.113,.028,24)),0xffe6af,.475*side,-.225,.475*(1-side))
-   const hub=add(cachedShape('toyAxle',()=>new T.CylinderGeometry(.066,.066,.032,6)),paint,.492*side,-.225,.492*(1-side))
-   if(side)peg.rotation.z=hub.rotation.z=Math.PI/2;else peg.rotation.x=hub.rotation.x=Math.PI/2
-  }
+  const shell=add(cachedShape('brickShell',()=>polishedBlock(.38,.022)),paint,0,-.309,0,.944,1,.944)
+  const pins=add(studMesh(studLayout(i)),paint,0,-.09,0)
+  for(const part of [shell,pins]){part.material.roughness=.27;part.userData.brick=true}
  }else if(k===11){
  block('stone',0,-.159,0,.88,.14,.88)
  for(let j=0;j<3;j++){let w=.91-j*.17
@@ -3130,12 +3170,13 @@ function dressBoard(i){
  i.capOutline.scale.set(1.019,1.14,1.019)
  i.line.geometry=pathMarks[k]
  if(k===12&&!scene.shape){
-  const lid=i.structure.children.find(o=>o.userData.toyLid)
-  lid.material.color.set(i.active?scene.lit:scene.top)
-  lid.material.emissive.copy(lid.material.color);lid.material.emissiveIntensity=i.active?.42:.18
-  i.top.material.color.set(toyColor(i));i.top.material.emissive.copy(i.top.material.color)
-  i.top.material.emissiveIntensity=.14
+  const color=toyColor(i)
+  for(const part of [i.top,...i.structure.children.filter(o=>o.userData.brick)]){
+   part.material.color.set(color);part.material.emissive.set(color)
+   part.material.emissiveIntensity=i.active?.31:.14;part.material.roughness=.27
+  }
  }
+ i.top.position.y=k===12&&!scene.shape?-.137:-.047
  i.inlay.visible=i===end||!!i.spin
  i.etching.visible=false
  if(k===5){
