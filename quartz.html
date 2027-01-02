@@ -1229,7 +1229,7 @@ function makeMiniature(key,tint){
   group.rotation.z=.69
  }else if(key.startsWith('lock')){
   sculpt('latch',alloy,.041,'',.007).position.z=-.018
-  sculpt('lock',dark,.078,diamond?'slotD':'slot',.009)
+  sculpt('lock',alloy,.078,diamond?'slotD':'slot',.009)
   const aperture=sculpt(diamond?'slotD':'slot',signal,.029,'',.003)
   aperture.position.z=.024
   aperture.material.emissiveIntensity=.58
@@ -1378,7 +1378,7 @@ function haloDisc(c,accent,r=102){
 const markerPalette=(()=>{
  const ice='#afd5e5',mint='#84ddc7',iris='#c1b4ef',amber='#f1cb91',coral='#f39b83'
  return Object.freeze({direction:ice,straight:ice,corner:ice,wave:ice,star:ice,
-  A:mint,B:iris,key1:mint,lock1:mint,key2:iris,lock2:iris,safe:mint,flip:mint,next:mint,
+  A:mint,B:iris,key1:mint,lock1:ice,key2:iris,lock2:ice,safe:mint,flip:mint,next:mint,
   sun:amber,moon:iris,switch:amber,mine:coral,crack:coral,hot:coral,cool:mint,timer:amber,gold:amber})
 })()
 function silkRing(c,accent,r=86,step=false){
