@@ -1160,11 +1160,14 @@ function miniatureFinish(shader){
  glaze*=mix(vec3(.64,.74,.87),vec3(1.09,1.05,1.),smoothstep(-.24,.17,axis));
  vec3 bounce=mix(modelGround,modelSky,up);
  glaze=mix(glaze,glaze*(.68+.54*bounce),.34);
- glaze+=gleam*gleam*face*.085*sqrt(base)*sky;
+ float facet=smoothstep(.04,.047,axis);
+ glaze*=mix(.91,1.04,facet);
+ glaze+=gleam*gleam*face*.115*sqrt(base)*sky;
+ glaze+=.48*totalEmissiveRadiance;
  outgoingLight=glaze*(1.-edge*.38-bevelShade*(.16+.36*paleTile))+.19*lightBand*sky+.037*modelGround*(1.-up);
  #include <opaque_fragment>`)
 }
-const iconProfiles={"key":"M -24 9 C -24 40 -116 31 -116 134 C -116 285 116 285 116 134 C 116 31 24 40 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","keyD":"M -24 9 L -119 110 Q -140 132 -119 154 L -22 250 Q 0 271 22 250 L 119 154 Q 140 132 119 110 L 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","hole":"M 0 62 C 94 62 94 204 0 204 C -94 204 -94 62 0 62 Z","holeD":"M 0 53 L 79 132 L 0 211 L -79 132 Z","lock":"M -165 -143 L -165 -4 L -124 40 L 124 40 L 165 -4 L 165 -143 L 120 -188 L -120 -188 Z","latch":"M -129 10 L -129 126 L -56 214 L 56 214 L 129 126 L 129 10 L 86 10 L 86 110 L 37 170 L -37 170 L -86 110 L -86 10 Z","slot":"M -22 -80 C -69 -106 -80 -7 0 -7 C 80 -7 69 -106 22 -80 L 29 -136 L -29 -136 Z","slotD":"M -22 -87 L -65 -48 L 0 10 L 65 -48 L 22 -87 L 31 -139 L -31 -139 Z","arrow":"M -29 191 L 0 211 L 29 191 L 29 -65 L 157 45 L 199 4 L 0 -197 L -199 4 L -157 45 L -29 -65 Z","moon":"M -9 203 C -256 146 -167 -232 69 -167 Q 135 -148 170 -86 Q 182 -63 156 -69 C 12 -103 -83 61 6 179 Q 23 205 -9 203 Z","elbow":"M -170 151 L -108 184 L -108 -43 L -43 -108 L 184 -108 L 151 -170 L -69 -170 L -170 -69 Z","check":"M -216 4 L -170 50 L -65 -49 L 170 171 L 214 126 L -65 -145 Z","wave":"M -214 -10 C -125 81 -72 65 10 18 Q 109 -40 183 32 C 211 54 237 19 214 -6 Q 119 -96 -12 -20 Q -108 39 -180 -38 C -206 -61 -239 -35 -214 -10 Z","slitL":"M -152 163 L 9 163 L -73 7 L -7 7 L -93 -161 L -152 -161 Q -205 -161 -205 -108 L -205 110 Q -205 163 -152 163 Z","slitR":"M 152 -161 L -20 -161 L 67 42 L 1 42 L 82 163 L 152 163 Q 205 163 205 110 L 205 -108 Q 205 -161 152 -161 Z","rail":"M -24 175 L 23 200 L 23 -175 L -24 -200 Z","raylet":"M -16 143 L 0 122 L 16 143 L 0 213 Z","prism":"M -170 17 L -17 170 L 17 170 L 170 17 L 170 -17 L 17 -170 L -17 -170 L -170 -17 Z","plus":"M -23 23 L -23 83 L 23 83 L 23 23 L 83 23 L 83 -23 L 23 -23 L 23 -83 L -23 -83 L -23 -23 L -83 -23 L -83 23 Z","gem":"M 0 78 L 43 0 L 0 -78 L -43 0 Z"}
+const iconProfiles={"key":"M -24 9 C -24 40 -116 31 -116 134 C -116 285 116 285 116 134 C 116 31 24 40 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","keyD":"M -24 9 L -119 110 Q -140 132 -119 154 L -22 250 Q 0 271 22 250 L 119 154 Q 140 132 119 110 L 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","hole":"M 0 62 C 94 62 94 204 0 204 C -94 204 -94 62 0 62 Z","holeD":"M 0 53 L 79 132 L 0 211 L -79 132 Z","lock":"M -179 -116 L -179 -7 L -129 43 L 129 43 L 179 -7 L 179 -116 L 110 -185 L -110 -185 Z","latch":"M -124 10 L -124 133 L -54 212 L 54 212 L 124 133 L 124 10 L 78 10 L 78 116 L 34 166 L -34 166 L -78 116 L -78 10 Z","slot":"M -22 -80 C -69 -106 -80 -7 0 -7 C 80 -7 69 -106 22 -80 L 29 -136 L -29 -136 Z","slotD":"M -22 -87 L -65 -48 L 0 10 L 65 -48 L 22 -87 L 31 -139 L -31 -139 Z","arrow":"M -29 191 L 0 211 L 29 191 L 29 -65 L 157 45 L 199 4 L 0 -197 L -199 4 L -157 45 L -29 -65 Z","moon":"M -9 203 C -256 146 -167 -232 69 -167 Q 135 -148 170 -86 Q 182 -63 156 -69 C 12 -103 -83 61 6 179 Q 23 205 -9 203 Z","elbow":"M -170 151 L -108 184 L -108 -43 L -43 -108 L 184 -108 L 151 -170 L -69 -170 L -170 -69 Z","check":"M -216 4 L -170 50 L -65 -49 L 170 171 L 214 126 L -65 -145 Z","wave":"M -214 -10 C -125 81 -72 65 10 18 Q 109 -40 183 32 C 211 54 237 19 214 -6 Q 119 -96 -12 -20 Q -108 39 -180 -38 C -206 -61 -239 -35 -214 -10 Z","slitL":"M -156 158 L -12 158 L -103 -18 L -39 -18 L -113 -158 L -156 -158 L -209 -105 L -209 105 Z","slitR":"M 156 -158 L 12 -158 L 103 18 L 39 18 L 113 158 L 156 158 L 209 105 L 209 -105 Z","rail":"M -24 175 L 23 200 L 23 -175 L -24 -200 Z","raylet":"M -16 143 L 0 122 L 16 143 L 0 213 Z","prism":"M -170 17 L -17 170 L 17 170 L 170 17 L 170 -17 L 17 -170 L -17 -170 L -170 -17 Z","plus":"M -23 23 L -23 83 L 23 83 L 23 23 L 83 23 L 83 -23 L 23 -23 L 23 -83 L -23 -83 L -23 -23 L -83 -23 L -83 23 Z","gem":"M 0 78 L 43 0 L 0 -78 L -43 0 Z","fault":"M 61 171 L -52 -13 L 4 -13 L -61 -171 L 52 13 L -4 13 Z"}
 function traceProfile(name,hole=false){
  const commands=iconProfiles[name].split(' '),p=hole?new T.Path():new T.Shape()
  let j=0
@@ -1226,9 +1229,10 @@ function makeMiniature(key,tint){
   group.rotation.z=.69
  }else if(key.startsWith('lock')){
   sculpt('latch',alloy,.041,'',.007).position.z=-.018
-  sculpt('lock',signal,.081,diamond?'slotD':'slot',.009)
+  sculpt('lock',alloy,.072,diamond?'slotD':'slot',.007)
   bar(0,-.067,-.031,.163,.185,.021,dark)
-  bar(0,-.164,.045,.112,.014,.013,alloy)
+  jewel(signal,0,-.049,.030,diamond?.047:.039,!diamond)
+  for(const u of [-1,1])bar(.139*u,-.126,.045,.069,.021,.012,signal,u*Math.PI/4)
  }else if(key==='mine'){
   part(geometry("mineShell",()=>new T.IcosahedronGeometry(.167,1)),dark)
   for(let j=0;j<6;j++){const a=j*Math.PI/3
@@ -1238,8 +1242,11 @@ function makeMiniature(key,tint){
   arc(0,0,.139,.076,.012,metal)
   jewel(0xff7967,0,0,.166,.064)
  }else if(key==='crack'){
-  sculpt('slitL',tint,.066,'',.006).rotation.y=-.09
-  sculpt('slitR',alloy,.066,'',.006).rotation.y=.09
+  const left=sculpt('slitL',alloy,.066,'',.006),right=sculpt('slitR',alloy,.066,'',.006)
+  left.rotation.y=-.13;right.rotation.y=.13
+  const seam=sculpt('fault',0xff9056,.032,'',.003)
+  seam.position.z=.023
+  group.userData.fracture={left,right,seam}
  }else if(key==='wave'){
   for(const u of [-1,1])sculpt('wave',u===1?0x87d9e8:alloy,.036,'',.006).position.y=u*.073
  }else if(key==='sun'){
@@ -1302,6 +1309,12 @@ function displayMiniature(item,t,key,tint){
   m.group.rotation.y=Math.PI/4+.115+.046*wave
   m.group.rotation.x=-Math.atan2(C.position.y,Math.SQRT2*C.position.x)+.16
  }
+ const fracture=m.group.userData.fracture
+ if(fracture){
+  const gap=.007+.006*wave
+  fracture.left.position.x=-gap;fracture.right.position.x=gap
+  fracture.seam.material.emissiveIntensity=.65+.22*wave
+ }
  const jewel=m.group.userData.jewel
  if(jewel){
   const phase=calm.matches?0:Math.sin(t*1.65)
@@ -1323,7 +1336,7 @@ function displayMiniature(item,t,key,tint){
 }
 function pearlFinish(c){
  const g=c.createLinearGradient(64,28,192,226)
- g.addColorStop(0,'#ffffff');g.addColorStop(.48,'#fffef7');g.addColorStop(1,'#c7dae7')
+ g.addColorStop(0,'#ffffff');g.addColorStop(.47,'#ffffff');g.addColorStop(.49,'#b4d2e3');g.addColorStop(.76,'#ecfbff');g.addColorStop(1,'#c7dae7')
  return g
 }
 function hoverSymbol(item,t,angle=0,upright=false){
@@ -1361,16 +1374,27 @@ function haloDisc(c,accent,r=102){
  c.strokeStyle='#fffef6';c.lineWidth=2.8;c.stroke()
  c.restore()
 }
-function silkRing(c,accent){
+function silkRing(c,accent,r=86){
  const hue=new T.Color(accent)
  const tone=(amount)=>'#'+hue.clone().lerp(new T.Color(0xffffff),amount).getHexString()
- const halo=c.createRadialGradient(128,128,64,128,128,108)
+ const halo=c.createRadialGradient(128,128,r-22,128,128,r+22)
  for(const [at,a] of [[0,'00'],[.32,'21'],[.5,'64'],[.66,'32'],[1,'00']])halo.addColorStop(at,accent+a)
- c.save();c.beginPath();c.arc(128,128,86,0,Math.PI*2)
+ c.save();c.beginPath();c.arc(128,128,r,0,Math.PI*2)
  c.strokeStyle=halo;c.lineWidth=44;c.stroke()
  const silk=c.createLinearGradient(64,64,192,192)
  for(const [at,col] of [[0,'#faf6ec'],[.18,tone(.29)],[.55,accent+'ac'],[.84,tone(.23)],[1,'#fffcf2']])silk.addColorStop(at,col)
+ c.beginPath()
+ for(let n=0;n<2;n++){
+  const a=n*Math.PI+.35
+  c.arc(128,128,r,a+.085,a+Math.PI-.085)
+  c.moveTo(128+Math.cos(a+Math.PI+.085)*r,128+Math.sin(a+Math.PI+.085)*r)
+ }
  c.strokeStyle=silk;c.lineWidth=4.5;c.stroke()
+ c.fillStyle='#f6ffff'
+ for(const u of [-1,1]){
+  const x=128+u*r*Math.cos(.35),y=128+u*r*Math.sin(.35)
+  c.beginPath();c.moveTo(x,y-5);c.lineTo(x+4,y);c.lineTo(x,y+5);c.lineTo(x-4,y);c.fill()
+ }
  c.restore()
 }
 function enamel(key){
@@ -1388,7 +1412,7 @@ function glyph(v,tone='gold'){
  const cv=document.createElement('canvas');cv.width=cv.height=256
  const ringCtx=cv.getContext('2d')
  const hue=tone==='hot'?'#ff998c':tone==='cool'?'#96efda':tone==='timer'?'#ffbd91':'#ffe4ae'
- haloDisc(ringCtx,hue)
+ silkRing(ringCtx,hue,102)
  const [tex,ctx]=ringLayer(ringCtx,hue)
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffef8'
  ctx.font='650 '+(String(v).length>1?112:149)+'px system-ui'
@@ -1743,16 +1767,16 @@ function seal(key,color){
  }
  const accent=({mine:'#df9483',safe:'#99cebb',switch:'#e6c593',star:'#a6e3e7',crack:'#dfac8a',wave:'#a4c7d2',straight:'#b4ced5',corner:'#b4ced5',direction:'#b4ced5',flip:'#afcbbf',sun:'#ebcd98',moon:'#c6c5dc',key1:'#91caba',lock1:'#91caba',key2:'#c3b4dc',lock2:'#c3b4dc'})[key]||color
  if(key==='A'||key==='B'){
-  haloDisc(c,accent,100)
+  silkRing(c,accent,100)
   const [ring,pen]=ringLayer(c,accent)
   const letter=new Path2D(symbols[key])
   pen.lineCap=pen.lineJoin='round'
   pen.shadowBlur=0;pen.strokeStyle='#10192cd9';pen.lineWidth=36;pen.stroke(letter)
   pen.shadowBlur=13;pen.shadowColor=accent;pen.strokeStyle=accent;pen.lineWidth=23;pen.stroke(letter)
-  pen.shadowBlur=0;pen.strokeStyle='#ffffff';pen.lineWidth=15;pen.stroke(letter)
+  pen.shadowBlur=0;pen.strokeStyle=pearlFinish(pen);pen.lineWidth=15;pen.stroke(letter)
   signs.set(cache,ring);return ring
  }
- if(key==='next')haloDisc(c,'#a2ffdc',91);else silkRing(c,accent)
+ if(key==='next')silkRing(c,'#a2ffdc',91);else silkRing(c,accent)
  if(key!=='next'){
  tex=new T.CanvasTexture(cv)
  tex.userData.miniKey=key;tex.userData.miniTint=accent
