@@ -1146,7 +1146,7 @@ function miniatureFinish(shader){
  vec3 N=normalize(normal);
  float face=smoothstep(.04,.69,N.z);
  float up=clamp(.5+.5*N.y,0.,1.);
- vec3 sky=mix(vec3(1.),modelSky,.22);
+ vec3 sky=mix(vec3(1.),modelSky,.29);
  vec3 base=diffuseColor.rgb;
  vec3 silk=base*sky*(.36+.45*face+.22*up);
  vec3 satin=mix(silk,min(outgoingLight,base*1.16+.06),.24);
@@ -1158,11 +1158,13 @@ function miniatureFinish(shader){
  float axis=clamp(enamelPoint.y-.38*enamelPoint.x,-.24,.24);
  float gleam=1.-smoothstep(.0,.13,abs(axis-.105));
  glaze*=mix(vec3(.64,.74,.87),vec3(1.09,1.05,1.),smoothstep(-.24,.17,axis));
- glaze+=gleam*gleam*face*.135*sqrt(base)*sky;
- outgoingLight=glaze*(1.-edge*.38-bevelShade*(.16+.36*paleTile))+.31*lightBand*sky+.037*modelGround*(1.-up);
+ vec3 bounce=mix(modelGround,modelSky,up);
+ glaze=mix(glaze,glaze*(.68+.54*bounce),.34);
+ glaze+=gleam*gleam*face*.085*sqrt(base)*sky;
+ outgoingLight=glaze*(1.-edge*.38-bevelShade*(.16+.36*paleTile))+.19*lightBand*sky+.037*modelGround*(1.-up);
  #include <opaque_fragment>`)
 }
-const iconProfiles={"key":"M -24 9 C -24 40 -116 31 -116 134 C -116 285 116 285 116 134 C 116 31 24 40 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","keyD":"M -24 9 L -119 110 Q -140 132 -119 154 L -22 250 Q 0 271 22 250 L 119 154 Q 140 132 119 110 L 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","hole":"M 0 62 C 94 62 94 204 0 204 C -94 204 -94 62 0 62 Z","holeD":"M 0 53 L 79 132 L 0 211 L -79 132 Z","lock":"M -167 -125 L -167 -15 Q -167 41 -110 41 L 110 41 Q 167 41 167 -15 L 167 -125 Q 167 -194 98 -194 L -98 -194 Q -167 -194 -167 -125 Z","latch":"M -131 12 L -131 87 C -131 266 131 266 131 87 L 131 12 L 86 12 L 86 87 C 86 204 -86 204 -86 87 L -86 12 Z","slot":"M -22 -80 C -69 -106 -80 -7 0 -7 C 80 -7 69 -106 22 -80 L 29 -136 L -29 -136 Z","slotD":"M -22 -87 L -65 -48 L 0 10 L 65 -48 L 22 -87 L 31 -139 L -31 -139 Z","arrow":"M -31 177 Q -31 207 0 207 Q 31 207 31 177 L 31 -55 Q 31 -65 40 -57 L 144 37 C 175 64 213 25 187 -5 L 24 -186 Q 0 -212 -24 -186 L -187 -5 C -213 25 -175 64 -144 37 L -40 -57 Q -31 -65 -31 -55 Z","star":"M -17 203 Q 0 245 17 203 Q 42 45 179 16 Q 220 0 179 -16 Q 42 -45 17 -203 Q 0 -245 -17 -203 Q -42 -45 -179 -16 Q -220 0 -179 16 Q -42 45 -17 203 Z","moon":"M 12 207 C -270 169 -185 -249 75 -167 Q 154 -141 181 -65 C 22 -137 -125 75 12 207 Z","elbow":"M -174 151 C -174 197 -105 197 -105 151 L -105 -22 Q -105 -102 -25 -102 L 151 -102 C 197 -102 197 -171 151 -171 L -28 -171 Q -174 -171 -174 -25 Z","check":"M -205 -2 C -229 26 -187 73 -156 45 L -64 -44 L 154 164 C 185 193 227 144 202 118 L -40 -123 Q -65 -148 -90 -121 Z","wave":"M -214 -10 C -125 81 -72 65 10 18 Q 109 -40 183 32 C 211 54 237 19 214 -6 Q 119 -96 -12 -20 Q -108 39 -180 -38 C -206 -61 -239 -35 -214 -10 Z","slitL":"M -152 163 L 9 163 L -73 7 L -7 7 L -93 -161 L -152 -161 Q -205 -161 -205 -108 L -205 110 Q -205 163 -152 163 Z","slitR":"M 152 -161 L -20 -161 L 67 42 L 1 42 L 82 163 L 152 163 Q 205 163 205 110 L 205 -108 Q 205 -161 152 -161 Z","rail":"M -26 -170 L -26 170 C -26 205 26 205 26 170 L 26 -170 C 26 -205 -26 -205 -26 -170 Z","raylet":"M -12 143 Q 0 124 12 143 L 12 185 Q 0 218 -12 185 Z","prism":"M -168 18 L -18 168 Q 0 186 18 168 L 168 18 Q 186 0 168 -18 L 18 -168 Q 0 -186 -18 -168 L -168 -18 Q -186 0 -168 18 Z","plus":"M -23 23 L -23 83 L 23 83 L 23 23 L 83 23 L 83 -23 L 23 -23 L 23 -83 L -23 -83 L -23 -23 L -83 -23 L -83 23 Z","gem":"M 0 78 L 43 0 L 0 -78 L -43 0 Z"}
+const iconProfiles={"key":"M -24 9 C -24 40 -116 31 -116 134 C -116 285 116 285 116 134 C 116 31 24 40 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","keyD":"M -24 9 L -119 110 Q -140 132 -119 154 L -22 250 Q 0 271 22 250 L 119 154 Q 140 132 119 110 L 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","hole":"M 0 62 C 94 62 94 204 0 204 C -94 204 -94 62 0 62 Z","holeD":"M 0 53 L 79 132 L 0 211 L -79 132 Z","lock":"M -167 -125 L -167 -15 Q -167 41 -110 41 L 110 41 Q 167 41 167 -15 L 167 -125 Q 167 -194 98 -194 L -98 -194 Q -167 -194 -167 -125 Z","latch":"M -131 12 L -131 87 C -131 266 131 266 131 87 L 131 12 L 86 12 L 86 87 C 86 204 -86 204 -86 87 L -86 12 Z","slot":"M -22 -80 C -69 -106 -80 -7 0 -7 C 80 -7 69 -106 22 -80 L 29 -136 L -29 -136 Z","slotD":"M -22 -87 L -65 -48 L 0 10 L 65 -48 L 22 -87 L 31 -139 L -31 -139 Z","arrow":"M -31 177 Q -31 207 0 207 Q 31 207 31 177 L 31 -55 Q 31 -65 40 -57 L 144 37 C 175 64 213 25 187 -5 L 24 -186 Q 0 -212 -24 -186 L -187 -5 C -213 25 -175 64 -144 37 L -40 -57 Q -31 -65 -31 -55 Z","star":"M -17 203 Q 0 245 17 203 Q 42 45 179 16 Q 220 0 179 -16 Q 42 -45 17 -203 Q 0 -245 -17 -203 Q -42 -45 -179 -16 Q -220 0 -179 16 Q -42 45 -17 203 Z","moon":"M -9 203 C -256 146 -167 -232 69 -167 Q 135 -148 170 -86 Q 182 -63 156 -69 C 12 -103 -83 61 6 179 Q 23 205 -9 203 Z","elbow":"M -172 148 C -172 196 -102 196 -102 148 L -102 11 Q -102 -102 11 -102 L 148 -102 C 196 -102 196 -172 148 -172 L 11 -172 Q -172 -172 -172 11 Z","check":"M -205 -2 C -229 26 -187 73 -156 45 L -64 -44 L 154 164 C 185 193 227 144 202 118 L -40 -123 Q -65 -148 -90 -121 Z","wave":"M -214 -10 C -125 81 -72 65 10 18 Q 109 -40 183 32 C 211 54 237 19 214 -6 Q 119 -96 -12 -20 Q -108 39 -180 -38 C -206 -61 -239 -35 -214 -10 Z","slitL":"M -152 163 L 9 163 L -73 7 L -7 7 L -93 -161 L -152 -161 Q -205 -161 -205 -108 L -205 110 Q -205 163 -152 163 Z","slitR":"M 152 -161 L -20 -161 L 67 42 L 1 42 L 82 163 L 152 163 Q 205 163 205 110 L 205 -108 Q 205 -161 152 -161 Z","rail":"M -26 -170 L -26 170 C -26 205 26 205 26 170 L 26 -170 C 26 -205 -26 -205 -26 -170 Z","raylet":"M -12 143 Q 0 124 12 143 L 12 185 Q 0 218 -12 185 Z","prism":"M -155 42 L -42 155 Q 0 197 42 155 L 155 42 Q 197 0 155 -42 L 42 -155 Q 0 -197 -42 -155 L -155 -42 Q -197 0 -155 42 Z","plus":"M -23 23 L -23 83 L 23 83 L 23 23 L 83 23 L 83 -23 L 23 -23 L 23 -83 L -23 -83 L -23 -23 L -83 -23 L -83 23 Z","gem":"M 0 78 L 43 0 L 0 -78 L -43 0 Z"}
 function traceProfile(name,hole=false){
  const commands=iconProfiles[name].split(' '),p=hole?new T.Path():new T.Shape()
  let j=0
@@ -1178,7 +1180,7 @@ function traceProfile(name,hole=false){
 }
 function makeMiniature(key,tint){
  const group=new T.Group(),parts=[]
- const milk=0xf5f6ef,metal=0xa7bcc8,dark=0x203144
+ const milk=0xf3efe4,metal=0xa6b6b9,dark=0x35434e
  function geometry(id,create){
   if(!miniatureShapes.has(id))miniatureShapes.set(id,create())
   return miniatureShapes.get(id)
@@ -1208,10 +1210,9 @@ function makeMiniature(key,tint){
    return g.translate(0,0,-depth/2)
   }),col)
  }
- const diamond=key.endsWith('2'),enamel=diamond?0xc0adf2:0x82dac4
+ const diamond=key.endsWith('2'),enamel=tint
  if(key.startsWith('key')||key==='switch'){
-  const gold=key==='switch'?0xffc674:enamel
-  sculpt(diamond?'keyD':'key',gold,.039,diamond?'holeD':'hole',.008)
+  sculpt(diamond?'keyD':'key',enamel,.039,diamond?'holeD':'hole',.008)
   bar(0,-.013,0,.089,.021,.065,milk)
   group.rotation.z=.69
  }else if(key.startsWith('lock')){
@@ -1221,18 +1222,18 @@ function makeMiniature(key,tint){
  }else if(key==='mine'){
   bead(0,0,0,.161,dark)
   for(let j=0;j<6;j++){const a=j*Math.PI/3
-   const stud=part(geometry('stud',()=>new T.CylinderGeometry(.013,.041,.087,12)),metal,.182*Math.sin(a),.182*Math.cos(a),0)
+   const stud=part(geometry('stud',()=>new T.CapsuleGeometry(.032,.043,5,12)),metal,.182*Math.sin(a),.182*Math.cos(a),0)
    stud.rotation.z=-a
   }
   arc(0,0,.139,.076,.012,metal)
-  bead(0,0,.147,.061,0xff7863).material.emissiveIntensity=.52
+  bead(0,0,.147,.061,0xef8971).material.emissiveIntensity=.38
  }else if(key==='crack'){
-  sculpt('slitL',0xf3b080,.066,'',.006).rotation.y=-.09
+  sculpt('slitL',tint,.066,'',.006).rotation.y=-.09
   sculpt('slitR',milk,.066,'',.006).rotation.y=.09
  }else if(key==='wave'){
-  for(const u of [-1,1])sculpt('wave',u===1?0x94d8ed:milk,.036,'',.006).position.y=u*.073
+  for(const u of [-1,1])sculpt('wave',u===1?tint:milk,.036,'',.006).position.y=u*.073
  }else if(key==='sun'){
-  bead(0,0,0,.103,0xffcb76)
+  bead(0,0,0,.103,tint)
   for(let j=0;j<8;j++)sculpt('raylet',tint,.029,'',.006).rotation.z=j*Math.PI/4
  }else if(key==='moon'){
   sculpt('moon',tint,.048,'',.005).rotation.z=.28
@@ -1240,15 +1241,15 @@ function makeMiniature(key,tint){
   sculpt('prism',tint,.05,'plus',.008)
   bar(0,0,-.018,.182,.182,.012,dark)
  }else if(key==='direction'){
-  sculpt('arrow',0xffe6b2,.045)
+  sculpt('arrow',tint,.045)
  }else if(key==='straight'){
-  for(const u of [-1,1])sculpt('rail',0xbbe7fa,.044).position.x=.077*u
+  for(const u of [-1,1])sculpt('rail',tint,.044).position.x=.077*u
  }else if(key==='corner'){
-  sculpt('elbow',0xf3c8dc,.042)
+  sculpt('elbow',tint,.042)
  }else if(key==='safe'){
-  sculpt('check',0x93f1c8,.048)
+  sculpt('check',tint,.048)
  }else{
-  sculpt('star',0xffd686,.048,'gem',.006)
+  sculpt('star',tint,.048,'gem',.006)
   sculpt('gem',milk,.026,'',.002).position.z=-.004
  }
  return {group,parts,key}
@@ -1318,11 +1319,11 @@ function silkRing(c,accent){
  const hue=new T.Color(accent)
  const tone=(amount)=>'#'+hue.clone().lerp(new T.Color(0xffffff),amount).getHexString()
  const halo=c.createRadialGradient(128,128,64,128,128,108)
- for(const [at,a] of [[0,'00'],[.32,'21'],[.5,'85'],[.66,'32'],[1,'00']])halo.addColorStop(at,accent+a)
+ for(const [at,a] of [[0,'00'],[.32,'21'],[.5,'64'],[.66,'32'],[1,'00']])halo.addColorStop(at,accent+a)
  c.save();c.beginPath();c.arc(128,128,86,0,Math.PI*2)
  c.strokeStyle=halo;c.lineWidth=44;c.stroke()
  const silk=c.createLinearGradient(64,64,192,192)
- for(const [at,col] of [[0,'#ffffff'],[.18,tone(.35)],[.55,accent+'ac'],[.84,tone(.23)],[1,'#fffcf2']])silk.addColorStop(at,col)
+ for(const [at,col] of [[0,'#faf6ec'],[.18,tone(.29)],[.55,accent+'ac'],[.84,tone(.23)],[1,'#fffcf2']])silk.addColorStop(at,col)
  c.strokeStyle=silk;c.lineWidth=4.5;c.stroke()
  c.restore()
 }
@@ -1694,7 +1695,7 @@ function seal(key,color){
 
 
  }
- const accent=({mine:'#ff998c',safe:'#95efd7',switch:'#ffe6b4',star:'#ffe6b4',crack:'#ffc799',wave:'#a9ddf9',straight:'#a7deff',corner:'#f5bddc',flip:'#aaeadb',sun:'#ffdb9a',moon:'#c6c7ff'})[key]||color
+ const accent=({mine:'#df9483',safe:'#99cebb',switch:'#e6c593',star:'#eed5a6',crack:'#dfac8a',wave:'#a4c7d2',straight:'#b4ced5',corner:'#b4ced5',direction:'#b4ced5',flip:'#afcbbf',sun:'#ebcd98',moon:'#c6c5dc',key1:'#91caba',lock1:'#91caba',key2:'#c3b4dc',lock2:'#c3b4dc'})[key]||color
  if(key==='A'||key==='B'){
   haloDisc(c,accent,100)
   const [ring,pen]=ringLayer(c,accent)
