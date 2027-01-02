@@ -853,10 +853,24 @@ function makeRenderer(){
  return {i,y,p:pos(i.x,y,i.z)}}).sort((a,b)=>b.p[2]-a.p[2])
  for(const {i,y,p:[x,z]} of list){
  const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>pos(i.x+a*.46,y,i.z+b*.46))
- const lower=q.map(([a,b])=>[a,b+size*.24])
- for(let j=0;j<4;j++)poly([q[j],q[(j+1)%4],lower[(j+1)%4],lower[j]],j%2?scene.rock:'#70534a')
- poly(q,i.active?scene.lit:scene.top)
- ctx.strokeStyle='#182a423a';ctx.lineWidth=1;ctx.stroke()
+ const toy=scene.realm===12&&!scene.shape,paint=toy?toyColor(i):scene.rock
+ const lower=q.map(([a,b])=>[a,b+size*(toy?.31:.24)])
+ for(let j=0;j<4;j++){
+  const side=[q[j],q[(j+1)%4],lower[(j+1)%4],lower[j]]
+  poly(side,toy?paint:j%2?scene.rock:'#70534a')
+  if(toy)poly(side,j%2?'#14213e22':'#160f2355')
+ }
+ poly(q,toy?paint:i.active?scene.lit:scene.top)
+ if(toy){
+  const inset=q.map(([a,b])=>[x+(a-x)*.76,z+(b-z)*.76])
+  ctx.lineWidth=size*.044;ctx.lineJoin='round';poly(inset,i.active?scene.lit:scene.top);ctx.strokeStyle=ctx.fillStyle;ctx.stroke()
+  for(const [a,b] of q){
+   const px=x+(a-x)*.824,py=z+(b-z)*.824
+   for(const [offset,col] of [[.013,'#10193766'],[-.019,paint],[-.026,'#ffffff55']]){
+    ctx.beginPath();ctx.ellipse(px,py+offset*size,size*.052,size*.031,0,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()
+   }
+  }
+ }else{ctx.strokeStyle='#182a423a';ctx.lineWidth=1;ctx.stroke()}
  const danger=risky(i,path)||i.spikes&&blocked(i,path)
  const icon=i===end?'◆':i.relay?['','A','B'][i.relay]:i.rune||i.beat||(i.token?.visible?(i.key?'⚿':'▣')+(i.key||i.gate):i.arrow?'➜':i.bend===1?'Ⅱ':i.bend?'↱':i.portal||i.exit?'◎':i.raft?'⇆':i.flip?'✚':i.phase===1?'☀':i.phase?'☾':i.twin?'∞':i.spikes?'▲':i.heat||i.frost?'!':({crack:'ϟ',mine:danger?'✹':'✓',switch:'⚿',star:'✦',wave:'≈'})[i.kind])
  ctx.save();ctx.translate(x,z)
@@ -2967,12 +2981,17 @@ function rimPrint(k){
  }
  if(k===12){
   for(let j=0;j<4;j++){
-   ink(['#c95640','#408997','#ce8a35','#5371a7'][j],7);stroke('M-103 -42 V-82 Q-103 -103 -82 -103 H-42')
-   ink('#fff2c7');dot(-84,-84,5);c.rotate(Math.PI/2)
+   ink('#75432436',2);stroke('M-87 -49 V-65 Q-87 -87 -65 -87 H-49')
+   ink('#ffffffa8',2);stroke('M-86 -48 V-64 Q-86 -86 -64 -86 H-48')
+   c.rotate(Math.PI/2)
   }
-  for(let j=-5;j<=5;j++){ink('#a657271c',1.7);stroke('M-101 '+(j*17)+' q45 -7 99 0 t103 0')}
+  for(let j=-4;j<=4;j++){ink('#a6572714',1.4);stroke('M-82 '+(j*17)+' q42 -7 82 0 t82 0')}
  }
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;rimPrints.set(k,tex);return tex
+}
+function toyColor(i){
+ const colors=['#cb4736','#2366b1','#e69a19','#19847e','#b54632','#38589a']
+ return colors[((Math.round(i.x)+2*Math.round(i.z)+n)%6+6)%6]
 }
 function construction(i,k){
  if(i.structure){i.float.remove(i.structure);i.structure.traverse(o=>{if(o.material)o.material.dispose()})}
@@ -2991,6 +3010,7 @@ function construction(i,k){
  {
  const decal=add(cachedShape('rimPlane',()=>new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)),0xffffff,0,.001,0,1,1,1,true)
  Object.assign(decal.material,{map:rimPrint(k),transparent:true,depthWrite:false})
+ if(k===12)decal.position.y=.006
  if(exposed&&k===6)for(let j of [-1,1])i.dancers.push(add(pearl,0xb3d6ff,j*.23,-.52,.17,.032,.066,.032))
  if(exposed&&k===8)for(let v of [-1,1]){
  block(0x563339,.394,-.183,v*.397,.014,.15,.014)
@@ -3068,18 +3088,29 @@ function construction(i,k){
  for(let j=0;j<6;j++){let a=j*1.047
  let o=add(pearl,j%2?0x8c5a36:0x56352e,.25*Math.cos(a),-.49,.25*Math.sin(a),.073,.245,.073);o.rotation.order='YXZ';o.rotation.y=-a;o.rotation.z=.39}
  }else if(k===12){
-  const paint=[0xc23c2b,0x166c79,0xf5aa22,0x2d53a4,0x498267][Math.floor(seed*5)%5]
-  const rim=add(cachedShape('toyedge',()=>polishedBlock(.062,.025)),paint,0,-.093,0,.957,1,.957)
-  rim.material.roughness=.38
-  const wood=cachedShape('toywood',()=>polishedBlock(.35,.052))
-  add(wood,'stone',0,-.262,0,.91,1,.91)
-  add(cachedShape('toystripe',()=>polishedBlock(.228,.032)),paint,0,-.254,0,.922,1,.922)
+  const paint=toyColor(i)
+  const shell=add(cachedShape('toyShell',()=>polishedBlock(.405,.075)),paint,0,-.224,0,.948,1,.948)
+  shell.material.roughness=.32
+  add(cachedShape('toyFoot',()=>polishedBlock(.079,.034)),'stone',0,-.429,0,.815,1,.815)
+  const lid=add(cachedShape('toyLid',()=>polishedBlock(.076,.036)),0xffffff,0,-.034,0,.735,1,.735)
+  lid.userData.toyLid=true
+  const studs=cachedShape('toyStuds',()=>{
+   const geo=new T.LatheGeometry([[0,0],[.055,0],[.055,.025],[.052,.035],[.045,.04],[0,.04]].map(([x,y])=>new T.Vector2(x,y)),16)
+   const pos=geo.attributes.position,norm=geo.attributes.normal,coords=[],ns=[]
+   for(const a of [-.371,.371])for(const b of [-.371,.371])for(const j of geo.index.array){
+    coords.push(pos.getX(j)+a,pos.getY(j),pos.getZ(j)+b);ns.push(norm.getX(j),norm.getY(j),norm.getZ(j))
+   }
+   geo.dispose()
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+   g.setAttribute('normal',new T.Float32BufferAttribute(ns,3));return g
+  })
+  const pins=add(studs,paint,0,-.004,0);pins.material.roughness=.23
   if(exposed)for(let side=0;side<2;side++){
    if(cells.some(p=>p.x===i.x+side&&p.z===i.z+1-side))continue
-   const peg=add(cachedShape('toypeg',()=>new T.CylinderGeometry(.085,.085,.016,24)),0xffdfa1,.462*side,-.25,.462*(1-side))
-   const hub=add(cachedShape('toyhub',()=>new T.CylinderGeometry(.038,.038,.018,16)),paint,.472*side,-.25,.472*(1-side))
-   if(side)hub.rotation.z=Math.PI/2;else hub.rotation.x=Math.PI/2
-   if(side)peg.rotation.z=Math.PI/2;else peg.rotation.x=Math.PI/2
+   const peg=add(cachedShape('toySocket',()=>new T.CylinderGeometry(.113,.113,.028,24)),0xffe6af,.475*side,-.225,.475*(1-side))
+   const hub=add(cachedShape('toyAxle',()=>new T.CylinderGeometry(.066,.066,.032,6)),paint,.492*side,-.225,.492*(1-side))
+   if(side)peg.rotation.z=hub.rotation.z=Math.PI/2;else peg.rotation.x=hub.rotation.x=Math.PI/2
   }
  }else if(k===11){
  block('stone',0,-.159,0,.88,.14,.88)
@@ -3098,6 +3129,13 @@ function dressBoard(i){
  i.top.geometry=i.capOutline.geometry=decks[k]
  i.capOutline.scale.set(1.019,1.14,1.019)
  i.line.geometry=pathMarks[k]
+ if(k===12&&!scene.shape){
+  const lid=i.structure.children.find(o=>o.userData.toyLid)
+  lid.material.color.set(i.active?scene.lit:scene.top)
+  lid.material.emissive.copy(lid.material.color);lid.material.emissiveIntensity=i.active?.42:.18
+  i.top.material.color.set(toyColor(i));i.top.material.emissive.copy(i.top.material.color)
+  i.top.material.emissiveIntensity=.14
+ }
  i.inlay.visible=i===end||!!i.spin
  i.etching.visible=false
  if(k===5){
