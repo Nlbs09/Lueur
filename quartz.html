@@ -1138,6 +1138,19 @@ function ringLayer(ctx,accent){
  return [base,pen]
 }
 const miniatureShapes=new Map(),miniatures=new WeakMap()
+const modelSky={value:new T.Color()},modelGround={value:new T.Color()}
+function miniatureFinish(shader){
+ shader.uniforms.modelSky=modelSky;shader.uniforms.modelGround=modelGround
+ shader.fragmentShader='uniform vec3 modelSky,modelGround;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ float softRim=pow(clamp(1.0-abs(normal.z),0.0,1.0),2.4);
+ float lowSide=smoothstep(.02,.85,-normal.y);
+ outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.62+.26*normal.y),.24);
+ outgoingLight*=mix(vec3(1.),modelSky,.13);
+ outgoingLight+=modelGround*lowSide*.045;
+ outgoingLight=mix(outgoingLight,outgoingLight*.38+modelSky*.035,softRim);
+ outgoingLight+=vec3(.11)*smoothstep(.72,.96,dot(normal,normalize(vec3(-.44,.76,.49))));
+ #include <opaque_fragment>`)
+}
 function makeMiniature(key,tint){
  const group=new T.Group(),parts=[]
  const milk=0xf5f6ef,metal=0xa7bcc8,dark=0x203144
@@ -1146,7 +1159,9 @@ function makeMiniature(key,tint){
   return miniatureShapes.get(id)
  }
  function part(geo,col,x=0,y=0,z=0){
-  const mat=new T.MeshStandardMaterial({color:col,roughness:.36,metalness:.18,emissive:col,emissiveIntensity:.19})
+  const alloy=col===metal
+  const mat=new T.MeshStandardMaterial({color:col,roughness:alloy?.34:.53,metalness:alloy?.32:.08,emissive:col,emissiveIntensity:.095})
+  mat.onBeforeCompile=miniatureFinish
   const m=new T.Mesh(geo,mat);group.add(m);parts.push(m);m.position.set(x,y,z);return m
  }
  function bar(x,y,z,w,h,d,col,turn=0){
@@ -1154,17 +1169,17 @@ function makeMiniature(key,tint){
   m.scale.set(w,h,d);m.rotation.z=turn;return m
  }
  function bead(x,y,z,r,col){
-  const m=part(geometry('ball',()=>new T.SphereGeometry(1,18,12)),col,x,y,z)
+  const m=part(geometry('ball',()=>new T.SphereGeometry(1,24,16)),col,x,y,z)
   m.scale.setScalar(r);return m
  }
  function arc(x,y,z,r,d,col,angle=2*Math.PI){
-  return part(geometry('arc'+[r,d,angle],()=>new T.TorusGeometry(r,d,8,32,angle)),col,x,y,z)
+  return part(geometry('arc'+[r,d,angle],()=>new T.TorusGeometry(r,d,12,44,angle)),col,x,y,z)
  }
  function cut(name,points,col,depth=.05){
   return part(geometry('cut'+name,()=>{
    const p=new T.Shape()
    points.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y));p.closePath()
-   const g=new T.ExtrudeGeometry(p,{depth,bevelSegments:2,bevelSize:.008,bevelThickness:.008,steps:1})
+   const g=new T.ExtrudeGeometry(p,{depth,bevelSegments:3,bevelSize:.012,bevelThickness:.011,steps:1})
    g.translate(0,0,-depth/2);return g
   }),col)
  }
@@ -1176,14 +1191,15 @@ function makeMiniature(key,tint){
    bar(.081*Math.cos(a),.128+.081*Math.sin(a),0,.15,.046,.054,gold,a+Math.PI/2)
   }else arc(0,.128,0,.098,.029,gold)
   bar(0,-.099,0,.054,.283,.052,gold)
-  bar(.043,-.208,0,.111,.056,.052,gold)
-  bar(.032,-.118,0,.084,.042,.052,gold)
+  bar(.043,-.208,0,.111,.056,.046,gold)
+  bar(.032,-.118,0,.084,.042,.046,gold)
   bar(0,-.019,0,.083,.026,.067,milk)
   group.rotation.z=.66
  }else if(key.startsWith('lock')){
   arc(0,.071,0,.113,.029,metal,Math.PI)
   for(const u of [-1,1])bar(.113*u,.04,0,.058,.099,.058,metal)
   bar(0,-.076,0,.349,.251,.129,tint)
+  bar(0,-.174,0,.337,.028,.125,metal)
   if(diamond)bar(0,-.056,.067,.088,.088,.018,dark,Math.PI/4)
   else bead(0,-.056,.065,.049,dark).scale.z=.018
   bar(0,-.11,.066,.044,.085,.019,dark)
@@ -1234,11 +1250,11 @@ function displayMiniature(item,t,key,tint){
  }
  const flat=key==='direction'||key==='straight'||key==='corner'
  const wave=calm.matches?0:Math.sin(t*1.9)
- m.group.position.y=flat?.084+.008*wave:.295+.026*wave
+ m.group.position.y=flat?.078+.006*wave:.287+.019*wave
  if(flat)m.group.rotation.x=-Math.PI/2
  else{
   m.group.rotation.order='YXZ'
-  m.group.rotation.y=Math.PI/4+.13*wave
+  m.group.rotation.y=Math.PI/4+.085*wave
   m.group.rotation.x=-Math.atan2(C.position.y,Math.SQRT2*C.position.x)+.16
  }
  const dim=item.material.opacity<.5
@@ -1274,18 +1290,17 @@ function hoverSymbol(item,t,angle=0,upright=false){
  const offset=.068*C.position.x/C.position.y
  symbol.position.set(offset*(Math.cos(angle)-Math.sin(angle)),height,offset*(Math.cos(angle)+Math.sin(angle)))
 }
-function haloDisc(c,accent,light=false){
+function haloDisc(c,accent,r=102){
  c.save()
- const haze=c.createRadialGradient(128,128,89,128,128,128)
- haze.addColorStop(0,accent+'00');haze.addColorStop(.44,accent+'82');haze.addColorStop(1,accent+'00')
- c.fillStyle=haze;c.fillRect(0,0,256,256)
- const surface=c.createRadialGradient(128,128,46,128,128,108)
- surface.addColorStop(0,light?'#f8f6eafa':'#101724ed')
- surface.addColorStop(1,light?'#eee9d9ed':'#152031de')
- c.beginPath();c.arc(128,128,104,0,2*Math.PI)
- c.fillStyle=surface;c.fill()
- c.lineWidth=12;c.strokeStyle='#10172499';c.stroke()
- c.shadowColor=accent;c.shadowBlur=12;c.strokeStyle=accent;c.lineWidth=7;c.stroke()
+ // Only the circumference emits light. The centre shows the actual tile.
+ const glow=c.createRadialGradient(128,128,r-21,128,128,r+21)
+ glow.addColorStop(0,accent+'00');glow.addColorStop(.5,accent+'99');glow.addColorStop(1,accent+'00')
+ c.beginPath();c.arc(128,128,r,0,Math.PI*2)
+ c.lineWidth=42;c.strokeStyle=glow;c.stroke()
+ const rim=new T.Color(accent).multiplyScalar(.42)
+ c.strokeStyle='#'+rim.getHexString()+'c9';c.lineWidth=10;c.stroke()
+ c.strokeStyle=accent;c.lineWidth=7;c.stroke()
+ c.strokeStyle='#fffef6';c.lineWidth=3.5;c.stroke()
  c.restore()
 }
 function enamel(key){
@@ -1308,7 +1323,8 @@ function glyph(v,tone='gold'){
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffef8'
  ctx.font='650 '+(String(v).length>1?112:149)+'px system-ui'
  ctx.save();ctx.shadowColor='#080f1c';ctx.shadowBlur=9;ctx.fillStyle='#455a71'
- ctx.fillText(v,128,137,174);ctx.restore()
+ ctx.strokeStyle='#253448';ctx.lineWidth=12;ctx.lineJoin='round'
+ ctx.strokeText(v,128,132,174);ctx.fillText(v,128,134,174);ctx.restore()
  ctx.fillStyle=pearlFinish(ctx);ctx.fillText(v,128,130,174)
  glyphs.set(id,tex)
  }
@@ -1337,6 +1353,8 @@ const arrowGeo=new T.ShapeGeometry(arrowShape);arrowGeo.rotateX(-Math.PI/2)
 function afloat(i){return i?.dock?i.raftStart:i}
 let supportY=0
 function floatTiles(t,p){
+ modelSky.value.setHSL(horizonHue(scene.realm||0,scene.land)/360,.34,scene.day?.81:.60)
+ modelGround.value.set(scene.top).lerp(sun.color,.18)
  for(let i of cells){
  if(i.dock)continue
  if(i.label||i.digit||i.heat||i.frost){
@@ -1655,14 +1673,7 @@ function seal(key,color){
  }
  const accent=({mine:'#ff998c',safe:'#95efd7',switch:'#ffe6b4',star:'#ffe6b4',crack:'#ffc799',wave:'#a9ddf9',straight:'#a7deff',corner:'#f5bddc',flip:'#aaeadb',sun:'#ffdb9a',moon:'#c6c7ff'})[key]||color
  if(key==='A'||key==='B'){
-  const pool=c.createRadialGradient(128,128,0,128,128,125)
-  pool.addColorStop(0,'#10172669');pool.addColorStop(.42,accent+'14')
-  pool.addColorStop(.80,accent+'51');pool.addColorStop(1,accent+'00')
-  c.fillStyle=pool;c.fillRect(0,0,256,256)
-  c.beginPath();c.arc(128,128,100,0,2*Math.PI)
-  c.strokeStyle='#09162db0';c.lineWidth=13;c.stroke()
-  c.shadowBlur=14;c.shadowColor=accent;c.lineWidth=7;c.strokeStyle=accent;c.stroke()
-  c.lineWidth=3;c.strokeStyle='#faffff';c.stroke()
+  haloDisc(c,accent,100)
   const [ring,pen]=ringLayer(c,accent)
   const letter=new Path2D(symbols[key])
   pen.lineCap=pen.lineJoin='round'
@@ -1671,16 +1682,8 @@ function seal(key,color){
   pen.shadowBlur=0;pen.strokeStyle='#ffffff';pen.lineWidth=15;pen.stroke(letter)
   signs.set(cache,ring);return ring
  }
- c.save()
- c.translate(128,128);c.scale(.87,.87);c.translate(-128,-128)
- haloDisc(c,accent)
- c.restore()
- if(key==='next'){
-  c.clearRect(0,0,256,256)
-  c.beginPath();c.arc(128,128,91,0,2*Math.PI)
-  c.strokeStyle='#143932ad';c.lineWidth=27;c.stroke()
-  c.shadowBlur=17;c.shadowColor=accent;c.lineWidth=16;c.strokeStyle=accent;c.stroke()
- }else{
+ haloDisc(c,key==='next'?'#a2ffdc':accent,key==='next'?91:88)
+ if(key!=='next'){
  tex=new T.CanvasTexture(cv)
  tex.userData.miniKey=key;tex.userData.miniTint=accent
  }
@@ -2141,7 +2144,7 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  i.active=path.includes(i);if(i.relayTag){
  i.relayTag.visible=!i.active
  i.relayFocus=i.relay===2&&(path.at(-1)?.relay===1||path.at(-2)?.relay===1)
- i.relayBase.scale.setScalar(.78);i.relayBase.visible=!i.active&&i.relayFocus
+ i.relayBase.scale.setScalar(.78);i.relayBase.visible=false
  i.relayBase.material.color.setHex(i.relay===1?0x159e88:i.relayFocus?0xc2b5db:0x746497)
  i.relayTag.material.opacity=i.relay===2&&!i.relayFocus?.91:1
  }if(i.secret)i.secret.visible=!i.active
@@ -2154,14 +2157,14 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  }
  i.possible=opts.includes(i)
  if(i.links)i.links.visible=!i.active
- if(i.timer){i.timer.visible=i.digit.visible=!i.active;if(!i.active){let left=i.beat-path.length+1;i.digit.material.map=glyph(left,"timer");i.timer.material.color.setHex(left===1?0x92ffe4:0xffbb75)}}
+ if(i.timer){i.timer.visible=false;i.digit.visible=!i.active;if(!i.active){let left=i.beat-path.length+1;i.digit.material.map=glyph(left,left===1?"cool":"timer");i.timer.material.color.setHex(left===1?0x92ffe4:0xffbb75)}}
  if(i.badge){i.badge.visible=!i.active||i.bend===1&&path.at(-1)===i;
  if(i.bend===1){const src=path.at(-1)===i?path.at(-2):path.at(-1)
  if(src&&near(i,src))i.badge.rotation.y=src.x===i.x?0:Math.PI/2}
  for(let part of i.badge.children){part.material.transparent=true;part.material.opacity=i.phase&&phaseOf(path)!==i.phase?.28:1}}
  i.top.material.color.setHex(i.active?[0x489e94,0x579f98,0x848eaf,0x80939e,0x6b93af,0x918da6,0x679ca8,0x7d8faa,0x829bad,0x8596bf,0x679aac,0x967ea7,0x9d876f,0x729f95,0x6799ab,0xab858a,0x8292bf,0x8679a8,0x987765][review(n)?2:Math.floor(n/6)]:palette.night);if(!i.raft&&!i.active)i.top.material.color.lerp(new T.Color(0x245044),.67)
  i.top.material.emissive.setHex(path.includes(i)?0x132339:0);paintTile(i);i.trim.material.color.setHex(path.includes(i)?palette.ice:0x45617c)
- if(i.seal)i.seal.visible=!path.includes(i);if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.91}
+ if(i.seal)i.seal.visible=false;if(i.label){i.label.visible=!path.includes(i);i.label.material.opacity=i.rune===1+path.filter(j=>j.rune).length?1:.91}
  if(i.phase&&!i.active)i.trim.material.color.setHex(phaseOf(path)===i.phase?(i.phase===1?0xffcc88:0xb7baff):0x1b2435)
  if(i.raft)i.trim.material.color.setHex(palette.aqua)
  if(i.token)i.token.visible=!path.some(j=>j.key===(i.key||i.gate));i.dot.visible=!i.gate&&!i.relay&&!i.twin&&!i.beat&&!i.secret&&!i.badge&&!i.raft&&!i.rune&&!i.arrow&&!i.key&&opts.includes(i)&&i!=end;riskUpdate(i)
