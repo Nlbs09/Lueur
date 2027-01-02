@@ -750,11 +750,18 @@ function special(){if(peaceful&&!training)return quietRules();if(review(n)){reca
  let pool=free()
  for(let j=0;j<count;j++)pool[Math.floor((j+.5)*pool.length/count)].rune=j+1
 }
-function relief(){
- if(training)return
- for(let i of cells){
- i.alt= n<3||i.raft||i.dock?0:Math.round(1.48*Math.sin(.82*i.x+n*1.14)+1.16*Math.cos(.82*i.z-n*.41))*(n<12?.054:.083)
+function stairHeights(){
+ const rise=scene.realm===12&&!scene.shape?.15:.095
+ let level=0
+ for(const i of cells){
+  if(i.dock)level--
+  i.stair=level++
+  i.alt=i.lift=rise*i.stair
  }
+}
+function relief(){
+ stairHeights()
+ if(training)return
  if(peaceful||review(n)||n<16||![4,5].includes(n%6))return
  const ordinary=i=>i&&!i.raft&&!i.exit&&!i.portal&&!i.key&&!i.gate&&!i.arrow&&!i.rune&&!i.twin&&!i.beat&&!i.bend&&!i.flip&&!i.phase&&!i.across
  for(let j=2;j<cells.length-3;j++){
@@ -822,16 +829,19 @@ function makeRenderer(){
  try{return new THREE.WebGLRenderer({alpha:true,antialias:true})}catch{}
  const el=document.createElement('canvas'),ctx=el.getContext('2d')
  let ratio=1,w,h,last=-100
- function traveler(x,y,r,id){
+ function traveler(x,y,r,id,brace=0,dir=1){
  const edition=id-180
  const fabric=['#344b6a','#1a7178','#a33c32'][edition]||'#528b98'
  const trim=['#bc4933','#f7a43a','#ffe2ae'][edition]||'#eb996e'
- ctx.save();ctx.translate(x,y);ctx.scale(r,r)
+ ctx.save();ctx.translate(x,y);ctx.scale(r,r);ctx.rotate(.15*brace*dir)
  ctx.fillStyle='#13233c50';ctx.beginPath();ctx.ellipse(0,0,.4,.12,0,0,7);ctx.fill()
  ctx.strokeStyle='#1f2c42';ctx.lineWidth=.035
  function box(x,y,a,b,r,color){ctx.fillStyle=color;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,a,b,r);else ctx.rect(x,y,a,b);ctx.fill();ctx.stroke()}
  for(const j of [-1,1])box(j*.14-.1,-.23,.2,.22,.07,'#364159')
  box(-.29,-.57,.58,.44,.12,fabric);box(-.32,-.59,.64,.14,.06,trim)
+ if(brace>0)for(const u of [-1,1]){
+  ctx.save();ctx.translate(u*.27,-.42);ctx.rotate(-dir*brace*(u===dir?1.26:.85));box(-.07,0,.14,.29,.06,fabric);box(-.065,.24,.13,.11,.05,'#fff8eb');ctx.restore()
+ }
  box(-.42,-1.15,.84,.64,.19,'#fff8eb')
  if(id===180){box(-.27,-1.34,.54,.27,.07,'#935838');box(-.53,-1.12,1.06,.08,.04,'#57382a')}
  if(id===181){for(const j of [-1,1])box(.43*j-.06,-1.02,.12,.32,.05,'#63cabc');box(-.29,-1.18,.58,.13,.06,'#2b4959')}
@@ -868,6 +878,18 @@ function makeRenderer(){
  const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>pos(i.x+a*.46,y-(scene.realm===12&&!scene.shape?.09:0),i.z+b*.46))
  const toy=scene.realm===12&&!scene.shape,paint=toy?toyColor(i):scene.rock
  const lower=q.map(([a,b])=>[a,b+size*(toy?.31:.24)])
+ if(toy){
+  const dy=pos(i.x,y-.15,i.z)[1]-z
+  for(let level=i.raft?-1:i.stair-1;level>=0;level--){
+   const edge=lower.map(([x,y])=>[x,y+dy*level])
+   for(let j=0;j<4;j++){
+    const a=edge[j],b=edge[(j+1)%4]
+    const strip=[a,b,[b[0],b[1]+dy],[a[0],a[1]+dy]]
+    poly(strip,stackColor(i,level));poly(strip,j%2?'#14213e22':'#160f2355')
+    ctx.lineWidth=.85;ctx.strokeStyle='#10182977';ctx.stroke()
+   }
+  }
+ }
  for(let j=0;j<4;j++){
   const side=[q[j],q[(j+1)%4],lower[(j+1)%4],lower[j]]
   poly(side,toy?paint:j%2?scene.rock:'#70534a')
@@ -896,7 +918,7 @@ function makeRenderer(){
  if(i.dot?.visible||mark.visible&&mark.tile===i){ctx.beginPath();ctx.ellipse(0,0,size*.29,size*.15,0,0,7);ctx.lineWidth=2;ctx.strokeStyle=mark.visible&&mark.tile===i?'#ed9a2c':'#248588';ctx.stroke()}
  ctx.restore()
  }
- const p=pos(hero.position.x,hero.position.y,hero.position.z);traveler(p[0],p[1],size*.74,stage.userData.figureId)
+ const p=pos(hero.position.x,hero.position.y,hero.position.z);traveler(p[0],p[1],size*.74,stage.userData.figureId,flight?.climb?Math.sin(Math.PI*Math.min(1,Math.max(0,(now/1000-flight.start)/flight.duration)))**2:0,Math.sign((flight?.dx||0)-(flight?.dz||0))||1)
  }
  return {fallback:true,domElement:el,shadowMap:{},setPixelRatio(v){ratio=v},setSize(a,b,style=true){w=a;h=b;el.width=w*ratio;el.height=h*ratio;ctx.scale(ratio,ratio);if(style){el.style.width=w+'px';el.style.height=h+'px'}},render}
 }
@@ -1025,11 +1047,12 @@ function launch(origin,portal=false){
  stride*=-1;const prev=flight
  const rapid=prev&&now<prev.end+.045
  const jump=!portal&&!!leap(origin,path.at(-1))
- const duration=jump?.39:portal?.19:rapid?.102:.153
+ const climb=!portal&&!jump&&!calm.matches&&path.at(-1).alt>origin.alt
+ const duration=jump?.39:portal?.19:climb?[.31,.385,.235][prefs.speed]||.31:rapid?.102:.153
  const pos=hero.position, dest=path.at(-1)
  let x=prev?pos.x:origin.x,z=prev?pos.z:origin.z,y=prev?Math.max(0,pos.y-.005-supportY):0
  let vy=gravity*duration/2-y/duration
- flight={jump,floor:supportY,x,z,y,vy,start:now,end:now+duration,duration,portal,dx:dest.x-x,dz:dest.z-z}
+ flight={jump,climb,floor:supportY,x,z,y,vy,start:now,end:now+duration,duration,portal,dx:dest.x-x,dz:dest.z-z}
  afloat(dest).landed=flight.end;move=now*1000;compression=0
 }
 function riding(){return !!collapse?.dropping||(flight?.raft||flight?.jump)&&performance.now()/1000<flight.end}
@@ -1054,7 +1077,7 @@ function simulate(t,p){
  return .6*4*hop*(1-hop)
  }
  let f=r*r*(3-2*r)
- let height=Math.max(0,a.y+a.vy*u-gravity*u*u/2)
+ let height=a.climb?a.y*(1-r)+.082*Math.sin(Math.PI*r)**2:Math.max(0,a.y+a.vy*u-gravity*u*u/2)
  if(a.portal&&r<1){
  let at=r<.5?a:p;hero.position.set(at.x,.005,at.z);hero.scale.setScalar(.76*Math.abs(2*r-1))
  }else{
@@ -1176,7 +1199,7 @@ function fit(){
  let w=innerWidth,h=innerHeight,ratio=w/h
  R.setPixelRatio(Math.min(1.35,devicePixelRatio,1440/w,1240/h));R.setSize(w,h)
  let bounds=new T.Box3()
- C.position.set(10,(!training&&prefs.high)?22:10,10);C.lookAt(0,0,0);C.updateMatrixWorld()
+ C.position.set(10,(!training&&prefs.high)?32:Math.min(27,14+end.alt*3),10);C.lookAt(0,0,0);C.updateMatrixWorld()
  for(let i of cells)for(let k of [-1,1])for(let l of [-1,1])for(let y of [-1.4,1.45])bounds.expandByPoint(new T.Vector3(i.x+k*.49,y+(i.alt||0),i.z+l*.49).applyMatrix4(C.matrixWorldInverse))
  let size=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3()),d=Math.max(size.x/ratio/(h<=540?.59:.955),size.y/(h<=540?.94:.59))/2
  C.left=mid.x-d*ratio;C.right=mid.x+d*ratio;C.top=mid.y+d;C.bottom=mid.y-d;C.updateProjectionMatrix();zoneFrames();activeFrame(performance.now()/1000,false)
@@ -1565,12 +1588,13 @@ function floatTiles(t,p){
  let age=t-i.landed
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
  let phase=t*1.12+i.x*.67+i.z*.81
- i.lift=(i.alt||0)+(calm.matches?0:.034*Math.sin(phase)+.011*Math.sin(phase*1.42)-.115*press)
+ i.lift=(i.alt||0)+(calm.matches?0:scene.realm===12&&!scene.shape?-.055*press:.022*Math.sin(phase)+.008*Math.sin(phase*1.42)-.092*press)
  livingBoard(i,t,age);if(i.turbines)for(const motor of i.turbines)motor.scale.y=calm.matches?.48:.5+.095*Math.sin(6*t+motor.position.x*8)
  if(i.trap){
  const target=i.closed?1:.025
  i.trap.scale.y=calm.matches?target:i.trap.scale.y+(target-i.trap.scale.y)*.24
  }
+ if(i.raft&&i.structure)i.structure.position.copy(i.deck.position)
  i.float.position.y=i.lift;fall(i,t,p)
  if(i.line)i.line.material.opacity=(i.active?.08:0)+Math.max(0,press)*.48
  if(i.chev){
@@ -1601,7 +1625,7 @@ function floatTiles(t,p){
  if(a.raft){
  let v=Math.min(1,(a.reverse?1-r:r)/.18)
  floor=a.raft.lift*v+(a.reverse?p.lift:a.floor)*(1-v)
- }else floor=a.floor+(floor-a.floor)*r
+ }else floor=a.floor+(floor-a.floor)*r+(a.portal||calm.matches?0:Math.abs(floor-a.floor)*.44*Math.sin(Math.PI*r))
  }
  supportY=floor;hero.position.y+=floor
  shadow.position.set(hero.position.x,.009+floor+(a?.raft?a.raft.deck.position.y:0),hero.position.z)
@@ -2740,7 +2764,7 @@ function frame(now){
  if(exhausted()&&!document.querySelector("dialog[open]"))waitForLife()
  tickCollapse(now/1000)
  if(route.length&&!touch&&now>=nextHop&&!win&&!riding()&&!document.querySelector('dialog[open]')){
-  step(route.shift());nextHop=now+[165,260,116][prefs.speed]
+  step(route.shift());nextHop=now+Math.max([165,260,116][prefs.speed],flight?.climb?flight.duration*1000:0)
  }
  let dressing=$('look').open
  board.visible=shadow.visible=!dressing;gem.visible=!dressing&&!win
@@ -3004,6 +3028,10 @@ function rimPrint(k){
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;rimPrints.set(k,tex);return tex
 }
 const brickPaint=['#d74230','#2166c2','#f4ac17','#197d68','#dd5227','#3056ac']
+function stackColor(i,level){
+ const index=Math.round(i.x)+2*Math.round(i.z)+n+level+1
+ return brickPaint[(index%6+6)%6]
+}
 function toyColor(i){
  return i.active?scene.lit:brickPaint[((Math.round(i.x)+2*Math.round(i.z)+n)%6+6)%6]
 }
@@ -3054,7 +3082,7 @@ function driftBricks(t,dress){
  })
 }
 function construction(i,k){
- if(i.structure){i.float.remove(i.structure);i.structure.traverse(o=>{if(o.material)o.material.dispose()})}
+ if(i.structure){i.float.remove(i.structure);i.structure.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose()})}
  const group=i.structure=new T.Group();group.position.set(i.x,0,i.z);i.float.add(group)
  i.realm=k;i.dancers=[];i.under=[]
  const add=(g,col,x,y,z,w=1,h=1,d=1,flat=false)=>{
@@ -3149,6 +3177,14 @@ function construction(i,k){
  let o=add(pearl,j%2?0x8c5a36:0x56352e,.25*Math.cos(a),-.49,.25*Math.sin(a),.073,.245,.073);o.rotation.order='YXZ';o.rotation.y=-a;o.rotation.z=.39}
  }else if(k===12){
   const paint=toyColor(i)
+  if(i.stair&&!i.raft&&!i.dock){
+   const layers=new T.InstancedMesh(cachedShape('stackPlate',()=>polishedBlock(.143,.015)),new T.MeshStandardMaterial({roughness:.32}),i.stair)
+   for(let j=0;j<i.stair;j++){
+    layers.setMatrixAt(j,new T.Matrix4().makeTranslation(0,-.576-j*.15,0).scale(new T.Vector3(.94,1,.94)))
+    layers.setColorAt(j,new T.Color(stackColor(i,j)))
+   }
+   group.add(layers)
+  }
   const shell=add(cachedShape('brickShell',()=>polishedBlock(.38,.022)),paint,0,-.309,0,.944,1,.944)
   const pins=add(studMesh(studLayout(i)),paint,0,-.09,0)
   for(const part of [shell,pins]){part.material.roughness=.27;part.userData.brick=true}
@@ -3163,7 +3199,7 @@ function dressBoard(i){
  const k=scene.realm||0
  if(i.realm!==k)construction(i,k)
  i.rock.visible=!k||!!scene.shape
- i.structure.visible=!scene.shape
+ i.structure.visible=!scene.shape&&!i.dock
  if(i.debris)i.debris.rubble.visible=!k
  for(const m of i.under){m.material.color.set(scene.rock);m.material.emissive.set(scene.rock)}
  i.top.geometry=i.capOutline.geometry=decks[k]
@@ -3463,6 +3499,7 @@ i.etching.visible=!shape&&!scene.pattern
  }
 }
 function applyWorld(){
+ if(cells.length){stairHeights();fit()}
  document.body.classList.toggle('light',!!scene.day)
  if(scene.light>2)sun.color.setHSL(prismatic[scene.light-3]/360,.85,.77)
  else sun.color.setHex(0xfff7ee)
@@ -5035,6 +5072,8 @@ function render(t,air,dress){
  const walk=a&&!a.portal&&!a.raft?hop:0
  const glide=a?.raft?amp*Math.sin(Math.PI*phase):0
  const reach=walk*(a?.jump?1.12:1)
+ const brace=a?.climb?amp*Math.sin(Math.PI*Math.min(1,phase/.8))**2:0
+ const pull=a?.climb?amp*Math.sin(Math.PI*Math.max(0,(phase-.25)/.75))**2:0
  const step=reach*stride, push=walk*Math.cos(phase*Math.PI)
  const settle=a?amp*Math.sin(Math.PI*Math.min(1,Math.max(0,(t-a.end)/.23))):0
  const land=amp*(dress?0:compression/.065)
@@ -5051,7 +5090,8 @@ function render(t,air,dress){
  const plunge=!dress&&collapse?.dropping?Math.min(1,(t-collapse.fell)/.72)*amp:0
  root.rotateZ(-.64*plunge)
  root.rotateX(-.42*plunge)
- body.position.y=breath*.005-.044*land+.027*walk+.009*glide
+ body.rotation.x=.22*brace-.065*pull
+ body.position.y=-.078*brace+.024*pull+breath*.005-.044*land+.027*walk+.009*glide
  body.rotation.y=step*.211;body.rotation.z=.051*step+.021*glide
  head.rotation.y=.075*Math.sin(t*.9)*amp+.17*dir*hop-.125*step
  head.rotation.x=.017*breath+.038*land-.061*hop-.036*push
@@ -5066,9 +5106,11 @@ function render(t,air,dress){
   for(let k=0;k<2;k++){
  const u=k?1:-1
  arms[k].rotation.z=u*(.126+(a?.jump?.88:.375)*hop+.015*breath+.12*land+.22*glide+2.18*Math.min(1,plunge*3.2))
- arms[k].rotation.x=-u*step*1.04-.111+.24*push+.095*settle
+ arms[k].rotation.x=-u*step*1.04*(1-brace)-.111+.24*push+.095*settle-brace*(u===stride?1.26:1.04)
+ arms[k].rotation.z*=1-.68*brace
+ arms[k].position.y=.393-.045*pull
  legs[k].rotation.x=u*step*1.055-.106*hop+.18*push
- legs[k].position.y=.218+.056*reach*(u===stride?1:.36)-.012*land
+ legs[k].position.y=.218+(u===stride?.085*brace:.062*pull)+.056*reach*(u===stride?1:.36)-.012*land
  legs[k].rotation.z=u*(.09*land+.058*reach+.58*plunge)
  }
 }
