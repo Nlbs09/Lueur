@@ -1183,7 +1183,7 @@ function traceProfile(name,hole=false){
 }
 function makeMiniature(key,tint){
  const group=new T.Group(),parts=[]
- const milk=0xf3efe4,metal=0xa6b6b9,dark=0x35434e
+ const metal=0xbcd0db,dark=0x384e62
  function geometry(id,create){
   if(!miniatureShapes.has(id))miniatureShapes.set(id,create())
   return miniatureShapes.get(id)
@@ -1213,8 +1213,8 @@ function makeMiniature(key,tint){
    return g.translate(0,0,-depth/2)
   }),col)
  }
- const diamond=key.endsWith('2'),alloy=0xc3d7e2
- const signal=key==='switch'?0xffcf81:diamond?0xc0a1ff:0x5be6ca
+ const diamond=key.endsWith('2'),alloy=metal
+ const signal=tint
  function jewel(col,x,y,z,r,round=false){
   const g=round?geometry('cutSphere',()=>new T.IcosahedronGeometry(1,0)):geometry('stellar-core',()=>new T.OctahedronGeometry(1))
   const gem=part(g,col,x,y,z)
@@ -1229,10 +1229,10 @@ function makeMiniature(key,tint){
   group.rotation.z=.69
  }else if(key.startsWith('lock')){
   sculpt('latch',alloy,.041,'',.007).position.z=-.018
-  sculpt('lock',0x43576b,.078,diamond?'slotD':'slot',.009)
+  sculpt('lock',dark,.078,diamond?'slotD':'slot',.009)
   const aperture=sculpt(diamond?'slotD':'slot',signal,.029,'',.003)
   aperture.position.z=.024
-  aperture.material.emissiveIntensity=.85
+  aperture.material.emissiveIntensity=.58
   bar(0,-.16,.045,.112,.012,.01,signal)
  }else if(key==='mine'){
   part(geometry("mineShell",()=>new T.IcosahedronGeometry(.167,1)),dark)
@@ -1241,25 +1241,25 @@ function makeMiniature(key,tint){
    stud.rotation.z=-a
   }
   arc(0,0,.139,.076,.012,metal)
-  jewel(0xff7967,0,0,.166,.064)
+  jewel(signal,0,0,.166,.064)
  }else if(key==='crack'){
   const left=sculpt('slitL',alloy,.066,'',.006),right=sculpt('slitR',alloy,.066,'',.006)
   left.rotation.y=-.13;right.rotation.y=.13
-  const seam=sculpt('fault',0xffad6c,.032,'',.003)
+  const seam=sculpt('fault',signal,.032,'',.003)
   seam.position.z=.023
   group.userData.fracture={left,right,seam}
  }else if(key==='wave'){
-  for(const u of [-1,1])sculpt('wave',u===1?0x87d9e8:alloy,.036,'',.006).position.y=u*.073
+  for(const u of [-1,1])sculpt('wave',u===1?signal:alloy,.036,'',.006).position.y=u*.073
  }else if(key==='sun'){
-  jewel(0xffca80,0,0,0,.104,true)
-  for(let j=0;j<8;j++)sculpt('raylet',tint,.029,'',.006).rotation.z=j*Math.PI/4
+  jewel(signal,0,0,0,.104,true)
+  for(let j=0;j<8;j++)sculpt('raylet',alloy,.029,'',.006).rotation.z=j*Math.PI/4
  }else if(key==='moon'){
   sculpt('moon',alloy,.048,'',.005).rotation.z=.28
-  jewel(0xc9bbff,.085,.07,0,.056)
+  jewel(signal,.085,.07,0,.056)
  }else if(key==='flip'){
   sculpt('prism',alloy,.05,'plus',.008)
   bar(0,0,-.018,.182,.182,.012,dark)
-  sculpt('plus',0x69ecd6,.018,'',.002).scale.set(.8,.8,1)
+  sculpt('plus',signal,.018,'',.002).scale.set(.8,.8,1)
  }else if(key==='direction'){
   sculpt('arrow',tint,.045)
  }else if(key==='straight'){
@@ -1287,8 +1287,8 @@ function makeMiniature(key,tint){
    g.computeVertexNormals()
    return g
   })
-  part(fins,0xc3e4ee)
-  const core=part(geometry('stellar-core',()=>new T.OctahedronGeometry(1)),0x70f1ea,0,0,.008)
+  part(fins,alloy)
+  const core=part(geometry('stellar-core',()=>new T.OctahedronGeometry(1)),signal,0,0,.008)
   core.scale.set(.063,.082,.046)
   core.material.emissiveIntensity=.42
   group.userData.core=core
@@ -1297,12 +1297,12 @@ function makeMiniature(key,tint){
 }
 function displayMiniature(item,t,key,tint){
  let m=miniatures.get(item)
- if(!m||m.key!==key){
+ if(!m||m.key!==key||m.tint!==tint){
   if(m){item.remove(m.group);for(const p of m.parts)p.material.dispose()}
-  m=makeMiniature(key,tint);miniatures.set(item,m);item.add(m.group)
+  m=makeMiniature(key,tint);m.tint=tint;miniatures.set(item,m);item.add(m.group)
  }
  const flat=key==='direction'||key==='straight'||key==='corner'
- const wave=calm.matches?0:Math.sin(t*1.9)
+ const wave=calm.matches?0:Math.sin(t*1.65)
  m.group.position.y=flat?.082+.005*wave:.248+.011*wave
  if(flat)m.group.rotation.x=-Math.PI/2
  else{
@@ -1314,16 +1314,16 @@ function displayMiniature(item,t,key,tint){
  if(fracture){
   const gap=.012+.008*wave
   fracture.left.position.x=-gap;fracture.right.position.x=gap
-  fracture.seam.material.emissiveIntensity=.65+.22*wave
+  fracture.seam.material.emissiveIntensity=.56+.12*wave
  }
  const jewel=m.group.userData.jewel
  if(jewel){
-  const phase=calm.matches?0:Math.sin(t*1.65)
+  const phase=wave
   jewel.rotation.y=.36*phase
   jewel.material.emissiveIntensity=.48+.16*phase
  }
  if(m.group.userData.core){
-  const pulse=calm.matches?0:Math.sin(t*1.65)
+  const pulse=wave
   const core=m.group.userData.core
   core.rotation.y=pulse*.46
   core.material.emissiveIntensity=.42+.14*pulse
@@ -1375,6 +1375,12 @@ function haloDisc(c,accent,r=102){
  c.strokeStyle='#fffef6';c.lineWidth=2.8;c.stroke()
  c.restore()
 }
+const markerPalette=(()=>{
+ const ice='#afd5e5',mint='#84ddc7',iris='#c1b4ef',amber='#f1cb91',coral='#f39b83'
+ return Object.freeze({direction:ice,straight:ice,corner:ice,wave:ice,star:ice,
+  A:mint,B:iris,key1:mint,lock1:mint,key2:iris,lock2:iris,safe:mint,flip:mint,next:mint,
+  sun:amber,moon:iris,switch:amber,mine:coral,crack:coral,hot:coral,cool:mint,timer:amber,gold:amber})
+})()
 function silkRing(c,accent,r=86){
  const hue=new T.Color(accent)
  const tone=(amount)=>'#'+hue.clone().lerp(new T.Color(0xffffff),amount).getHexString()
@@ -1407,7 +1413,7 @@ function glyph(v,tone='gold'){
  if(!glyphs.has(id)){
  const cv=document.createElement('canvas');cv.width=cv.height=256
  const ringCtx=cv.getContext('2d')
- const hue=tone==='hot'?'#ff998c':tone==='cool'?'#96efda':tone==='timer'?'#ffbd91':'#ffe4ae'
+ const hue=markerPalette[tone]||markerPalette.gold
  silkRing(ringCtx,hue,102)
  const [tex,ctx]=ringLayer(ringCtx,hue)
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffef8'
@@ -1701,7 +1707,7 @@ function riskUpdate(i){
  if(!i.sign)return
  i.sign.visible=!i.active&&!i.broken;i.dot.visible=false
  if(i.active)return
- if(i.kind)return specialArt(i);let danger=unsafe(i,path),color=danger?'#ff7562':'#91ffbd'
+ if(i.kind)return specialArt(i);let danger=unsafe(i,path),color=danger?markerPalette.hot:markerPalette.cool
  let label=i.heat?danger?String(i.heat-path.length):'✓':danger?'!':String(i.frost-path.length+1)
  i.sign.material.map=glyph(label==='V'?'✓':label,danger?'hot':'cool');i.trim.material.color.set(color)
 }
@@ -1761,7 +1767,7 @@ function seal(key,color){
 
 
  }
- const accent=({mine:'#df9483',safe:'#99cebb',switch:'#e6c593',star:'#a6e3e7',crack:'#dfac8a',wave:'#a4c7d2',straight:'#b4ced5',corner:'#b4ced5',direction:'#b4ced5',flip:'#afcbbf',sun:'#ebcd98',moon:'#c6c5dc',key1:'#91caba',lock1:'#91caba',key2:'#c3b4dc',lock2:'#c3b4dc'})[key]||color
+ const accent=key==='wave'?color:markerPalette[key]||color
  if(key==='A'||key==='B'){
   silkRing(c,accent,100)
   const [ring,pen]=ringLayer(c,accent)
@@ -1772,7 +1778,7 @@ function seal(key,color){
   pen.shadowBlur=0;pen.strokeStyle=pearlFinish(pen);pen.lineWidth=15;pen.stroke(letter)
   signs.set(cache,ring);return ring
  }
- if(key==='next')silkRing(c,'#a2ffdc',91);else silkRing(c,accent)
+ if(key==='next')silkRing(c,accent,86);else silkRing(c,accent)
  if(key!=='next'){
  tex=new T.CanvasTexture(cv)
  tex.userData.miniKey=key;tex.userData.miniTint=accent
@@ -1782,8 +1788,8 @@ function seal(key,color){
 function specialArt(i){
  const danger=risky(i,path),k=i.kind
  const key=k==='mine'&&!danger?'safe':k
- const color=danger?'#ca887e':'#c6c6bf'
- i.sign.material.map=seal(key,color);i.sign.scale.setScalar(1.02)
+ const color=danger?markerPalette.hot:markerPalette[key]||markerPalette.direction
+ i.sign.material.map=seal(key,color);i.sign.scale.setScalar(1)
  i.trim.material.color.set(color);i.top.material.color.lerp(new T.Color(color),.12)
 }
 let collapse=null
@@ -3032,7 +3038,7 @@ function inlay(i){
  }else if(style==='crack'){
  if(k%2===0){
   const fault=[[28,-127],[12,-103],[23,-88],[-6,-60]]
-  path(fault,6,'#503631aa');path(fault,2.7,'#ffc397')
+  path(fault,6,'#503631aa');path(fault,2.7,markerPalette.crack)
  }
  }else if(style==='mine'||style==='switch'||style==='wave'){
  path([[-12,-114],[12,-114]],3,'#d7e9ef99')
