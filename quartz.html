@@ -1647,7 +1647,7 @@ function restoreRun(){
  try{
   const data=JSON.parse(localStorage.getItem(runKey('quartz1_peak_run_'+order[n])))
   if(!data||(data.layoutCode||sentiers[n])!==layoutCode)return
-  if(data.riskState)riskState={wounds:0,...data.riskState,lives:peaceful?MAX_LIFE:chapterLife(),hurt:null}
+  if(data.riskState)riskState={wounds:0,...data.riskState,lives:livesEnabled()?chapterLife():MAX_LIFE,hurt:null}
   if(data.wear)cells.forEach((i,j)=>{if(i.kind==='crack')i.spent=Math.min(durability(i),Math.max(0,data.wear[j]||0))})
   function read(indices){
    let p=[cells[0]]
@@ -1856,7 +1856,7 @@ function lifeClock(){
  const pool=poolFor()
  if(riskState.lives!==pool.count){
   riskState.lives=pool.count
-  $('lifeRow')?.remove();drawLives()
+  drawLives()
  }
  const timer=$('lifeTimer')
  if(timer)timer.textContent=pool.next?countdown(pool):''
@@ -1864,7 +1864,7 @@ function lifeClock(){
   $('lostText').textContent=pool.count?'Un cœur est disponible. Reprends ce niveau.':'Prochain cœur dans '+countdown(pool)+' · 1 cœur par heure.'
   $('retryTile').disabled=!pool.count
   $('retryTile').textContent=pool.count?'Reprendre':'En attente'
-  $('lossTitle').textContent=pool.count?'De retour !':'Plus de vies'
+  $('lossTitle').textContent=pool.count?'Vies · '+pool.count+'/3':'Plus de vies · 0/3'
   if(pool.count)$('rewardLife').hidden=true
  }
 }
@@ -1892,24 +1892,31 @@ function waitForLife(){
 $('lifeMap').onclick=()=>{$('lostTile').close();start(true);$('select').click()}
 setInterval(lifeClock,1000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lifeClock()})
+window.addEventListener('pageshow',()=>{lifeCache.clear();lifeClock()})
 window.addEventListener('storage',e=>{if(e.key?.startsWith('lueur_clock_')){lifeCache.clear();lifeClock()}})
-function livesEnabled(){return !peaceful&&!training&&!review(n)&&n>=3}
+function livesEnabled(){return !peaceful&&!training&&!review(n)}
 function drawLives(){
+ $('lifeRow')?.remove()
  if(!livesEnabled())return
  const row=document.createElement('span')
- row.id='lifeRow';row.setAttribute('role','img')
+ row.id='lifeRow';row.setAttribute('role','status')
+ row.dataset.left=String(riskState.lives)
  row.setAttribute('aria-label',riskState.lives+' sur 3 vies du chapitre')
  for(let j=0;j<MAX_LIFE;j++){
  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg')
  icon.setAttribute('viewBox','0 0 24 24')
- icon.innerHTML='<path style="fill:inherit;stroke:inherit" d="M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z"/>'
+ icon.setAttribute('aria-hidden','true')
+ icon.innerHTML='<path d="M12 21.3C10 19.7 2 14 2 8.5A5.4 5.4 0 0 1 12 5.5A5.4 5.4 0 0 1 22 8.5C22 14 14 19.7 12 21.3Z"/>'
  if(j>=riskState.lives)icon.classList.add('empty')
  if(j===riskState.lives&&riskState.hurt)icon.classList.add('hit')
  row.append(icon)
  }
+ const count=document.createElement('b')
+ count.textContent=riskState.lives+'/'+MAX_LIFE;row.append(count)
  const timer=document.createElement('small');timer.id='lifeTimer'
+ timer.setAttribute('aria-live','off')
  if(poolFor().next)timer.textContent=countdown(poolFor())
- row.append(timer);$('rulesBtn').prepend(row)
+ row.append(timer);$('rulesBtn').closest('header').append(row)
  if(!riskState.hurt)return
  const reason=riskState.hurt;riskState.hurt=null
  if(!riskState.lives){
@@ -1999,8 +2006,9 @@ function pairEarned(p){return p.some((i,k)=>i.kind==='star'&&p[k+1]?.kind==='sta
 function limit(){return Math.max(0,21-riskState.paid)}
 function backFee(){return 0}
 function payLoss(cost,why){
- if(peaceful||training||review(n)||n<3)return
- if(!chapterLife())return
+ if(!livesEnabled()||!chapterLife())return
+ route=[]
+ if(n<3)cost=0
  riskState.wounds++;riskState.lives=adjustLife(n,-1)
  riskState.hurt=why
  let amount=Math.min(cost,limit(),pr.balance())
@@ -2069,7 +2077,7 @@ clearCollapse();clearTimeout(flash.timeout);$("gain").textContent="";redoSteps=[
  board.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry?.userData.island)o.geometry.dispose();if(o.material)o.material.dispose()});board.clear()
  flight=null;supportY=0;compression=0;build(training?'RRRDLLLDRRR':maps[n]);special();carryRule();win=0;done=false;move=-1000;from=null;hero.rotation.y=.56
  let secretTile=cells.filter(i=>!i.relay&&i!==end&&i!==cells[0]&&!i.arrow&&!i.rune&&!i.portal&&!i.exit&&!i.key&&!i.gate&&!i.bend&&!i.phase&&!i.flip&&!i.twin&&!i.beat)
- riskSetup(secretTile,reset);riskState.lives=training||peaceful?MAX_LIFE:chapterLife();riskState.wounds=0;specials(secretTile);sommet();obstacles();secretTile=secretTile.filter(i=>!i.wall&&!i.spikes&&!i.arrow&&!i.kind&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
+ riskSetup(secretTile,reset);riskState.lives=livesEnabled()?chapterLife():MAX_LIFE;riskState.wounds=0;specials(secretTile);sommet();obstacles();secretTile=secretTile.filter(i=>!i.wall&&!i.spikes&&!i.arrow&&!i.kind&&!i.heat&&!i.frost);let relic=secretTile[(n*17+3)%secretTile.length]
  for(let i of cells){
  const first=board.children.length;riskArt(i);makeRift(i)
  if(!peaceful&&n>=6&&!review(n)&&!training&&i===relic&&!prefs.found){i.secret=mesh(board,starShape,0xffdb9c,i.x,.19,i.z,true);glow(i.secret,0xffc763,.55).material.opacity=.48}
@@ -4173,7 +4181,7 @@ $('rulesBtn').onclick=()=>{
  
  let rows=currentRules()
  if(livesEnabled())rows.unshift(['hearts','Vies du chapitre','3 cœurs pour 6 niveaux. Piège, chute, impasse ou pics levés touchés : −1. Un cœur revient chaque heure, même hors ligne. À zéro, attends ou joue dans un autre chapitre.','#ff998b','M12 21L3 12C-3 4 7-1 12 6C17-1 27 4 21 12Z'])
- rows.unshift(['points','Les points',peaceful?'Sans vies ni perte de points. Première victoire +7. Annule autant de fois que nécessaire.':'Première victoire +7 · Rejouer 0 · Duo violet +2 · Secret unique +3. '+(review(n)||n<3?'Aucune perte ici.':'Mine, dalle rouge, impasse ou chute : −7. Une pénalité par pas, maximum −21 par tentative. Autres retours gratuits.'),'#ffdb93','M4 12h16M12 4v16'])
+ rows.unshift(['points','Les points',peaceful?'Sans vies ni perte de points. Première victoire +7. Annule autant de fois que nécessaire.':'Première victoire +7 · Rejouer 0 · Duo violet +2 · Secret unique +3. '+(review(n)||n<3?'Aucune perte de points ici.':'Mine, dalle rouge, impasse ou chute : −7. Une pénalité par pas, maximum −21 par tentative. Autres retours gratuits.'),'#ffdb93','M4 12h16M12 4v16'])
 
  rows.push(['walk','Déplacement','Touche une dalle ou glisse depuis ton personnage. Trois cases maximum par geste. Un portail ou une traversée compte pour deux cases.','#94ffe0','M4 5h16v14H4ZM12 10a2 2 0 1 0 .01 0'])
  if(prefs.guided!==false)rows.push(['guide','Contour vert','Tu peux aller ici au prochain pas. Ce repère ne garantit pas de réussir. Le bouton ? donne un indice.','#94ffe0','M3 3h18v18H3Z'])
@@ -5263,4 +5271,14 @@ html body #look #atelier #rack.tailors{grid-template-columns:repeat(4,minmax(0,1
 html body #look #atelier #rack.tailors button{display:flex;flex-direction:column;align-items:center;justify-content:center;height:90px;padding:3px;gap:2px}
 html body #look #atelier #rack.tailors button img{width:46px;height:53px;object-fit:contain}
 html body #look #atelier #rack.tailors button span,html body #look #atelier #rack.tailors button small{display:block;position:static;font-size:10px;line-height:12px;letter-spacing:0;margin:0;white-space:normal}
+</style><style>
+html body header #lifeRow{display:flex!important;position:relative;align-items:center;justify-content:center;gap:3px;width:max-content;max-width:96vw;margin:5px auto 0;padding:5px 10px;border-radius:22px;background:rgba(13,25,40,.84);color:white;pointer-events:none;letter-spacing:0;text-indent:0;white-space:nowrap;line-height:1;box-shadow:inset 0 0 0 1px #ffffff20}
+html body header #lifeRow svg{display:block!important;width:19px!important;height:19px!important;flex:none;opacity:1!important}
+html body header #lifeRow svg path{fill:#ff827f!important;stroke:#ffb3a5!important;stroke-width:1.35!important}
+html body header #lifeRow svg.empty path{fill:none!important;stroke:#a0afc0!important;stroke-width:1.75!important}
+html body header #lifeRow b{font:700 15px/1 system-ui!important;margin-left:5px;font-variant-numeric:tabular-nums!important}
+html body header #lifeRow[data-left="1"] b{color:#ffb3a5}
+html body header #lifeRow #lifeTimer:not(:empty){font:600 12px/1 system-ui!important;font-variant-numeric:tabular-nums!important;color:#d9ecf7!important;display:inline-block!important;border-left:1px solid #ffffff40;padding-left:7px;margin-left:5px}
+#lifeTimer:not(:empty):before{content:"+1 dans "}
+@media(max-height:540px){html body header #lifeRow{padding:4px 7px;gap:2px;margin-top:2px}html body header #lifeRow svg{width:16px!important;height:16px!important}#lifeTimer:not(:empty):before{content:"+"}}
 </style></body></html>
