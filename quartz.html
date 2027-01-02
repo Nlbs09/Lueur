@@ -1137,6 +1137,45 @@ function ringLayer(ctx,accent){
  haloSymbols.set(base,symbol)
  return [base,pen]
 }
+const symbolWalls=new WeakMap()
+function reliefEdges(map){
+ if(symbolWalls.has(map))return symbolWalls.get(map)
+ const px=map.image.getContext('2d').getImageData(0,0,256,256).data
+ const vertices=[],colors=[]
+ const alpha=(x,y)=>px[(y*256+x)*4+3]-215
+ function triangle(ax,ay,a,bx,by,b,cx,cy,c){
+  if((a>=0)===(b>=0)&&(a>=0)===(c>=0))return
+  const ends=[]
+  function cut(x,y,u,X,Y,v){
+   if((u>=0)===(v>=0))return
+   const f=u/(u-v)
+   ends.push(((x+(X-x)*f+.5)/256-.5)*.89,((y+(Y-y)*f+.5)/256-.5)*.89)
+  }
+  cut(ax,ay,a,bx,by,b);cut(bx,by,b,cx,cy,c);cut(cx,cy,c,ax,ay,a)
+  const [x,z,X,Z]=ends,width=Math.hypot(X-x,Z-z)
+  if(width<.000001)return
+  const shine=.73+.27*Math.abs((X-x)/width)
+  vertices.push(x,0,z,x,-.036,z,X,0,Z,X,0,Z,x,-.036,z,X,-.036,Z)
+  for(const high of [1,0,1,1,0,0]){
+   const f=shine*(high?1:.25)
+   colors.push(.27*f,.39*f,.50*f)
+  }
+ }
+ for(let y=1;y<253;y+=3)for(let x=1;x<253;x+=3){
+  const a=alpha(x,y),b=alpha(x+3,y),c=alpha(x+3,y+3),d=alpha(x,y+3)
+  triangle(x,y,a,x+3,y,b,x+3,y+3,c)
+  triangle(x,y,a,x+3,y+3,c,x,y+3,d)
+ }
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ symbolWalls.set(map,geometry);return geometry
+}
+function pearlFinish(c){
+ const g=c.createLinearGradient(64,28,192,226)
+ g.addColorStop(0,'#ffffff');g.addColorStop(.48,'#fffef7');g.addColorStop(1,'#c7dae7')
+ return g
+}
 function hoverSymbol(item,t,angle=0,upright=false){
  if(!item?.visible)return
  const map=haloSymbols.get(item.material.map)
@@ -1147,14 +1186,24 @@ function hoverSymbol(item,t,angle=0,upright=false){
   symbol=(upright||item.isSprite)?new T.Sprite(new T.SpriteMaterial(options)):new T.Mesh(enamelPlane,new T.MeshBasicMaterial(options))
   symbol.scale.setScalar(upright?.60:item.isSprite?.86:.80)
   symbol.renderOrder=item.renderOrder+1
+  if(!upright&&!item.isSprite){
+   const edge=new T.Mesh(reliefEdges(map),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false}))
+   edge.renderOrder=item.renderOrder+1;edge.material.forceSinglePass=true
+   symbol.renderOrder=item.renderOrder+2;symbol.add(edge)
+  }
   item.add(symbol);hoverItems.set(item,symbol)
+ }
+ if(symbol.children.length){
+  const edge=symbol.children[0]
+  if(symbol.material.map!==map)edge.geometry=reliefEdges(map)
+  edge.material.opacity=item.material.opacity*.93
  }
  symbol.material.map=map
  symbol.material.opacity=item.material.opacity
  const pulse=calm.matches?0:Math.sin(t*1.95)
  if(upright){symbol.position.set(0,.325+.035*pulse,0);return}
- const height=.052+.018*pulse
- const offset=.052*C.position.x/C.position.y
+ const height=.068+.012*pulse
+ const offset=.068*C.position.x/C.position.y
  symbol.position.set(offset*(Math.cos(angle)-Math.sin(angle)),height,offset*(Math.cos(angle)+Math.sin(angle)))
 }
 function haloDisc(c,accent,light=false){
@@ -1190,7 +1239,9 @@ function glyph(v,tone='gold'){
  const [tex,ctx]=ringLayer(ringCtx,hue)
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffef8'
  ctx.font='650 '+(String(v).length>1?112:149)+'px system-ui'
- ctx.fillText(v,128,132,174)
+ ctx.save();ctx.shadowColor='#080f1c';ctx.shadowBlur=9;ctx.fillStyle='#455a71'
+ ctx.fillText(v,128,137,174);ctx.restore()
+ ctx.fillStyle=pearlFinish(ctx);ctx.fillText(v,128,130,174)
  glyphs.set(id,tex)
  }
  return glyphs.get(id)
@@ -1576,7 +1627,7 @@ function seal(key,color){
  if(!straight)c.rotate(-Math.PI/4)
  c.scale(.82,straight?.86:.96);c.translate(-128,-128)
  c.lineJoin=c.lineCap='round';c.lineWidth=21
- c.fillStyle=c.strokeStyle=key==='switch'?'#ffe6b4':'#fffef8'
+ c.fillStyle=c.strokeStyle=key==='switch'?'#ffe6b4':pearlFinish(c)
  c.lineWidth=24
  const diamond=key.endsWith('2')
  if(key.startsWith('key')||key==='switch'){
