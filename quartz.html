@@ -1142,14 +1142,31 @@ const modelSky={value:new T.Color()},modelGround={value:new T.Color()}
 function miniatureFinish(shader){
  shader.uniforms.modelSky=modelSky;shader.uniforms.modelGround=modelGround
  shader.fragmentShader='uniform vec3 modelSky,modelGround;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
- float softRim=pow(clamp(1.0-abs(normal.z),0.0,1.0),2.4);
- float lowSide=smoothstep(.02,.85,-normal.y);
- outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.62+.26*normal.y),.24);
- outgoingLight*=mix(vec3(1.),modelSky,.13);
- outgoingLight+=modelGround*lowSide*.045;
- outgoingLight=mix(outgoingLight,outgoingLight*.38+modelSky*.035,softRim);
- outgoingLight+=vec3(.11)*smoothstep(.72,.96,dot(normal,normalize(vec3(-.44,.76,.49))));
+ vec3 N=normalize(normal);
+ float face=smoothstep(.04,.69,N.z);
+ float up=clamp(.5+.5*N.y,0.,1.);
+ vec3 sky=mix(vec3(1.),modelSky,.22);
+ vec3 base=diffuseColor.rgb;
+ vec3 silk=base*sky*(.36+.45*face+.22*up);
+ vec3 satin=mix(silk,min(outgoingLight,base*1.16+.06),.24);
+ float edge=pow(1.-clamp(N.z,0.,1.),1.8);
+ float lightBand=smoothstep(.68,.98,dot(N,normalize(vec3(-.44,.68,.52))));
+ outgoingLight=satin*(1.-edge*.58)+.26*lightBand*sky+.055*modelGround*(1.-up);
  #include <opaque_fragment>`)
+}
+const iconProfiles={"key":"M -24 9 C -24 40 -116 31 -116 134 C -116 285 116 285 116 134 C 116 31 24 40 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","keyD":"M -24 9 L -119 110 Q -140 132 -119 154 L -22 250 Q 0 271 22 250 L 119 154 Q 140 132 119 110 L 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","hole":"M 0 62 C 94 62 94 204 0 204 C -94 204 -94 62 0 62 Z","holeD":"M 0 53 L 79 132 L 0 211 L -79 132 Z","lock":"M -167 -125 L -167 -15 Q -167 41 -110 41 L 110 41 Q 167 41 167 -15 L 167 -125 Q 167 -194 98 -194 L -98 -194 Q -167 -194 -167 -125 Z","latch":"M -131 12 L -131 87 C -131 266 131 266 131 87 L 131 12 L 86 12 L 86 87 C 86 204 -86 204 -86 87 L -86 12 Z","slot":"M -22 -80 C -69 -106 -80 -7 0 -7 C 80 -7 69 -106 22 -80 L 29 -136 L -29 -136 Z","slotD":"M -22 -87 L -65 -48 L 0 10 L 65 -48 L 22 -87 L 31 -139 L -31 -139 Z","arrow":"M -32 181 Q -32 213 0 213 Q 32 213 32 181 L 32 -67 L 143 37 C 175 67 220 23 189 -10 L 25 -181 Q 0 -207 -25 -181 L -189 -10 C -220 23 -175 67 -143 37 L -32 -67 Z","star":"M -17 203 Q 0 245 17 203 Q 42 45 179 16 Q 220 0 179 -16 Q 42 -45 17 -203 Q 0 -245 -17 -203 Q -42 -45 -179 -16 Q -220 0 -179 16 Q -42 45 -17 203 Z","moon":"M 12 207 C -270 169 -185 -249 75 -167 Q 154 -141 181 -65 C 22 -137 -125 75 12 207 Z","elbow":"M -174 151 C -174 197 -105 197 -105 151 L -105 -22 Q -105 -102 -25 -102 L 151 -102 C 197 -102 197 -171 151 -171 L -28 -171 Q -174 -171 -174 -25 Z","check":"M -205 -2 C -229 26 -187 73 -156 45 L -64 -44 L 154 164 C 185 193 227 144 202 118 L -40 -123 Q -65 -148 -90 -121 Z"}
+function traceProfile(name,hole=false){
+ const commands=iconProfiles[name].split(' '),p=hole?new T.Path():new T.Shape()
+ let j=0
+ const v=()=>Number(commands[j++])*.001
+ while(j<commands.length)switch(commands[j++]){
+ case 'M':p.moveTo(v(),v());break
+ case 'L':p.lineTo(v(),v());break
+ case 'C':p.bezierCurveTo(v(),v(),v(),v(),v(),v());break
+ case 'Q':p.quadraticCurveTo(v(),v(),v(),v());break
+ case 'Z':p.closePath();break
+ }
+ return p
 }
 function makeMiniature(key,tint){
  const group=new T.Group(),parts=[]
@@ -1183,32 +1200,32 @@ function makeMiniature(key,tint){
    g.translate(0,0,-depth/2);return g
   }),col)
  }
- const diamond=key.endsWith('2')
+ function sculpt(name,col,depth=.055,hole='',bevel=.009){
+  return part(geometry('sculpt:'+name+hole,()=>{
+   const p=traceProfile(name)
+   if(hole)p.holes.push(traceProfile(hole,true))
+   const g=new T.ExtrudeGeometry(p,{depth,steps:1,curveSegments:12,bevelSegments:4,bevelSize:bevel,bevelThickness:bevel})
+   return g.translate(0,0,-depth/2)
+  }),col)
+ }
+ const diamond=key.endsWith('2'),enamel=diamond?0xc0adf2:0x82dac4
  if(key.startsWith('key')||key==='switch'){
-  const gold=key==='switch'?0xffc674:tint
-  if(diamond)for(let j=0;j<4;j++){
-   const a=Math.PI*.5*j+Math.PI*.25
-   bar(.081*Math.cos(a),.128+.081*Math.sin(a),0,.15,.046,.054,gold,a+Math.PI/2)
-  }else arc(0,.128,0,.098,.029,gold)
-  bar(0,-.099,0,.054,.283,.052,gold)
-  bar(.043,-.208,0,.111,.056,.046,gold)
-  bar(.032,-.118,0,.084,.042,.046,gold)
-  bar(0,-.019,0,.083,.026,.067,milk)
-  group.rotation.z=.66
+  const gold=key==='switch'?0xffc674:enamel
+  sculpt(diamond?'keyD':'key',gold,.039,diamond?'holeD':'hole',.008)
+  bar(0,-.013,0,.089,.021,.065,milk)
+  group.rotation.z=.69
  }else if(key.startsWith('lock')){
-  arc(0,.071,0,.113,.029,metal,Math.PI)
-  for(const u of [-1,1])bar(.113*u,.04,0,.058,.099,.058,metal)
-  bar(0,-.076,0,.349,.251,.129,tint)
-  bar(0,-.174,0,.337,.028,.125,metal)
-  if(diamond)bar(0,-.056,.067,.088,.088,.018,dark,Math.PI/4)
-  else bead(0,-.056,.065,.049,dark).scale.z=.018
-  bar(0,-.11,.066,.044,.085,.019,dark)
+  sculpt('latch',metal,.041,'',.009).position.z=-.018
+  sculpt('lock',enamel,.088,diamond?'slotD':'slot',.012)
+  bar(0,-.067,-.031,.163,.185,.021,dark)
  }else if(key==='mine'){
-  bead(0,-.016,0,.153,dark)
+  bead(0,0,0,.161,dark)
   for(let j=0;j<6;j++){const a=j*Math.PI/3
-   bar(.167*Math.sin(a),-.016+.167*Math.cos(a),0,.047,.096,.054,metal,-a)}
-  arc(0,-.016,.134,.072,.013,metal)
-  bead(0,-.016,.145,.061,0xff6653).material.emissiveIntensity=.9
+   const stud=part(geometry('stud',()=>new T.CylinderGeometry(.013,.041,.087,12)),metal,.182*Math.sin(a),.182*Math.cos(a),0)
+   stud.rotation.z=-a
+  }
+  arc(0,0,.139,.076,.012,metal)
+  bead(0,0,.147,.061,0xff634a).material.emissiveIntensity=.9
  }else if(key==='crack'){
   cut('left',[[-.21,-.16],[-.016,-.16],[-.068,-.025],[.012,.027],[-.04,.16],[-.21,.16]],tint,.084).rotation.y=-.14
   cut('right',[[.031,-.16],[.21,-.16],[.21,.16],[.005,.16],[.065,.01],[-.011,-.042]],milk,.084).rotation.y=.14
@@ -1221,24 +1238,20 @@ function makeMiniature(key,tint){
   bead(0,0,0,.109,tint)
   for(let j=0;j<8;j++){const a=j*Math.PI/4;bar(.175*Math.sin(a),.175*Math.cos(a),0,.027,.073,.04,tint,-a)}
  }else if(key==='moon'){
-  const p=[]
-  for(let j=0;j<=24;j++){const a=Math.PI*(.36+1.28*j/24);p.push([.195*Math.cos(a),.195*Math.sin(a)])}
-  for(let j=1;j<20;j++){const a=Math.PI*j/20;p.push([.083-.148*Math.sin(a),-.176*Math.cos(a)])}
-  cut('moon',p,tint).rotation.z=.34
+  sculpt('moon',tint,.048,'',.005).rotation.z=.28
  }else if(key==='flip'){
   bar(0,0,0,.278,.278,.061,tint,Math.PI/4)
   bar(0,0,.037,.139,.032,.018,dark);bar(0,0,.037,.032,.139,.018,dark)
  }else if(key==='direction'){
-  cut('arrow',[[-.042,.219],[.042,.219],[.042,-.064],[.155,.044],[.21,-.017],[0,-.231],[-.21,-.017],[-.155,.044],[-.042,-.064]],milk)
+  sculpt('arrow',0xffe6b2,.045)
  }else if(key==='straight'){
-  for(const u of [-1,1])bar(.077*u,0,0,.066,.413,.069,milk)
+  for(const u of [-1,1])bar(.077*u,0,0,.068,.40,.061,0xbbe7fa)
  }else if(key==='corner'){
-  cut('elbow',[[-.17,.18],[-.084,.18],[-.084,-.085],[.18,-.085],[.18,-.17],[-.17,-.17]],milk)
+  sculpt('elbow',0xf3c8dc,.042)
  }else if(key==='safe'){
-  cut('check',[[-.211,0],[-.158,.057],[-.062,-.037],[.156,.167],[.212,.11],[-.062,-.151]],0x93f1c8)
+  sculpt('check',0x93f1c8,.048)
  }else{
-  const points=Array.from({length:8},(_,j)=>{const a=j*Math.PI/4,r=j%2?.088:.212;return [r*Math.cos(a),r*Math.sin(a)]})
-  cut('star',points,tint);bead(0,0,.034,.04,milk)
+  sculpt('star',0xffd686,.048,'',.006)
  }
  return {group,parts,key}
 }
@@ -1250,11 +1263,11 @@ function displayMiniature(item,t,key,tint){
  }
  const flat=key==='direction'||key==='straight'||key==='corner'
  const wave=calm.matches?0:Math.sin(t*1.9)
- m.group.position.y=flat?.078+.006*wave:.287+.019*wave
+ m.group.position.y=flat?.082+.005*wave:.265+.015*wave
  if(flat)m.group.rotation.x=-Math.PI/2
  else{
   m.group.rotation.order='YXZ'
-  m.group.rotation.y=Math.PI/4+.085*wave
+  m.group.rotation.y=Math.PI/4+.16+.073*wave
   m.group.rotation.x=-Math.atan2(C.position.y,Math.SQRT2*C.position.x)+.16
  }
  const dim=item.material.opacity<.5
@@ -1298,9 +1311,9 @@ function haloDisc(c,accent,r=102){
  c.beginPath();c.arc(128,128,r,0,Math.PI*2)
  c.lineWidth=42;c.strokeStyle=glow;c.stroke()
  const rim=new T.Color(accent).multiplyScalar(.42)
- c.strokeStyle='#'+rim.getHexString()+'c9';c.lineWidth=10;c.stroke()
- c.strokeStyle=accent;c.lineWidth=7;c.stroke()
- c.strokeStyle='#fffef6';c.lineWidth=3.5;c.stroke()
+ c.strokeStyle='#'+rim.getHexString()+'c9';c.lineWidth=8;c.stroke()
+ c.strokeStyle=accent;c.lineWidth=5.5;c.stroke()
+ c.strokeStyle='#fffef6';c.lineWidth=2.8;c.stroke()
  c.restore()
 }
 function enamel(key){
