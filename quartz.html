@@ -751,11 +751,19 @@ function special(){if(peaceful&&!training)return quietRules();if(review(n)){reca
  for(let j=0;j<count;j++)pool[Math.floor((j+.5)*pool.length/count)].rune=j+1
 }
 function stairHeights(){
- const rise=scene.realm===12&&!scene.shape?.15:.095
- let level=0
+ const rise=scene.realm===12&&!scene.shape ? .15 : .095
+ let remaining=cells.filter(i=>!i.dock).length
+ let level=-1, left=0
  for(const i of cells){
-  if(i.dock)level--
-  i.stair=level++
+  if(!i.dock){
+   if(!left){
+    level++
+    left=remaining===4||remaining===2||remaining>=5&&level%2===1 ? 2 : 3
+   }
+   left--
+   remaining--
+  }
+  i.stair=Math.max(0,level)
   i.alt=i.lift=rise*i.stair
  }
 }
@@ -878,18 +886,6 @@ function makeRenderer(){
  const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>pos(i.x+a*.46,y-(scene.realm===12&&!scene.shape?.09:0),i.z+b*.46))
  const toy=scene.realm===12&&!scene.shape,paint=toy?toyColor(i):scene.rock
  const lower=q.map(([a,b])=>[a,b+size*(toy?.31:.24)])
- if(toy){
-  const dy=pos(i.x,y-.15,i.z)[1]-z
-  for(let level=i.raft?-1:i.stair-1;level>=0;level--){
-   const edge=lower.map(([x,y])=>[x,y+dy*level])
-   for(let j=0;j<4;j++){
-    const a=edge[j],b=edge[(j+1)%4]
-    const strip=[a,b,[b[0],b[1]+dy],[a[0],a[1]+dy]]
-    poly(strip,stackColor(i,level));poly(strip,j%2?'#14213e22':'#160f2355')
-    ctx.lineWidth=.85;ctx.strokeStyle='#10182977';ctx.stroke()
-   }
-  }
- }
  for(let j=0;j<4;j++){
   const side=[q[j],q[(j+1)%4],lower[(j+1)%4],lower[j]]
   poly(side,toy?paint:j%2?scene.rock:'#70534a')
@@ -3028,10 +3024,6 @@ function rimPrint(k){
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;rimPrints.set(k,tex);return tex
 }
 const brickPaint=['#d74230','#2166c2','#f4ac17','#197d68','#dd5227','#3056ac']
-function stackColor(i,level){
- const index=Math.round(i.x)+2*Math.round(i.z)+n+level+1
- return brickPaint[(index%6+6)%6]
-}
 function toyColor(i){
  return i.active?scene.lit:brickPaint[((Math.round(i.x)+2*Math.round(i.z)+n)%6+6)%6]
 }
@@ -3177,14 +3169,6 @@ function construction(i,k){
  let o=add(pearl,j%2?0x8c5a36:0x56352e,.25*Math.cos(a),-.49,.25*Math.sin(a),.073,.245,.073);o.rotation.order='YXZ';o.rotation.y=-a;o.rotation.z=.39}
  }else if(k===12){
   const paint=toyColor(i)
-  if(i.stair&&!i.raft&&!i.dock){
-   const layers=new T.InstancedMesh(cachedShape('stackPlate',()=>polishedBlock(.143,.015)),new T.MeshStandardMaterial({roughness:.32}),i.stair)
-   for(let j=0;j<i.stair;j++){
-    layers.setMatrixAt(j,new T.Matrix4().makeTranslation(0,-.576-j*.15,0).scale(new T.Vector3(.94,1,.94)))
-    layers.setColorAt(j,new T.Color(stackColor(i,j)))
-   }
-   group.add(layers)
-  }
   const shell=add(cachedShape('brickShell',()=>polishedBlock(.38,.022)),paint,0,-.309,0,.944,1,.944)
   const pins=add(studMesh(studLayout(i)),paint,0,-.09,0)
   for(const part of [shell,pins]){part.material.roughness=.27;part.userData.brick=true}
