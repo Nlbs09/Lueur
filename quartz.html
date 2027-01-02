@@ -1137,39 +1137,115 @@ function ringLayer(ctx,accent){
  haloSymbols.set(base,symbol)
  return [base,pen]
 }
-const symbolWalls=new WeakMap()
-function reliefEdges(map){
- if(symbolWalls.has(map))return symbolWalls.get(map)
- const px=map.image.getContext('2d').getImageData(0,0,256,256).data
- const vertices=[],colors=[]
- const alpha=(x,y)=>px[(y*256+x)*4+3]-215
- function triangle(ax,ay,a,bx,by,b,cx,cy,c){
-  if((a>=0)===(b>=0)&&(a>=0)===(c>=0))return
-  const ends=[]
-  function cut(x,y,u,X,Y,v){
-   if((u>=0)===(v>=0))return
-   const f=u/(u-v)
-   ends.push(((x+(X-x)*f+.5)/256-.5)*.89,((y+(Y-y)*f+.5)/256-.5)*.89)
-  }
-  cut(ax,ay,a,bx,by,b);cut(bx,by,b,cx,cy,c);cut(cx,cy,c,ax,ay,a)
-  const [x,z,X,Z]=ends,width=Math.hypot(X-x,Z-z)
-  if(width<.000001)return
-  const shine=.73+.27*Math.abs((X-x)/width)
-  vertices.push(x,0,z,x,-.036,z,X,0,Z,X,0,Z,x,-.036,z,X,-.036,Z)
-  for(const high of [1,0,1,1,0,0]){
-   const f=shine*(high?1:.25)
-   colors.push(.27*f,.39*f,.50*f)
-  }
+const miniatureShapes=new Map(),miniatures=new WeakMap()
+function makeMiniature(key,tint){
+ const group=new T.Group(),parts=[]
+ const milk=0xf5f6ef,metal=0xa7bcc8,dark=0x203144
+ function geometry(id,create){
+  if(!miniatureShapes.has(id))miniatureShapes.set(id,create())
+  return miniatureShapes.get(id)
  }
- for(let y=1;y<253;y+=3)for(let x=1;x<253;x+=3){
-  const a=alpha(x,y),b=alpha(x+3,y),c=alpha(x+3,y+3),d=alpha(x,y+3)
-  triangle(x,y,a,x+3,y,b,x+3,y+3,c)
-  triangle(x,y,a,x+3,y+3,c,x,y+3,d)
+ function part(geo,col,x=0,y=0,z=0){
+  const mat=new T.MeshStandardMaterial({color:col,roughness:.36,metalness:.18,emissive:col,emissiveIntensity:.19})
+  const m=new T.Mesh(geo,mat);group.add(m);parts.push(m);m.position.set(x,y,z);return m
  }
- const geometry=new T.BufferGeometry()
- geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
- geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- symbolWalls.set(map,geometry);return geometry
+ function bar(x,y,z,w,h,d,col,turn=0){
+  const m=part(geometry('soft',()=>polishedBlock(1,.17)),col,x,y,z)
+  m.scale.set(w,h,d);m.rotation.z=turn;return m
+ }
+ function bead(x,y,z,r,col){
+  const m=part(geometry('ball',()=>new T.SphereGeometry(1,18,12)),col,x,y,z)
+  m.scale.setScalar(r);return m
+ }
+ function arc(x,y,z,r,d,col,angle=2*Math.PI){
+  return part(geometry('arc'+[r,d,angle],()=>new T.TorusGeometry(r,d,8,32,angle)),col,x,y,z)
+ }
+ function cut(name,points,col,depth=.05){
+  return part(geometry('cut'+name,()=>{
+   const p=new T.Shape()
+   points.forEach(([x,y],j)=>j?p.lineTo(x,y):p.moveTo(x,y));p.closePath()
+   const g=new T.ExtrudeGeometry(p,{depth,bevelSegments:2,bevelSize:.008,bevelThickness:.008,steps:1})
+   g.translate(0,0,-depth/2);return g
+  }),col)
+ }
+ const diamond=key.endsWith('2')
+ if(key.startsWith('key')||key==='switch'){
+  const gold=key==='switch'?0xffc674:tint
+  if(diamond)for(let j=0;j<4;j++){
+   const a=Math.PI*.5*j+Math.PI*.25
+   bar(.081*Math.cos(a),.128+.081*Math.sin(a),0,.15,.046,.054,gold,a+Math.PI/2)
+  }else arc(0,.128,0,.098,.029,gold)
+  bar(0,-.099,0,.054,.283,.052,gold)
+  bar(.043,-.208,0,.111,.056,.052,gold)
+  bar(.032,-.118,0,.084,.042,.052,gold)
+  bar(0,-.019,0,.083,.026,.067,milk)
+  group.rotation.z=.66
+ }else if(key.startsWith('lock')){
+  arc(0,.071,0,.113,.029,metal,Math.PI)
+  for(const u of [-1,1])bar(.113*u,.04,0,.058,.099,.058,metal)
+  bar(0,-.076,0,.349,.251,.129,tint)
+  if(diamond)bar(0,-.056,.067,.088,.088,.018,dark,Math.PI/4)
+  else bead(0,-.056,.065,.049,dark).scale.z=.018
+  bar(0,-.11,.066,.044,.085,.019,dark)
+ }else if(key==='mine'){
+  bead(0,-.016,0,.153,dark)
+  for(let j=0;j<6;j++){const a=j*Math.PI/3
+   bar(.167*Math.sin(a),-.016+.167*Math.cos(a),0,.047,.096,.054,metal,-a)}
+  arc(0,-.016,.134,.072,.013,metal)
+  bead(0,-.016,.145,.061,0xff6653).material.emissiveIntensity=.9
+ }else if(key==='crack'){
+  cut('left',[[-.21,-.16],[-.016,-.16],[-.068,-.025],[.012,.027],[-.04,.16],[-.21,.16]],tint,.084).rotation.y=-.14
+  cut('right',[[.031,-.16],[.21,-.16],[.21,.16],[.005,.16],[.065,.01],[-.011,-.042]],milk,.084).rotation.y=.14
+ }else if(key==='wave'){
+  for(let j=0;j<2;j++){
+   const g=geometry('wave',()=>new T.TubeGeometry(new T.CatmullRomCurve3([[-.21,0],[-.11,.049],[0,0],[.11,-.049],[.21,0]].map(([x,y])=>new T.Vector3(x,y,0))),24,.024,7,false))
+   part(g,j?tint:milk,0,j?.064:-.064,0)
+  }
+ }else if(key==='sun'){
+  bead(0,0,0,.109,tint)
+  for(let j=0;j<8;j++){const a=j*Math.PI/4;bar(.175*Math.sin(a),.175*Math.cos(a),0,.027,.073,.04,tint,-a)}
+ }else if(key==='moon'){
+  const p=[]
+  for(let j=0;j<=24;j++){const a=Math.PI*(.36+1.28*j/24);p.push([.195*Math.cos(a),.195*Math.sin(a)])}
+  for(let j=1;j<20;j++){const a=Math.PI*j/20;p.push([.083-.148*Math.sin(a),-.176*Math.cos(a)])}
+  cut('moon',p,tint).rotation.z=.34
+ }else if(key==='flip'){
+  bar(0,0,0,.278,.278,.061,tint,Math.PI/4)
+  bar(0,0,.037,.139,.032,.018,dark);bar(0,0,.037,.032,.139,.018,dark)
+ }else if(key==='direction'){
+  cut('arrow',[[-.042,.219],[.042,.219],[.042,-.064],[.155,.044],[.21,-.017],[0,-.231],[-.21,-.017],[-.155,.044],[-.042,-.064]],milk)
+ }else if(key==='straight'){
+  for(const u of [-1,1])bar(.077*u,0,0,.066,.413,.069,milk)
+ }else if(key==='corner'){
+  cut('elbow',[[-.17,.18],[-.084,.18],[-.084,-.085],[.18,-.085],[.18,-.17],[-.17,-.17]],milk)
+ }else if(key==='safe'){
+  cut('check',[[-.211,0],[-.158,.057],[-.062,-.037],[.156,.167],[.212,.11],[-.062,-.151]],0x93f1c8)
+ }else{
+  const points=Array.from({length:8},(_,j)=>{const a=j*Math.PI/4,r=j%2?.088:.212;return [r*Math.cos(a),r*Math.sin(a)]})
+  cut('star',points,tint);bead(0,0,.034,.04,milk)
+ }
+ return {group,parts,key}
+}
+function displayMiniature(item,t,key,tint){
+ let m=miniatures.get(item)
+ if(!m||m.key!==key){
+  if(m){item.remove(m.group);for(const p of m.parts)p.material.dispose()}
+  m=makeMiniature(key,tint);miniatures.set(item,m);item.add(m.group)
+ }
+ const flat=key==='direction'||key==='straight'||key==='corner'
+ const wave=calm.matches?0:Math.sin(t*1.9)
+ m.group.position.y=flat?.084+.008*wave:.295+.026*wave
+ if(flat)m.group.rotation.x=-Math.PI/2
+ else{
+  m.group.rotation.order='YXZ'
+  m.group.rotation.y=Math.PI/4+.13*wave
+  m.group.rotation.x=-Math.atan2(C.position.y,Math.SQRT2*C.position.x)+.16
+ }
+ const dim=item.material.opacity<.5
+ if(m.dim!==dim){
+  m.dim=dim
+  for(const p of m.parts){p.material.transparent=dim;p.material.opacity=dim?.32:1;p.material.depthWrite=!dim;p.material.needsUpdate=true}
+ }
 }
 function pearlFinish(c){
  const g=c.createLinearGradient(64,28,192,226)
@@ -1178,6 +1254,8 @@ function pearlFinish(c){
 }
 function hoverSymbol(item,t,angle=0,upright=false){
  if(!item?.visible)return
+ const info=item.material.map?.userData
+ if(info?.miniKey){displayMiniature(item,t,info.miniKey,info.miniTint);return}
  const map=haloSymbols.get(item.material.map)
  if(!map)return
  let symbol=hoverItems.get(item)
@@ -1186,17 +1264,7 @@ function hoverSymbol(item,t,angle=0,upright=false){
   symbol=(upright||item.isSprite)?new T.Sprite(new T.SpriteMaterial(options)):new T.Mesh(enamelPlane,new T.MeshBasicMaterial(options))
   symbol.scale.setScalar(upright?.60:item.isSprite?.86:.80)
   symbol.renderOrder=item.renderOrder+1
-  if(!upright&&!item.isSprite){
-   const edge=new T.Mesh(reliefEdges(map),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false}))
-   edge.renderOrder=item.renderOrder+1;edge.material.forceSinglePass=true
-   symbol.renderOrder=item.renderOrder+2;symbol.add(edge)
-  }
   item.add(symbol);hoverItems.set(item,symbol)
- }
- if(symbol.children.length){
-  const edge=symbol.children[0]
-  if(symbol.material.map!==map)edge.geometry=reliefEdges(map)
-  edge.material.opacity=item.material.opacity*.93
  }
  symbol.material.map=map
  symbol.material.opacity=item.material.opacity
@@ -1577,12 +1645,6 @@ function seal(key,color){
  const cv=document.createElement('canvas');cv.width=cv.height=256
  let c=cv.getContext('2d'),tex
  const symbols={
- direction:'M128 46V204M60 138L128 206L196 138',
- straight:'M91 48V208M165 48V208',
- corner:'M62 57V192H195',
- flip:'M128 37L219 128L128 219L37 128ZM93 128H163M128 93V163',
- sun:'M175 128A47 47 0 1 1 81 128A47 47 0 1 1 175 128ZM128 39V51M128 205V217M39 128H51M205 128H217M65 65L74 74M182 182L191 191M65 191L74 182M182 74L191 65',
- moon:'M117 46A82 82 0 1 0 207 162A79 79 0 0 1 117 46Z',
  A:'M54 196L112 65Q128 32 144 65L202 196M84 146H172',
  B:'M78 58H139C200 58 200 123 139 123H78V58M78 123V198H144C208 198 208 123 144 123H78',
 
@@ -1590,11 +1652,6 @@ function seal(key,color){
 
 
 
- mine:'M113 61Q128 36 143 61L212 178Q224 201 199 201H57Q32 201 44 178ZM128 104V139M128 169V170',
- safe:'M51 128L104 178L204 76',
- wave:'M43 110C99 40 157 180 213 110M43 158C99 88 157 228 213 158',
- crack:'M148 46L78 137H141L107 211L182 117H119Z',
- star:'M128 46Q142 112 211 128Q142 144 128 210Q114 144 45 128Q114 112 128 46Z'
  }
  const accent=({mine:'#ff998c',safe:'#95efd7',switch:'#ffe6b4',star:'#ffe6b4',crack:'#ffc799',wave:'#a9ddf9',straight:'#a7deff',corner:'#f5bddc',flip:'#aaeadb',sun:'#ffdb9a',moon:'#c6c7ff'})[key]||color
  if(key==='A'||key==='B'){
@@ -1614,34 +1671,18 @@ function seal(key,color){
   pen.shadowBlur=0;pen.strokeStyle='#ffffff';pen.lineWidth=15;pen.stroke(letter)
   signs.set(cache,ring);return ring
  }
+ c.save()
+ c.translate(128,128);c.scale(.87,.87);c.translate(-128,-128)
  haloDisc(c,accent)
+ c.restore()
  if(key==='next'){
   c.clearRect(0,0,256,256)
   c.beginPath();c.arc(128,128,91,0,2*Math.PI)
   c.strokeStyle='#143932ad';c.lineWidth=27;c.stroke()
   c.shadowBlur=17;c.shadowColor=accent;c.lineWidth=16;c.strokeStyle=accent;c.stroke()
  }else{
- ;[tex,c]=ringLayer(c,accent)
- const straight=key==='direction'||key==='straight'||key==='corner'
- c.translate(128,128)
- if(!straight)c.rotate(-Math.PI/4)
- c.scale(.82,straight?.86:.96);c.translate(-128,-128)
- c.lineJoin=c.lineCap='round';c.lineWidth=21
- c.fillStyle=c.strokeStyle=key==='switch'?'#ffe6b4':pearlFinish(c)
- c.lineWidth=24
- const diamond=key.endsWith('2')
- if(key.startsWith('key')||key==='switch'){
-  c.translate(128,128);c.rotate(-Math.PI/4);c.translate(-128,-128)
-  const bow=diamond?'M76 74L130 128L76 182L22 128Z M76 105L99 128L76 151L53 128Z':'M123 128A46 46 0 1 1 31 128A46 46 0 1 1 123 128Z M98 128A21 21 0 1 1 56 128A21 21 0 1 1 98 128Z'
-  c.fill(new Path2D(bow),'evenodd')
-  c.fill(new Path2D('M115 115H222V164H199V141H181V159H159V141H115Z'))
- }else if(key.startsWith('lock')){
-  c.stroke(new Path2D('M88 115V87A40 40 0 0 1 168 87V115'))
-  const hole=diamond?'M128 128L151 151L128 174L105 151Z':'M145 148A17 17 0 1 1 111 148A17 17 0 1 1 145 148Z'
-  c.fill(new Path2D('M78 104H178Q198 104 198 124V180Q198 200 178 200H78Q58 200 58 180V124Q58 104 78 104Z '+hole),'evenodd')
- }else{
-  c.stroke(new Path2D(symbols[key]||symbols.star))
- }
+ tex=new T.CanvasTexture(cv)
+ tex.userData.miniKey=key;tex.userData.miniTint=accent
  }
  tex??=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;signs.set(cache,tex);return tex
 }
