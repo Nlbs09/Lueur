@@ -1160,14 +1160,14 @@ function miniatureFinish(shader){
  glaze*=mix(vec3(.64,.74,.87),vec3(1.09,1.05,1.),smoothstep(-.24,.17,axis));
  vec3 bounce=mix(modelGround,modelSky,up);
  glaze=mix(glaze,glaze*(.68+.54*bounce),.34);
- float facet=smoothstep(.04,.047,axis);
+ float facet=smoothstep(.01,.085,axis);
  glaze*=mix(.91,1.04,facet);
  glaze+=gleam*gleam*face*.115*sqrt(base)*sky;
  glaze+=.48*totalEmissiveRadiance;
  outgoingLight=glaze*(1.-edge*.38-bevelShade*(.16+.36*paleTile))+.19*lightBand*sky+.037*modelGround*(1.-up);
  #include <opaque_fragment>`)
 }
-const iconProfiles={"key":"M -24 9 C -24 40 -116 31 -116 134 C -116 285 116 285 116 134 C 116 31 24 40 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","keyD":"M -24 9 L -119 110 Q -140 132 -119 154 L -22 250 Q 0 271 22 250 L 119 154 Q 140 132 119 110 L 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","hole":"M 0 62 C 94 62 94 204 0 204 C -94 204 -94 62 0 62 Z","holeD":"M 0 53 L 79 132 L 0 211 L -79 132 Z","lock":"M -179 -116 L -179 -7 L -129 43 L 129 43 L 179 -7 L 179 -116 L 110 -185 L -110 -185 Z","latch":"M -124 10 L -124 133 L -54 212 L 54 212 L 124 133 L 124 10 L 78 10 L 78 116 L 34 166 L -34 166 L -78 116 L -78 10 Z","slot":"M -22 -80 C -69 -106 -80 -7 0 -7 C 80 -7 69 -106 22 -80 L 29 -136 L -29 -136 Z","slotD":"M -22 -87 L -65 -48 L 0 10 L 65 -48 L 22 -87 L 31 -139 L -31 -139 Z","arrow":"M -29 191 L 0 211 L 29 191 L 29 -65 L 157 45 L 199 4 L 0 -197 L -199 4 L -157 45 L -29 -65 Z","moon":"M -9 203 C -256 146 -167 -232 69 -167 Q 135 -148 170 -86 Q 182 -63 156 -69 C 12 -103 -83 61 6 179 Q 23 205 -9 203 Z","elbow":"M -170 151 L -108 184 L -108 -43 L -43 -108 L 184 -108 L 151 -170 L -69 -170 L -170 -69 Z","check":"M -216 4 L -170 50 L -65 -49 L 170 171 L 214 126 L -65 -145 Z","wave":"M -214 -10 C -125 81 -72 65 10 18 Q 109 -40 183 32 C 211 54 237 19 214 -6 Q 119 -96 -12 -20 Q -108 39 -180 -38 C -206 -61 -239 -35 -214 -10 Z","slitL":"M -156 158 L -12 158 L -103 -18 L -39 -18 L -113 -158 L -156 -158 L -209 -105 L -209 105 Z","slitR":"M 156 -158 L 12 -158 L 103 18 L 39 18 L 113 158 L 156 158 L 209 105 L 209 -105 Z","rail":"M -24 175 L 23 200 L 23 -175 L -24 -200 Z","raylet":"M -16 143 L 0 122 L 16 143 L 0 213 Z","prism":"M -170 17 L -17 170 L 17 170 L 170 17 L 170 -17 L 17 -170 L -17 -170 L -170 -17 Z","plus":"M -23 23 L -23 83 L 23 83 L 23 23 L 83 23 L 83 -23 L 23 -23 L 23 -83 L -23 -83 L -23 -23 L -83 -23 L -83 23 Z","gem":"M 0 78 L 43 0 L 0 -78 L -43 0 Z","fault":"M 61 171 L -52 -13 L 4 -13 L -61 -171 L 52 13 L -4 13 Z"}
+const iconProfiles={"key":"M -24 9 C -24 40 -116 31 -116 134 C -116 285 116 285 116 134 C 116 31 24 40 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","keyD":"M -24 9 L -119 110 Q -140 132 -119 154 L -22 250 Q 0 271 22 250 L 119 154 Q 140 132 119 110 L 24 9 L 24 -90 L 71 -90 Q 82 -90 82 -101 L 82 -123 Q 82 -133 71 -133 L 24 -133 L 24 -182 L 99 -182 Q 110 -182 110 -193 L 110 -221 Q 110 -232 99 -232 L -10 -232 Q -24 -232 -24 -218 Z","hole":"M 0 62 C 94 62 94 204 0 204 C -94 204 -94 62 0 62 Z","holeD":"M 0 53 L 79 132 L 0 211 L -79 132 Z","lock":"M -174 -130 L -174 -9 Q -174 48 -117 48 L 117 48 Q 174 48 174 -9 L 174 -130 L 119 -185 L -119 -185 Z","latch":"M -124 11 L -124 95 C -124 266 124 266 124 95 L 124 11 L 76 11 L 76 95 C 76 203 -76 203 -76 95 L -76 11 Z","slot":"M -18 -76 C -83 -46 -54 12 0 12 C 54 12 83 -46 18 -76 L 30 -134 L -30 -134 Z","slotD":"M -20 -86 L -70 -36 L 0 21 L 70 -36 L 20 -86 L 31 -134 L -31 -134 Z","arrow":"M -29 191 L 0 211 L 29 191 L 29 -65 L 157 45 L 199 4 L 0 -197 L -199 4 L -157 45 L -29 -65 Z","moon":"M -9 203 C -256 146 -167 -232 69 -167 Q 135 -148 170 -86 Q 182 -63 156 -69 C 12 -103 -83 61 6 179 Q 23 205 -9 203 Z","elbow":"M -170 151 L -108 184 L -108 -43 L -43 -108 L 184 -108 L 151 -170 L -69 -170 L -170 -69 Z","check":"M -216 4 L -170 50 L -65 -49 L 170 171 L 214 126 L -65 -145 Z","wave":"M -214 -10 C -125 81 -72 65 10 18 Q 109 -40 183 32 C 211 54 237 19 214 -6 Q 119 -96 -12 -20 Q -108 39 -180 -38 C -206 -61 -239 -35 -214 -10 Z","slitL":"M -147 162 L -3 162 L -91 -30 L -28 -30 L -98 -162 L -147 -162 L -207 -102 L -207 102 Z","slitR":"M 147 -162 L 3 -162 L 91 30 L 28 30 L 98 162 L 147 162 L 207 102 L 207 -102 Z","rail":"M -24 175 L 23 200 L 23 -175 L -24 -200 Z","raylet":"M -16 143 L 0 122 L 16 143 L 0 213 Z","prism":"M -170 17 L -17 170 L 17 170 L 170 17 L 170 -17 L 17 -170 L -17 -170 L -170 -17 Z","plus":"M -23 23 L -23 83 L 23 83 L 23 23 L 83 23 L 83 -23 L 23 -23 L 23 -83 L -23 -83 L -23 -23 L -83 -23 L -83 23 Z","gem":"M 0 78 L 43 0 L 0 -78 L -43 0 Z","fault":"M 48 173 L -54 -14 L 9 -14 L -48 -173 L 54 14 L -9 14 Z"}
 function traceProfile(name,hole=false){
  const commands=iconProfiles[name].split(' '),p=hole?new T.Path():new T.Shape()
  let j=0
@@ -1229,10 +1229,11 @@ function makeMiniature(key,tint){
   group.rotation.z=.69
  }else if(key.startsWith('lock')){
   sculpt('latch',alloy,.041,'',.007).position.z=-.018
-  sculpt('lock',alloy,.072,diamond?'slotD':'slot',.007)
-  bar(0,-.067,-.031,.163,.185,.021,dark)
-  jewel(signal,0,-.049,.030,diamond?.047:.039,!diamond)
-  for(const u of [-1,1])bar(.139*u,-.126,.045,.069,.021,.012,signal,u*Math.PI/4)
+  sculpt('lock',0x43576b,.078,diamond?'slotD':'slot',.009)
+  const aperture=sculpt(diamond?'slotD':'slot',signal,.029,'',.003)
+  aperture.position.z=.024
+  aperture.material.emissiveIntensity=.85
+  bar(0,-.16,.045,.112,.012,.01,signal)
  }else if(key==='mine'){
   part(geometry("mineShell",()=>new T.IcosahedronGeometry(.167,1)),dark)
   for(let j=0;j<6;j++){const a=j*Math.PI/3
@@ -1244,7 +1245,7 @@ function makeMiniature(key,tint){
  }else if(key==='crack'){
   const left=sculpt('slitL',alloy,.066,'',.006),right=sculpt('slitR',alloy,.066,'',.006)
   left.rotation.y=-.13;right.rotation.y=.13
-  const seam=sculpt('fault',0xff9056,.032,'',.003)
+  const seam=sculpt('fault',0xffad6c,.032,'',.003)
   seam.position.z=.023
   group.userData.fracture={left,right,seam}
  }else if(key==='wave'){
@@ -1311,7 +1312,7 @@ function displayMiniature(item,t,key,tint){
  }
  const fracture=m.group.userData.fracture
  if(fracture){
-  const gap=.007+.006*wave
+  const gap=.012+.008*wave
   fracture.left.position.x=-gap;fracture.right.position.x=gap
   fracture.seam.material.emissiveIntensity=.65+.22*wave
  }
@@ -1389,12 +1390,7 @@ function silkRing(c,accent,r=86){
   c.arc(128,128,r,a+.085,a+Math.PI-.085)
   c.moveTo(128+Math.cos(a+Math.PI+.085)*r,128+Math.sin(a+Math.PI+.085)*r)
  }
- c.strokeStyle=silk;c.lineWidth=4.5;c.stroke()
- c.fillStyle='#f6ffff'
- for(const u of [-1,1]){
-  const x=128+u*r*Math.cos(.35),y=128+u*r*Math.sin(.35)
-  c.beginPath();c.moveTo(x,y-5);c.lineTo(x+4,y);c.lineTo(x,y+5);c.lineTo(x-4,y);c.fill()
- }
+ c.strokeStyle=silk;c.lineCap="round";c.lineWidth=5;c.stroke()
  c.restore()
 }
 function enamel(key){
@@ -3034,18 +3030,14 @@ function inlay(i){
  for(let j=-1;j<=1;j++)path([[j*18-4,-105],[j*18+4,-117]],6,'#65f9dc')
  arc(97,97,5,4,'#102b31')
  }else if(style==='crack'){
- const a=19+31*rnd()
- path([[a,-126],[a+9,-98],[a-17,-89],[a-9,-67],[2,-29]],4,'#623d26')
- path([[a-17,-89],[a-41,-82],[a-52,-94]],2.6,'#603822')
- path([[a-14,-89],[a-6,-68]],2.4,'#ffb94e')
+ if(k%2===0){
+  const fault=[[28,-127],[12,-103],[23,-88],[-6,-60]]
+  path(fault,6,'#503631aa');path(fault,2.7,'#ffc397')
+ }
  }else if(style==='mine'||style==='switch'||style==='wave'){
- for(let j=-2;j<=2;j++)path([[j*16-4,-114],[j*16+3,-103]],5,'#302b37b0')
- arc(0,0,85,3,'#22263099',.18,1.39)
+ path([[-12,-114],[12,-114]],3,'#d7e9ef99')
  }else if(style==='portal'||style==='goal'||style==='lock'||style==='star'||style==='rune'){
- const color=style==='goal'?'#ad7828':style==='portal'?'#604098':style==='star'?'#854cae':'#33444d'
- arc(0,0,89,2.4,color,.17,1.39)
- path([[-7,-88],[0,-99],[7,-88],[0,-79],[-7,-88]],3,color)
- for(let j=1;j<=3;j++)path([[j*9,-96],[j*9,-101]],1.8,color)
+ path([[-12,-115],[0,-110],[12,-115]],2.6,'#eaf6ff99')
  }else{
  for(let j=0;j<3;j++)path([[-92+j*8,105],[-88+j*8,111]],1.8,'#28293699')
  if(k===variant%4)path([[-14,-124],[-7,-112],[4,-115],[13,-105]],2,'#21212587')
