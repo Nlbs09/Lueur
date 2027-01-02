@@ -1230,7 +1230,7 @@ function floatTiles(t,p){
  if(i.badge)hoverSymbol(i.badge.children[0],t,i.badge.rotation.y)
  if(i.relayTag&&i.relayTag.visible){
  i.relayTag.position.y=.042
- i.relayTag.scale.setScalar(.96)
+ i.relayTag.scale.setScalar(.74)
  }
  let age=t-i.landed
  let press=age>=0&&age<.65?Math.exp(-8*age)*Math.sin(17*age):0
@@ -2049,7 +2049,7 @@ function update(){if(collapse&&collapse.tile!==path.at(-1))clearCollapse();store
  i.active=path.includes(i);if(i.relayTag){
  i.relayTag.visible=!i.active
  i.relayFocus=i.relay===2&&(path.at(-1)?.relay===1||path.at(-2)?.relay===1)
- i.relayBase.visible=!i.active&&i.relayFocus
+ i.relayBase.scale.setScalar(.78);i.relayBase.visible=!i.active&&i.relayFocus
  i.relayBase.material.color.setHex(i.relay===1?0x159e88:i.relayFocus?0xc2b5db:0x746497)
  i.relayTag.material.opacity=i.relay===2&&!i.relayFocus?.91:1
  }if(i.secret)i.secret.visible=!i.active
